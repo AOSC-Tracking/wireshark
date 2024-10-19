@@ -22,6 +22,9 @@ public:
         const QWidget *widget = nullptr, QStyleHintReturn *returnData = nullptr) const override;
 
     static QString buttonStyleSheet(const QString &objectname, const QColor &baseColor);
+
+    void drawPrimitive(QStyle::PrimitiveElement element, const QStyleOption *option, QPainter *p, const QWidget *widget = nullptr) const override;
+    QRect subElementRect(SubElement sr, const QStyleOption *opt, const QWidget *widget) const override;
 };
 
 
