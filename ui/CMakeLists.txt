@@ -43,6 +43,7 @@ set(NONGENERATED_UI_SRC
 	tap-rtp-common.c
 	tap-sctp-analysis.c
 	tap-rlc-graph.c
+	tap-rb-graph.c
 	tap-tcp-stream.c
 	tap-aggregation.c
 	text_import.c

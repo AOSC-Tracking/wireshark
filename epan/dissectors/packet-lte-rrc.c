@@ -32,6 +32,7 @@
 #include <epan/proto_data.h>
 #include <epan/tfs.h>
 #include <epan/unit_strings.h>
+#include <epan/tap.h>
 
 #include <wsutil/str_util.h>
 #include <wsutil/epochs.h>
@@ -61,6 +62,8 @@ static dissector_handle_t gsm_rlcmac_dl_handle;
 static dissector_handle_t nr_rrc_reconf_handle;
 static dissector_handle_t lte_rrc_conn_reconf_handle;
 static dissector_handle_t lte_rrc_dl_ccch_handle;
+
+static int rb_tap = -1;
 
 static wmem_map_t *lte_rrc_etws_cmas_dcs_hash;
 
@@ -4776,7 +4779,7 @@ static int hf_lte_rrc_physicalConfigDedicatedSCell_v1730;  /* PhysicalConfigDedi
 static int hf_lte_rrc_physicalConfigDedicatedSCell_v13c0;  /* PhysicalConfigDedicatedSCell_v13c0 */
 static int hf_lte_rrc_SRB_ToAddModList_item;      /* SRB_ToAddMod */
 static int hf_lte_rrc_SRB_ToAddModListExt_r15_item;  /* SRB_ToAddMod */
-static int hf_lte_rrc_srb_Identity;               /* INTEGER_1_2 */
+static int hf_lte_rrc_srb_Identity;               /* T_srb_Identity */
 static int hf_lte_rrc_rlc_Config;                 /* T_rlc_Config */
 static int hf_lte_rrc_explicitValue_04;           /* RLC_Config */
 static int hf_lte_rrc_logicalChannelConfig;       /* T_logicalChannelConfig */
@@ -24170,9 +24173,15 @@ dissect_lte_rrc_MeasConfig(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *a
 
 
 static unsigned
-dissect_lte_rrc_INTEGER_1_2(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+dissect_lte_rrc_T_srb_Identity(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+  uint32_t value = 0;
   offset = dissect_per_constrained_integer(tvb, offset, actx, tree, hf_index,
-                                                            1U, 2U, NULL, false);
+                                                            1U, 2U, &value, false);
+
+  if (actx->value_ptr != NULL) {
+    *(uint32_t *)(actx->value_ptr) = value;
+  }
+
 
   return offset;
 }
@@ -25639,7 +25648,7 @@ dissect_lte_rrc_SRB_ToAddMod_eag_3(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_
 
 
 static const per_sequence_t SRB_ToAddMod_sequence[] = {
-  { &hf_lte_rrc_srb_Identity, ASN1_EXTENSION_ROOT    , ASN1_NOT_OPTIONAL, dissect_lte_rrc_INTEGER_1_2 },
+  { &hf_lte_rrc_srb_Identity, ASN1_EXTENSION_ROOT    , ASN1_NOT_OPTIONAL, dissect_lte_rrc_T_srb_Identity },
   { &hf_lte_rrc_rlc_Config  , ASN1_EXTENSION_ROOT    , ASN1_OPTIONAL    , dissect_lte_rrc_T_rlc_Config },
   { &hf_lte_rrc_logicalChannelConfig, ASN1_EXTENSION_ROOT    , ASN1_OPTIONAL    , dissect_lte_rrc_T_logicalChannelConfig },
   { &dummy_hf_lte_rrc_eag_field, ASN1_NOT_EXTENSION_ROOT, ASN1_NOT_OPTIONAL, dissect_lte_rrc_SRB_ToAddMod_eag_1 },
@@ -25650,8 +25659,36 @@ static const per_sequence_t SRB_ToAddMod_sequence[] = {
 
 static unsigned
 dissect_lte_rrc_SRB_ToAddMod(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
+  /* Use mapping to get additional information */
+  drb_mapping_t *rb_mapping = private_data_get_drb_mapping(actx);
+  memset(rb_mapping, 0, sizeof(*rb_mapping));
+
+  uint32_t srb_identity = 0;
+  actx->value_ptr = &srb_identity;
   offset = dissect_per_sequence(tvb, offset, actx, tree, hf_index,
                                    ett_lte_rrc_SRB_ToAddMod, SRB_ToAddMod_sequence);
+
+  actx->value_ptr = NULL;
+
+  /* Save bearer information */
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_rec->is_drb = false;
+  tap_rec->lcid = srb_identity;
+  tap_rec->rbid = srb_identity;
+  tap_rec->ueid = rb_mapping->ueid;
+  if (rb_mapping->rlcMode_present) {
+    tap_rec->rlcMode = rb_mapping->rlcMode;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
+  /* Clear out the mapping again */
+  memset(&rb_mapping, 0, sizeof(rb_mapping));
+
 
   return offset;
 }
@@ -27028,6 +27065,9 @@ static const per_sequence_t DRB_ToAddMod_sequence[] = {
 
 static unsigned
 dissect_lte_rrc_DRB_ToAddMod(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
   struct mac_lte_info *p_mac_lte_info;
   struct rlc_lte_info *p_rlc_lte_info;
   /* Get the struct and clear it out */
@@ -27062,6 +27102,21 @@ dissect_lte_rrc_DRB_ToAddMod(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t 
     }
   }
 
+  /* Save bearer information */
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_rec->is_drb = true;
+  tap_rec->rbid = drb_mapping->drbid;
+  tap_rec->ueid = drb_mapping->ueid;
+  if (drb_mapping->rlcMode_present) {
+    tap_rec->rlcMode = drb_mapping->rlcMode;
+  }
+  if (drb_mapping->lcid_present) {
+    tap_rec->lcid = drb_mapping->lcid;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
   /* Clear out the struct again */
   memset(&drb_mapping, 0, sizeof(drb_mapping));
 
@@ -27091,9 +27146,28 @@ static const per_sequence_t DRB_ToReleaseList_sequence_of[1] = {
 
 static unsigned
 dissect_lte_rrc_DRB_ToReleaseList(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
+  /* Get the struct and clear it out */
+  drb_mapping_t *drb_mapping = private_data_get_drb_mapping(actx);
+  memset(drb_mapping, 0, sizeof(*drb_mapping));
+
   offset = dissect_per_constrained_sequence_of(tvb, offset, actx, tree, hf_index,
                                                   ett_lte_rrc_DRB_ToReleaseList, DRB_ToReleaseList_sequence_of,
                                                   1, maxDRB, false);
+
+  if (drb_mapping != NULL) {
+    /* Save bearer information */
+    tap_rec->is_release = true;
+    tap_rec->rbid = drb_mapping->drbid;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
+  /* Clear out the struct again */
+  memset(&drb_mapping, 0, sizeof(drb_mapping));
 
   return offset;
 }
@@ -39343,6 +39417,16 @@ dissect_lte_rrc_T_betaOffsetSubslot_RI_Index_r15(tvbuff_t *tvb _U_, uint32_t off
   offset = dissect_per_constrained_sequence_of(tvb, offset, actx, tree, hf_index,
                                                   ett_lte_rrc_T_betaOffsetSubslot_RI_Index_r15, T_betaOffsetSubslot_RI_Index_r15_sequence_of,
                                                   1, 2, false);
+
+  return offset;
+}
+
+
+
+static unsigned
+dissect_lte_rrc_INTEGER_1_2(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
+  offset = dissect_per_constrained_integer(tvb, offset, actx, tree, hf_index,
+                                                            1U, 2U, NULL, false);
 
   return offset;
 }
@@ -82605,8 +82689,16 @@ dissect_lte_rrc_RRCConnectionRelease(tvbuff_t *tvb _U_, uint32_t offset _U_, asn
 
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionRelease");
 
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_release = true;
+
   offset = dissect_per_sequence(tvb, offset, actx, tree, hf_index,
                                    ett_lte_rrc_RRCConnectionRelease, RRCConnectionRelease_sequence);
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
 
   return offset;
 }
@@ -85765,9 +85857,16 @@ dissect_lte_rrc_RRCConnectionRequest(tvbuff_t *tvb _U_, uint32_t offset _U_, asn
     pdcp_lte_reset_ue_bearers(actx->pinfo, p_mac_lte_info->ueid, true);
   }
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionRequest");
-
   offset = dissect_per_sequence(tvb, offset, actx, tree, hf_index,
                                    ett_lte_rrc_RRCConnectionRequest, RRCConnectionRequest_sequence);
+
+  /* Notify radio bearers dialog through tap */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_srb0 = true;
+  tap_rec->ueid = p_mac_lte_info != NULL ? p_mac_lte_info->ueid : 0;
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
 
   return offset;
 }
@@ -160686,7 +160785,7 @@ void proto_register_lte_rrc(void) {
     { &hf_lte_rrc_srb_Identity,
       { "srb-Identity", "lte-rrc.srb_Identity",
         FT_UINT32, BASE_DEC, NULL, 0,
-        "INTEGER_1_2", HFILL }},
+        NULL, HFILL }},
     { &hf_lte_rrc_rlc_Config,
       { "rlc-Config", "lte-rrc.rlc_Config",
         FT_UINT32, BASE_DEC, VALS(lte_rrc_T_rlc_Config_vals), 0,
@@ -185296,6 +185395,9 @@ void proto_register_lte_rrc(void) {
   register_dissector("lte-rrc.sc.mcch.nb", dissect_SC_MCCH_Message_NB_PDU, proto_lte_rrc);
   register_dissector("lte-rrc.ul.dcch.nb", dissect_UL_DCCH_Message_NB_PDU, proto_lte_rrc);
 
+
+  /* Register the tap name */
+  rb_tap = register_tap("radio-bearers");
 
   lte_rrc_etws_cmas_dcs_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(), g_direct_hash, g_direct_equal);
   lte_rrc_system_info_value_changed_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(), g_direct_hash, g_direct_equal);

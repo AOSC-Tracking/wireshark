@@ -23,6 +23,7 @@
 #include "packet-mac-nr.h"
 #include "packet-mac-3gpp-common.h"
 #include "packet-rlc-nr.h"
+#include "packet-rrc.h"
 
 void proto_register_mac_nr(void);
 void proto_reg_handoff_mac_nr(void);
@@ -35,6 +36,7 @@ void proto_reg_handoff_mac_nr(void);
 int proto_mac_nr;
 
 static int mac_nr_tap = -1;
+static int rb_tap = -1;
 
 static dissector_handle_t rlc_nr_handle;
 
@@ -1571,6 +1573,13 @@ static void dissect_rar(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 
     /* Update padding bytes in stats */
     tap_info->padding_bytes += (p_mac_nr_info->length - offset);
+
+    /* Notify radio bearers dialog through tap */
+    struct radio_bearers_tap_info *tap_rec = wmem_new0(pinfo->pool, struct radio_bearers_tap_info);
+    tap_rec->is_srb0 = true;
+    tap_rec->ueid = p_mac_nr_info->ueid;
+    tap_rec->tech = RADIO_TECH_NR;
+    tap_queue_packet(rb_tap, pinfo, tap_rec);
 }
 
 static void dissect_msgb(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
@@ -5517,6 +5526,7 @@ void proto_register_mac_nr(void)
 
     /* Register the tap name. */
     mac_nr_tap = register_tap("mac-3gpp");
+    rb_tap = register_tap("radio-bearers"); /* tap for radio bearers dialog*/
 
     /* Preferences */
     mac_nr_module = prefs_register_protocol(proto_mac_nr, NULL);

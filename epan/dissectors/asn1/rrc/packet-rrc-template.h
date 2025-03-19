@@ -41,6 +41,11 @@ enum rrc_ue_state {
   RRC_UE_STATE_URA_PCH
 };
 
+typedef enum radio_tech {
+  RADIO_TECH_LTE = 0,
+  RADIO_TECH_NR
+} radio_tech_t;
+
 #define MAX_RRC_FRAMES    64
 typedef struct rrc_info
 {
@@ -60,6 +65,17 @@ typedef struct rrc_ciphering_info
   uint32_t ps_conf_counters[31][2];    /*This should also be made for CS*/
 
 } rrc_ciphering_info;
+
+typedef struct radio_bearers_tap_info {
+    bool            is_release;
+    bool            is_drb;
+    bool            is_srb0;
+    uint8_t         lcid;
+    uint8_t         rbid;
+    uint8_t         rlcMode;
+    uint16_t        ueid;
+    radio_tech_t    tech;
+} radio_bearers_tap_info;
 
 extern GTree * hsdsch_muxed_flows;
 extern GTree * rrc_ciph_info_tree;

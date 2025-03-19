@@ -30,6 +30,7 @@
 #include <epan/prefs.h>
 #include <epan/tfs.h>
 #include <epan/unit_strings.h>
+#include <epan/tap.h>
 
 #include <wsutil/array.h>
 
@@ -56,6 +57,8 @@ static dissector_handle_t lte_rrc_conn_reconf_handle;
 static dissector_handle_t lte_rrc_conn_reconf_compl_handle;
 static dissector_handle_t lte_rrc_ul_dcch_handle;
 static dissector_handle_t lte_rrc_dl_dcch_handle;
+
+static int rb_tap = -1;
 
 static wmem_map_t *nr_rrc_etws_cmas_dcs_hash;
 
@@ -83793,8 +83796,16 @@ static unsigned
 dissect_nr_rrc_RRCRelease(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Release");
 
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_release = true;
+
   offset = dissect_per_sequence(tvb, offset, actx, tree, hf_index,
                                    ett_nr_rrc_RRCRelease, RRCRelease_sequence);
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
 
   return offset;
 }
@@ -88130,9 +88141,17 @@ static const per_sequence_t RRCSetupRequest_sequence[] = {
 static unsigned
 dissect_nr_rrc_RRCSetupRequest(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Setup Request");
-
   offset = dissect_per_sequence(tvb, offset, actx, tree, hf_index,
                                    ett_nr_rrc_RRCSetupRequest, RRCSetupRequest_sequence);
+
+  /* Notify radio bearers dialog through tap */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_srb0 = true;
+  uint16_t *p_ueid = nr_rrc_get_ueid_from_lower_layers(wmem_file_scope(), actx->pinfo);
+  tap_rec->ueid = p_ueid != NULL ? *p_ueid : 0;
+  tap_rec->tech = RADIO_TECH_NR;
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
 
   return offset;
 }
@@ -119972,6 +119991,10 @@ static const per_sequence_t RLC_BearerConfig_sequence[] = {
 static unsigned
 dissect_nr_rrc_RLC_BearerConfig(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _U_, proto_tree *tree _U_, int hf_index _U_) {
   uint16_t *p_ueid;
+
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
   /* Get the struct and clear it out */
   nr_drb_mac_rlc_mapping_t *drb_mapping = &nr_rrc_get_private_data(actx)->drb_rlc_mapping;
   memset(drb_mapping, 0, sizeof(nr_drb_mac_rlc_mapping_t));
@@ -119981,22 +120004,37 @@ dissect_nr_rrc_RLC_BearerConfig(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx
 
   /* Need UE identifier */
   p_ueid = nr_rrc_get_ueid_from_lower_layers(wmem_file_scope(), actx->pinfo);
-  if (p_ueid != NULL && drb_mapping->rbid) {
-    drb_mapping->ueid = *p_ueid;
+  if (drb_mapping->rbid) {
+    if (p_ueid != NULL) {
+      drb_mapping->ueid = *p_ueid;
+      tap_rec->ueid = drb_mapping->ueid;
+    }
+    tap_rec->rbid = drb_mapping->rbid;
+    if (drb_mapping->lcid_present) {
+      tap_rec->lcid = drb_mapping->lcid;
+    }
+    if (drb_mapping->rlcMode_present) {
+      tap_rec->rlcMode = drb_mapping->rlcMode;
+    }
     if (drb_mapping->is_drb) {
       /* Tell MAC about this mapping */
       set_mac_nr_bearer_mapping(drb_mapping);
+      tap_rec->is_drb = true;
     }
-    else if (drb_mapping->lcid_present && drb_mapping->lcid==3) {
+    else if (drb_mapping->lcid_present && drb_mapping->lcid==3 && p_ueid != NULL) {
       /* Tell MAC that LCID 3 is for SRB-3 */
       set_mac_nr_srb3_in_use(drb_mapping->ueid);
     }
-    else if (drb_mapping->lcid_present && drb_mapping->lcid==4) {
+    else if (drb_mapping->lcid_present && drb_mapping->lcid==4 && p_ueid != NULL) {
       /* Tell MAC that LCID 4 is for SRB-4 */
       set_mac_nr_srb4_in_use(drb_mapping->ueid);
     }
   }
   drb_mapping->active = false;
+  tap_rec->tech = RADIO_TECH_NR;
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 
   return offset;
@@ -277515,6 +277553,9 @@ proto_register_nr_rrc(void) {
   register_dissector("nr-rrc.sbcch.sl.bch", dissect_SBCCH_SL_BCH_Message_PDU, proto_nr_rrc);
   register_dissector("nr-rrc.scch", dissect_SCCH_Message_PDU, proto_nr_rrc);
 
+
+  /* Register the tap name */
+  rb_tap = register_tap("radio-bearers");
 
   nr_rrc_etws_cmas_dcs_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(),
                                                      g_direct_hash, g_direct_equal);
