@@ -1,7 +1,7 @@
 #.IMPORT_TAG
 CtxParams1                            BER_CLASS_ANY  -1/*choice*/
 EUICCInfo1                            BER_CLASS_CON  32
-EuiccSignPIR                          BER_CLASS_APP  55
+EuiccSign                             BER_CLASS_APP  55
 Iccid                                 BER_CLASS_APP  26
 NotificationConfigurationInformation  BER_CLASS_UNI  BER_UNI_TAG_SEQUENCE
 NotificationMetadata                  BER_CLASS_CON  47
@@ -14,7 +14,7 @@ VersionType                           BER_CLASS_UNI  BER_UNI_TAG_OCTETSTRING
 
 #.TYPE_ATTR
 CtxParams1     TYPE = FT_UINT32  DISPLAY = BASE_DEC  STRINGS = VALS(sgp22_CtxParams1_vals)
-EuiccSignPIR   TYPE = FT_BYTES
+EuiccSign      TYPE = FT_BYTES
 Iccid          TYPE = FT_STRING
 Octet16        TYPE = FT_BYTES
 OctetTo16      TYPE = FT_BYTES

@@ -90,19 +90,29 @@ void proto_register_sgp22(void)
 void proto_reg_handoff_sgp22(void)
 {
   oid_add_from_string("id-rsp", id_rsp);
-  oid_add_from_string("id-rsp-metadata", id_rsp_metadata);
-  oid_add_from_string("id-rsp-metadata-serviceSpecificOIDs", id_rsp_metadata_serviceSpecificOIDs);
   oid_add_from_string("id-rsp-cert-objects", id_rsp_cert_objects);
-  oid_add_from_string("id-rspExt", id_rspExt);
   oid_add_from_string("id-rspRole", id_rspRole);
   oid_add_from_string("id-rspRole-ci", id_rspRole_ci);
-  oid_add_from_string("id-rspRole-euicc", id_rspRole_euicc);
+  oid_add_from_string("id-rspRole-ciSubCa", id_rspRole_ciSubCa);
   oid_add_from_string("id-rspRole-eum", id_rspRole_eum);
+  oid_add_from_string("id-rspRole-eumSubCa", id_rspRole_eumSubCa);
+  oid_add_from_string("id-rspRole-euicc", id_rspRole_euicc);
+  oid_add_from_string("id-rspRole-dpSubCa", id_rspRole_dpSubCa);
   oid_add_from_string("id-rspRole-dp-tls", id_rspRole_dp_tls);
   oid_add_from_string("id-rspRole-dp-auth", id_rspRole_dp_auth);
   oid_add_from_string("id-rspRole-dp-pb", id_rspRole_dp_pb);
+  oid_add_from_string("id-rspRole-dsSubCa", id_rspRole_dsSubCa);
   oid_add_from_string("id-rspRole-ds-tls", id_rspRole_ds_tls);
   oid_add_from_string("id-rspRole-ds-auth", id_rspRole_ds_auth);
+  oid_add_from_string("id-rspRole-euicc-v2", id_rspRole_euicc_v2);
+  oid_add_from_string("id-rspRole-eum-v2", id_rspRole_eum_v2);
+  oid_add_from_string("id-rspRole-dp-tls-v2", id_rspRole_dp_tls_v2);
+  oid_add_from_string("id-rspRole-dp-auth-v2", id_rspRole_dp_auth_v2);
+  oid_add_from_string("id-rspRole-dp-pb-v2", id_rspRole_dp_pb_v2);
+  oid_add_from_string("id-rspRole-ds-tls-v2", id_rspRole_ds_tls_v2);
+  oid_add_from_string("id-rspRole-ds-auth-v2", id_rspRole_ds_auth_v2);
+  oid_add_from_string("id-rsp-extensions", id_rsp_extensions);
+  oid_add_from_string("id-rsp-extension-permitted-eins", id_rsp_extension_permitted_eins);
 
   dissector_add_for_decode_as("media_type", sgp22_handle);
 

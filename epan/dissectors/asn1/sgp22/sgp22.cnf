@@ -7,11 +7,6 @@ PKIX1Implicit88 pkix1implicit
 #.INCLUDE ../pkix1explicit/pkix1explicit_exp.cnf
 #.INCLUDE ../pkix1implicit/pkix1implicit_exp.cnf
 
-#.OMIT_ASSIGNMENT
-Octet2
-CertificateInfo
-SegmentedCrlList
-
 #.EXPORTS
 AuthenticateResponseError
 BoundProfilePackage
@@ -23,7 +18,8 @@ DeviceInfo
 DpProprietaryData
 EUICCInfo1
 ErrorResult
-EuiccSignPIR
+EuiccRspCapability
+EuiccSign
 Iccid
 IconType
 NotificationConfigurationInformation
@@ -42,7 +38,6 @@ ProfileClass
 ProfileInfoListRequest
 ProfileInstallationResultData
 ProfileState
-RspCapability
 ServerSigned1
 SmdpSigned2
 TransactionId
@@ -104,13 +99,12 @@ RemoteProfileProvisioningResponse/_untag VAL_PTR = &choice
   }
 
 #.REGISTER
-ExpirationDate                 B "2.23.146.1.2.0.1"  "id-rsp-expDate"
-TotalPartialCrlNumber          B "2.23.146.1.2.0.2"  "id-rsp-totalPartialCrlNumber"
-PartialCrlNumber               B "2.23.146.1.2.0.3"  "id-rsp-partialCrlNumber"
-ActivationCodeRetrievalInfo    B "2.23.146.1.3.1.1"  "id-rsp-metadata-activationCodeRetrievalInfo"
+PermittedEins B "2.23.146.1.2.2.0"  "id-rsp-extension-permitted-eins"
 
 ISDRProprietaryApplicationTemplate N sgp22.request   0xE0
 ProfileInfo                        N sgp22.request   0xE3
+E4ERequest                         N sgp22.request   0xE4
+E4EResponse                        N sgp22.response  0xE4
 GetEuiccInfo1Request               N sgp22.request   0xBF20
 EUICCInfo1                         N sgp22.response  0xBF20
 PrepareDownloadRequest             N sgp22.request   0xBF21
@@ -143,8 +137,6 @@ DeleteProfileRequest               N sgp22.request   0xBF33
 DeleteProfileResponse              N sgp22.response  0xBF33
 EuiccMemoryResetRequest            N sgp22.request   0xBF34
 EuiccMemoryResetResponse           N sgp22.response  0xBF34
-LoadCRLRequest                     N sgp22.request   0xBF35
-LoadCRLResponse                    N sgp22.response  0xBF35
 BoundProfilePackage                N sgp22.request   0xBF36
 ProfileInstallationResult          N sgp22.request   0xBF37
 AuthenticateServerRequest          N sgp22.request   0xBF38
@@ -155,8 +147,8 @@ GetBoundProfilePackageRequest      N sgp22.request   0xBF3A
 GetBoundProfilePackageResponse     N sgp22.response  0xBF3A
 AuthenticateClientRequest          N sgp22.request   0xBF3B
 AuthenticateClientResponseEs9      N sgp22.response  0xBF3B
-EuiccConfiguredAddressesRequest    N sgp22.request   0xBF3C
-EuiccConfiguredAddressesResponse   N sgp22.response  0xBF3C
+EuiccConfiguredDataRequest         N sgp22.request   0xBF3C
+EuiccConfiguredDataResponse        N sgp22.response  0xBF3C
 HandleNotification                 N sgp22.request   0xBF3D
 GetEuiccDataRequest                N sgp22.request   0xBF3E
 GetEuiccDataResponse               N sgp22.response  0xBF3E
@@ -169,6 +161,24 @@ LpaeActivationRequest              N sgp22.request   0xBF42
 LpaeActivationResponse             N sgp22.response  0xBF42
 GetRatRequest                      N sgp22.request   0xBF43
 GetRatResponse                     N sgp22.response  0xBF43
+LoadRpmPackageRequest              N sgp22.request   0xBF44
+LoadRpmPackageResult               N sgp22.response  0xBF44
+VerifySmdsResponseRequest          N sgp22.request   0xBF45
+VerifySmdsResponseResponse         N sgp22.response  0xBF45
+CheckEventRequest                  N sgp22.request   0xBF46
+CheckEventResponse                 N sgp22.response  0xBF46
+AlertData                          N sgp22.request   0xBF4A
+AlertData                          N sgp22.response  0xBF4A
+VerifyDeviceChangeRequest          N sgp22.request   0xBF4B
+VerifyDeviceChangeResponse         N sgp22.response  0xBF4B
+ConfirmDeviceChangeRequest         N sgp22.request   0xBF4C
+ConfirmDeviceChangeResponse        N sgp22.response  0xBF4C
+PrepareDeviceChangeRequest         N sgp22.request   0xBF4D
+PrepareDeviceChangeRequest         N sgp22.response  0xBF4D
+VerifySmdpResponseRequest          N sgp22.request   0xBF60
+VerifySmdpResponseResponse         N sgp22.response  0xBF60
+VerifyProfileRecoveryRequest       N sgp22.request   0xBF62
+VerifyProfileRecoveryResponse      N sgp22.response  0xBF62
 
 #.CLASS OPENTYPE
 &typeId    ObjectIdentifierType

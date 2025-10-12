@@ -224,7 +224,7 @@ static int hf_sgp32_extCardResource;              /* OCTET_STRING */
 static int hf_sgp32_uiccCapability;               /* UICCCapability */
 static int hf_sgp32_ts102241Version;              /* VersionType */
 static int hf_sgp32_globalplatformVersion;        /* VersionType */
-static int hf_sgp32_rspCapability;                /* RspCapability */
+static int hf_sgp32_euiccRspCapability;           /* EuiccRspCapability */
 static int hf_sgp32_euiccCiPKIdListForVerification;  /* SEQUENCE_OF_SubjectKeyIdentifier */
 static int hf_sgp32_euiccCiPKIdListForVerification_item;  /* SubjectKeyIdentifier */
 static int hf_sgp32_euiccCiPKIdListForSigning;    /* SEQUENCE_OF_SubjectKeyIdentifier */
@@ -301,7 +301,7 @@ static int hf_sgp32_otherSignedNotification;      /* OtherSignedNotification */
 static int hf_sgp32_compactProfileInstallationResult;  /* CompactProfileInstallationResult */
 static int hf_sgp32_compactOtherSignedNotification;  /* CompactOtherSignedNotification */
 static int hf_sgp32_profileInstallationResultData;  /* ProfileInstallationResultData */
-static int hf_sgp32_euiccSignPIR;                 /* EuiccSignPIR */
+static int hf_sgp32_euiccSign;                    /* EuiccSign */
 static int hf_sgp32_compactProfileInstallationResultData;  /* CompactProfileInstallationResultData */
 static int hf_sgp32_iccidPresent;                 /* BOOLEAN */
 static int hf_sgp32_compactFinalResult;           /* T_compactFinalResult */
@@ -1928,7 +1928,7 @@ dissect_sgp32_IpaEuiccDataResponseError(bool implicit_tag _U_, tvbuff_t *tvb _U_
 
 static const ber_sequence_t ProfileInstallationResult_U_sequence[] = {
   { &hf_sgp32_profileInstallationResultData, BER_CLASS_CON, 39, BER_FLAGS_IMPLTAG, dissect_sgp22_ProfileInstallationResultData },
-  { &hf_sgp32_euiccSignPIR  , BER_CLASS_APP, 55, BER_FLAGS_NOOWNTAG, dissect_sgp22_EuiccSignPIR },
+  { &hf_sgp32_euiccSign     , BER_CLASS_APP, 55, BER_FLAGS_NOOWNTAG, dissect_sgp22_EuiccSign },
   { NULL, 0, 0, 0, NULL }
 };
 
@@ -2017,7 +2017,7 @@ dissect_sgp32_CompactProfileInstallationResultData(bool implicit_tag _U_, tvbuff
 
 static const ber_sequence_t CompactProfileInstallationResult_sequence[] = {
   { &hf_sgp32_compactProfileInstallationResultData, BER_CLASS_CON, 0, BER_FLAGS_IMPLTAG, dissect_sgp32_CompactProfileInstallationResultData },
-  { &hf_sgp32_euiccSignPIR  , BER_CLASS_APP, 55, BER_FLAGS_NOOWNTAG, dissect_sgp22_EuiccSignPIR },
+  { &hf_sgp32_euiccSign     , BER_CLASS_APP, 55, BER_FLAGS_NOOWNTAG, dissect_sgp22_EuiccSign },
   { NULL, 0, 0, 0, NULL }
 };
 
@@ -2209,7 +2209,7 @@ static const ber_sequence_t EUICCInfo2_U_sequence[] = {
   { &hf_sgp32_uiccCapability, BER_CLASS_CON, 5, BER_FLAGS_IMPLTAG, dissect_sgp22_UICCCapability },
   { &hf_sgp32_ts102241Version, BER_CLASS_CON, 6, BER_FLAGS_OPTIONAL|BER_FLAGS_IMPLTAG, dissect_sgp22_VersionType },
   { &hf_sgp32_globalplatformVersion, BER_CLASS_CON, 7, BER_FLAGS_OPTIONAL|BER_FLAGS_IMPLTAG, dissect_sgp22_VersionType },
-  { &hf_sgp32_rspCapability , BER_CLASS_CON, 8, BER_FLAGS_IMPLTAG, dissect_sgp22_RspCapability },
+  { &hf_sgp32_euiccRspCapability, BER_CLASS_CON, 8, BER_FLAGS_IMPLTAG, dissect_sgp22_EuiccRspCapability },
   { &hf_sgp32_euiccCiPKIdListForVerification, BER_CLASS_CON, 9, BER_FLAGS_IMPLTAG, dissect_sgp32_SEQUENCE_OF_SubjectKeyIdentifier },
   { &hf_sgp32_euiccCiPKIdListForSigning, BER_CLASS_CON, 10, BER_FLAGS_IMPLTAG, dissect_sgp32_SEQUENCE_OF_SubjectKeyIdentifier },
   { &hf_sgp32_euiccCategory , BER_CLASS_CON, 11, BER_FLAGS_OPTIONAL|BER_FLAGS_IMPLTAG, dissect_sgp32_T_euiccCategory },
@@ -6090,8 +6090,8 @@ void proto_register_sgp32(void)
       { "globalplatformVersion", "sgp32.globalplatformVersion",
         FT_STRING, BASE_NONE, NULL, 0,
         "VersionType", HFILL }},
-    { &hf_sgp32_rspCapability,
-      { "rspCapability", "sgp32.rspCapability_element",
+    { &hf_sgp32_euiccRspCapability,
+      { "euiccRspCapability", "sgp32.euiccRspCapability_element",
         FT_NONE, BASE_NONE, NULL, 0,
         NULL, HFILL }},
     { &hf_sgp32_euiccCiPKIdListForVerification,
@@ -6398,8 +6398,8 @@ void proto_register_sgp32(void)
       { "profileInstallationResultData", "sgp32.profileInstallationResultData_element",
         FT_NONE, BASE_NONE, NULL, 0,
         NULL, HFILL }},
-    { &hf_sgp32_euiccSignPIR,
-      { "euiccSignPIR", "sgp32.euiccSignPIR",
+    { &hf_sgp32_euiccSign,
+      { "euiccSign", "sgp32.euiccSign",
         FT_BYTES, BASE_NONE, NULL, 0,
         NULL, HFILL }},
     { &hf_sgp32_compactProfileInstallationResultData,
