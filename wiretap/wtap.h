@@ -491,9 +491,9 @@ struct atm_phdr {
     uint8_t aal;        /* AAL of the traffic */
     uint8_t type;       /* traffic type */
     uint8_t subtype;    /* traffic subtype */
+    uint8_t aal2_cid;   /* channel id */
     uint16_t vpi;        /* virtual path identifier */
     uint16_t vci;        /* virtual circuit identifier */
-    uint8_t aal2_cid;   /* channel id */
     uint16_t channel;    /* link: 0 for DTE->DCE, 1 for DCE->DTE */
     uint16_t cells;      /* number of cells */
     uint16_t aal5t_u2u;  /* user-to-user indicator */
@@ -1443,8 +1443,8 @@ typedef struct wtap_rec {
     unsigned  rec_type;          /* what type of record is this? */
     uint32_t  presence_flags;    /* what stuff do we have? */
     unsigned  section_number;    /* section, within file, containing this record */
-    nstime_t  ts;                /* time stamp */
     int       tsprec;            /* WTAP_TSPREC_ value for this record */
+    nstime_t  ts;                /* time stamp */
     const char *rec_type_name;   /* name of this record type */
     union {
         wtap_packet_header packet_header;
@@ -1465,7 +1465,6 @@ typedef struct wtap_rec {
      * It's null for some record types.
      */
     wtap_block_t block;          /* block information */
-    bool block_was_modified;     /* true if ANY aspect of the block has been modified */
 
     /*
      * We use a Buffer so that we don't have to allocate and free
@@ -1475,6 +1474,7 @@ typedef struct wtap_rec {
 
     /* Buffer for the record data. */
     Buffer    data;
+    bool block_was_modified;     /* true if ANY aspect of the block has been modified */
 } wtap_rec;
 
 /*
@@ -1521,8 +1521,8 @@ typedef struct hashipv4 {
     unsigned          addr;
     uint8_t           flags;          /* B0 dummy_entry, B1 resolve, B2 If the address is used in the trace */
     char              ip[WS_INET_ADDRSTRLEN];
-    char              name[MAXDNSNAMELEN];
     char              cidr_addr[WS_INET_CIDRADDRSTRLEN];
+    char              name[MAXDNSNAMELEN];
 } hashipv4_t;
 
 typedef struct hashipv6 {
@@ -1560,6 +1560,7 @@ typedef struct wtap_dump_params {
     int         encap;                      /**< Per-file packet encapsulation, or WTAP_ENCAP_PER_PACKET */
     int         snaplen;                    /**< Per-file snapshot length (what if it's per-interface?) */
     int         tsprec;                     /**< Per-file time stamp precision */
+    bool        dont_copy_idbs;             /**< XXX - don't copy IDBs; this should eventually always be the case. */
     GArray     *shb_hdrs;                   /**< The section header block(s) information, or NULL. */
     const GArray *shb_iface_to_global;      /**< An array mapping the per-section interface numbers to global IDs
                                                  This array may grow after the dumper is opened if a new
@@ -1578,7 +1579,6 @@ typedef struct wtap_dump_params {
     const GArray *dpibs_growing;            /**< DPIBs that will be written while writing packets, or NULL.
                                                  This array may grow since the dumper was opened and will subsequently
                                                  be written before newer packets are written in wtap_dump. */
-    bool        dont_copy_idbs;             /**< XXX - don't copy IDBs; this should eventually always be the case. */
 } wtap_dump_params;
 
 /* Zero-initializer for wtap_dump_params. */

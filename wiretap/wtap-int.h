@@ -37,18 +37,17 @@ typedef bool (*subtype_seek_read_func)(struct wtap*, int64_t, wtap_rec *,
 struct wtap {
     FILE_T                      fh;                     /**< Primary FILE_T for sequential reads */
     FILE_T                      random_fh;              /**< Secondary FILE_T for random access */
-    bool                        ispipe;                 /**< true if the file is a pipe */
     int                         file_type_subtype;
     unsigned                    snapshot_length;
     GArray                      *shb_hdrs;
     GArray                      *shb_iface_to_global;   /**< An array mapping the per-section interface numbers to global IDs */
     GArray                      *interface_data;        /**< An array holding the interface data from pcapng IDB:s or equivalent(?)*/
-    unsigned                    next_interface_data;    /**< Next interface data that wtap_get_next_interface_description() will show */
     GArray                      *nrbs;                  /**< Holds the Name Res Blocks, or NULL */
     GArray                      *dsbs;                  /**< An array of DSBs (of type wtap_block_t), or NULL if not supported. */
     GArray                      *meta_events;           /**< An array of meta events (of type wtap_block_t), or NULL if not supported. */
     GArray                      *dpibs;                 /**< An array of DPIBs (of type wtap_block_t), or NULL if not supported. */
     unsigned                    next_dpib_id;           /**< Next DPIB id  */
+    unsigned                    next_interface_data;    /**< Next interface data that wtap_get_next_interface_description() will show */
     char                        *pathname;              /**< File pathname; might just be "-" */
 
     void                        *priv;                  /**< Stores per-file state and is free'd automatically by wtap_close() */
@@ -90,6 +89,7 @@ struct wtap {
     wtap_new_ipv6_callback_t    add_new_ipv6;
     wtap_new_secrets_callback_t add_new_secrets;
     GPtrArray                   *fast_seek;
+    bool                        ispipe;                 /**< true if the file is a pipe */
 };
 
 struct wtap_dumper;

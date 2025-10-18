@@ -111,6 +111,8 @@ typedef bool (*block_processor)(wtap* wth, section_info_t* section_info _U_,
                                 wtapng_block_t* wblock);
 
 
+/* FIXME: this struct can be better packed, but it requires change of all (40+) declarations across the code base.
+   Can reduce from 48 bytes to 40 bytes */
 typedef struct pcapng_block_type_information_t {
     unsigned     type;             /* block_type as defined by pcapng */
     block_reader reader;

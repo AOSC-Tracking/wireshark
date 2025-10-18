@@ -209,8 +209,8 @@ typedef struct interface_info_s {
     int wtap_encap;
     uint32_t snap_len;
     uint64_t time_units_per_second;
-    int tsprecision;
     int64_t tsoffset;
+    int tsprecision;
     int fcslen;
     uint8_t tsresol_binary;
 } interface_info_t;

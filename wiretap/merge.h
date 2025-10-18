@@ -30,13 +30,13 @@ typedef enum {
 typedef struct merge_in_file_s {
     const char     *filename;
     wtap           *wth;
-    wtap_rec        rec;
     in_file_state_e state;
     uint32_t        packet_num;     /* current packet number */
     int64_t         size;           /* file size */
     GArray         *idb_index_map;  /* used for mapping the old phdr interface_id values to new during merge */
     unsigned        nrbs_seen;      /* number of elements processed so far from wth->nrbs */
     unsigned        dsbs_seen;      /* number of elements processed so far from wth->dsbs */
+    wtap_rec        rec;
 } merge_in_file_t;
 
 /** Merge events, used as an arg in the callback function - indicates when the callback was invoked. */

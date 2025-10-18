@@ -314,8 +314,8 @@ typedef struct wtapng_iface_descriptions_s {
  */
 typedef struct wtapng_if_descr_mandatory_s {
     int                    wtap_encap;            /**< link_type translated to wtap_encap */
-    uint64_t               time_units_per_second;
     int                    tsprecision;           /**< WTAP_TSPREC_ value for this interface */
+    uint64_t               time_units_per_second;
 
     uint32_t               snap_len;
 

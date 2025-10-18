@@ -45,22 +45,22 @@
  */
 static const struct compression_type {
     wtap_compression_type  type;
+    const bool            can_write_compressed;
     const char            *extension;
     const char            *description;
     const char            *name;
-    const bool            can_write_compressed;
 } compression_types[] = {
 #ifdef USE_ZLIB_OR_ZLIBNG
-    { WTAP_GZIP_COMPRESSED, "gz", "gzip compressed", "gzip", true },
+    { WTAP_GZIP_COMPRESSED, true, "gz", "gzip compressed", "gzip" },
 #endif /* USE_ZLIB_OR_ZLIBNG */
 #ifdef HAVE_ZSTD
-    { WTAP_ZSTD_COMPRESSED, "zst", "zstd compressed", "zstd", false },
+    { WTAP_ZSTD_COMPRESSED, false, "zst", "zstd compressed", "zstd" },
 #endif /* HAVE_ZSTD */
 #ifdef HAVE_LZ4FRAME_H
-    { WTAP_LZ4_COMPRESSED, "lz4", "lz4 compressed", "lz4", true },
+    { WTAP_LZ4_COMPRESSED, true, "lz4", "lz4 compressed", "lz4" },
 #endif /* HAVE_LZ4FRAME_H */
-    { WTAP_UNCOMPRESSED, NULL, NULL, "none", true },
-    { WTAP_UNKNOWN_COMPRESSION, NULL, NULL, NULL, false },
+    { WTAP_UNCOMPRESSED, true, NULL, "none", "none" },
+    { WTAP_UNKNOWN_COMPRESSION, false, NULL, NULL, NULL },
 };
 
 static wtap_compression_type file_get_compression_type(FILE_T stream);
@@ -214,27 +214,27 @@ struct wtap_reader_buf {
 
 struct wtap_reader {
     int fd;                     /* file descriptor */
+    unsigned size;              /* buffer size */
     int64_t raw_pos;            /* current position in file (just to not call lseek()) */
     int64_t pos;                /* current position in uncompressed data */
-    unsigned size;              /* buffer size */
 
     struct wtap_reader_buf in;  /* input buffer, containing compressed data */
     struct wtap_reader_buf out; /* output buffer, containing uncompressed data */
 
-    bool eof;                   /* true if end of input file reached */
     int64_t start;              /* where the gzip data started, for rewinding */
     int64_t raw;                /* where the raw data started, for seeking */
     compression_t compression;  /* type of compression, if any */
     compression_t last_compression; /* last known compression type */
-    bool is_compressed;         /* false if completely uncompressed, true otherwise */
 
     /* seek request */
     int64_t skip;               /* amount to skip (already rewound if backwards) */
-    bool seek_pending;          /* true if seek request pending */
 
     /* error information */
-    int err;                    /* error code */
     const char *err_info;       /* additional error information string for some errors */
+    int err;                    /* error code */
+    bool eof;                   /* true if end of input file reached */
+    bool is_compressed;         /* false if completely uncompressed, true otherwise */
+    bool seek_pending;          /* true if seek request pending */
 
     /*
      * Decompression stream information.
@@ -243,8 +243,8 @@ struct wtap_reader {
      */
 #ifdef USE_ZLIB_OR_ZLIBNG
     /* zlib inflate stream */
-    zlib_stream strm;           /* stream structure in-place (not a pointer) */
     bool dont_check_crc;        /* true if we aren't supposed to check the CRC */
+    zlib_stream strm;           /* stream structure in-place (not a pointer) */
 #endif /* USE_ZLIB_OR_ZLIBNG */
 #ifdef HAVE_ZSTD
     ZSTD_DCtx *zstd_dctx;
@@ -2567,6 +2567,7 @@ file_close(FILE_T file)
 /* internal gzip file state data structure for writing */
 struct wtap_writer {
     int fd;                 /* file descriptor */
+    int err;                /* error code */
     int64_t pos;            /* current position in uncompressed data */
     unsigned size;          /* buffer size, zero if not allocated yet */
     unsigned want;          /* requested buffer size, default is GZBUFSIZE */
@@ -2575,7 +2576,6 @@ struct wtap_writer {
     unsigned char *next;    /* next output data to deliver or write */
     int level;              /* compression level */
     int strategy;           /* compression strategy */
-    int err;                /* error code */
     const char *err_info;   /* additional error information string for some errors */
     /* zlib deflate stream */
     zlib_stream strm;          /* stream structure in-place (not a pointer) */
@@ -2855,13 +2855,13 @@ gzwfile_geterr(GZWFILE_T state)
 /* internal lz4 file state data structure for writing */
 struct lz4_writer {
     int fd;                 /* file descriptor */
+    int err;                /* error code */
     int64_t pos;            /* current position in uncompressed data */
     int64_t pos_out;
     size_t size_out;      /* buffer size, zero if not allocated yet */
     size_t want;          /* requested buffer size, default is LZ4BUFSIZE */
     size_t want_out;      /* requested output buffer size, determined from want */
     unsigned char *out; /* output buffer, containing uncompressed data */
-    int err;                /* error code */
     const char *err_info;   /* additional error information string for some errors */
     LZ4F_preferences_t lz4_prefs;
     LZ4F_cctx *lz4_cctx;
