@@ -342,6 +342,7 @@ epan_init(register_cb cb, void *client_data, bool load_plugins, epan_app_data_t*
 #endif
 
 	TRY {
+		read_enabled_and_disabled_lists(epan_env_prefix_cache);
 		export_pdu_init();
 		tap_init();
 		proto_pre_init();
@@ -414,10 +415,10 @@ epan_load_settings(void)
 	prefs_p = read_prefs(epan_env_prefix_cache);
 
 	/*
-	 * Read the files that enable and disable protocols and heuristic
-	 * dissectors.
+	 * Enable and disable protocols and heuristic dissectors
+	 * accoding to the read files.
 	 */
-	read_enabled_and_disabled_lists(epan_env_prefix_cache);
+	enabled_and_disabled_protos();
 
 	return prefs_p;
 }

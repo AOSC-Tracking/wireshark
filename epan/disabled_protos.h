@@ -34,6 +34,12 @@ WS_DLL_PUBLIC bool
 proto_disable_proto_by_name(const char *name);
 
 /*
+ * Check if a protocol is dissabled in the saved preferences list
+ */
+bool
+check_if_in_dissabled_proto_list(const char* name);
+
+/*
  * Enable a particular protocol by name
  * On success (found the protocol), return true.
  * On failure (didn't find the protocol), return false.
@@ -68,6 +74,9 @@ proto_disable_heuristic_by_name(const char *name);
  */
 WS_DLL_PUBLIC void
 read_enabled_and_disabled_lists(const char* app_env_var_prefix);
+
+WS_DLL_PUBLIC void
+enabled_and_disabled_protos(void);
 
 /*
  * Write out the lists of enabled and disabled protocols and heuristic
