@@ -80,13 +80,36 @@ private:
     void drawLine(QPainter *painter, const int offset, const int row_y);
     bool addFormatRange(QList<QTextLayout::FormatRange> &fmt_list, int start, int length, HighlightMode mode);
     bool addHexFormatRange(QList<QTextLayout::FormatRange> &fmt_list, int mark_start, int mark_length, int tvb_offset, int max_tvb_pos, HighlightMode mode);
-    bool addAsciiFormatRange(QList<QTextLayout::FormatRange> &fmt_list, int mark_start, int mark_length, int tvb_offset, int max_tvb_pos, HighlightMode mode);
+    bool addAsciiFormatRange(QList<QTextLayout::FormatRange> &fmt_list, int mark_start, int mark_length, int tvb_offset, int max_tvb_pos, const QVector<int> &byte_to_char_idx, HexDataSourceView::HighlightMode mode);
     void scrollToByte(int byte);
     void updateScrollbars();
     int byteOffsetAtPixel(QPoint pos);
+    struct LineLayout {
+        QString line;
+        QList<QTextLayout::FormatRange> fmt_list;
+        QList<QRect> hover_outlines;
+        QVector<int> x_pos_to_column;
+        QVector<int> byte_to_char_idx;
+    };
+
+    typedef enum {
+        Offset,
+        Hex,
+        Slop,
+        Ascii
+    } LinePart;
+
+
+    void appendToLine(LineLayout &layout, const QString &text, int byte_index, int byte_length, bool build_x_pos, LinePart part);
+    LineLayout computeLineLayout(int row_offset, bool build_x_pos);
+    int byteOffsetAtPixelDynamic(QPoint pos, int row_offset, int x);
 
     void createContextMenu();
     void updateContextMenu();
+
+    bool decodeUtf8Char(int offset, gunichar &uc, int &len);
+    bool isPartOfHoveredUtf8Char(int byte_offset);
+    bool isPartOfMarkedUtf8Char(int byte_offset);
 
     int offsetChars(bool include_pad = true);
     int offsetPixels();
@@ -140,6 +163,7 @@ private:
     QAction *action_bytes_enc_from_packet_;
     QAction *action_bytes_enc_ascii_;
     QAction *action_bytes_enc_ebcdic_;
+    QAction *action_bytes_enc_utf8_;
 
 private slots:
     void copyBytes(bool);
