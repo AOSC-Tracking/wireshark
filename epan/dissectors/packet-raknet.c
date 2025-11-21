@@ -1944,7 +1944,7 @@ proto_register_raknet(void)
     /*
      * Register the protocol with Wireshark.
      */
-    proto_raknet = proto_register_protocol ("RakNet game networking protocol", "RakNet", "raknet");
+    proto_raknet = proto_register_protocol_and_group("RakNet game networking protocol", "RakNet", "raknet", PROTOCOL_GROUP_GAMES);
 
     /*
      * Register expert support.
@@ -2016,7 +2016,7 @@ proto_reg_handoff_raknet(void)
     }
 
     heur_dissector_add("udp", dissect_raknet_heur,
-                       "RakNet over UDP", "raknet_udp", proto_raknet, HEURISTIC_ENABLE);
+                       "RakNet over UDP", "raknet_udp", proto_raknet, HEURISTIC_DISABLE);
 }
 
 /*
