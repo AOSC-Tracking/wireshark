@@ -1551,12 +1551,19 @@ static int hf_zbee_zcl_price_alternate_cost_unit;
 static int hf_zbee_zcl_price_alternate_cost_trailing_digit_mask;
 static int hf_zbee_zcl_price_alternate_cost_trailing_digit;
 static int hf_zbee_zcl_price_start_time;
+static int hf_zbee_zcl_price_start_time_raw;
 static int hf_zbee_zcl_price_start_time_with_cancel;
+static int hf_zbee_zcl_price_start_time_with_cancel_raw;
 static int hf_zbee_zcl_price_earliest_start_time;
+static int hf_zbee_zcl_price_earliest_start_time_raw;
 static int hf_zbee_zcl_price_latest_end_time;
+static int hf_zbee_zcl_price_latest_end_time_raw;
 static int hf_zbee_zcl_price_current_time;
+static int hf_zbee_zcl_price_current_time_raw;
 static int hf_zbee_zcl_price_price_ack_time;
+static int hf_zbee_zcl_price_price_ack_time_raw;
 static int hf_zbee_zcl_price_block_period_start_time;
+static int hf_zbee_zcl_price_block_period_start_time_raw;
 static int hf_zbee_zcl_price_block_period_duration;
 static int hf_zbee_zcl_price_block_period_duration_type;
 static int hf_zbee_zcl_price_block_period_duration_timebase;
@@ -1602,6 +1609,7 @@ static int hf_zbee_zcl_price_tier_labels_number_of_labels;
 static int hf_zbee_zcl_price_tier_labels_tier_id;
 static int hf_zbee_zcl_price_tier_labels_tier_label;
 static int hf_zbee_zcl_price_billing_period_start_time;
+static int hf_zbee_zcl_price_billing_period_start_time_raw;
 static int hf_zbee_zcl_price_billing_period_duration;
 static int hf_zbee_zcl_price_billing_period_duration_type;
 static int hf_zbee_zcl_price_billing_period_duration_timebase;
@@ -1916,6 +1924,9 @@ dissect_zcl_price_get_scheduled_prices(tvbuff_t *tvb, proto_tree *tree, unsigned
 {
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Events */
@@ -1943,6 +1954,9 @@ dissect_zcl_price_get_price_acknowledgement(tvbuff_t *tvb, proto_tree *tree, uns
 
     /* Price Ack Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_price_ack_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_price_ack_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Price Control */
@@ -1962,6 +1976,9 @@ dissect_zcl_price_get_block_period(tvbuff_t *tvb, proto_tree *tree, unsigned *of
 {
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Events */
@@ -1987,6 +2004,9 @@ dissect_zcl_price_get_conversion_factor(tvbuff_t *tvb, proto_tree *tree, unsigne
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2008,9 +2028,11 @@ dissect_zcl_price_get_conversion_factor(tvbuff_t *tvb, proto_tree *tree, unsigne
 static void
 dissect_zcl_price_get_calorific_value(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
-
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2034,6 +2056,9 @@ dissect_zcl_price_get_tariff_information(tvbuff_t *tvb, proto_tree *tree, unsign
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2092,6 +2117,9 @@ dissect_zcl_price_get_co2_value(tvbuff_t *tvb, proto_tree *tree, unsigned *offse
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2136,6 +2164,9 @@ dissect_zcl_price_get_billing_period(tvbuff_t *tvb, proto_tree *tree, unsigned *
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2164,9 +2195,11 @@ dissect_zcl_price_get_billing_period(tvbuff_t *tvb, proto_tree *tree, unsigned *
 static void
 dissect_zcl_price_get_consolidated_bill(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
-
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -2217,6 +2250,9 @@ dissect_zcl_price_get_credit_payment(tvbuff_t *tvb, proto_tree *tree, unsigned *
 
     /* Latest End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_latest_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_latest_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Records */
@@ -2267,6 +2303,9 @@ dissect_zcl_price_publish_price(tvbuff_t *tvb, proto_tree *tree, unsigned *offse
 
     /* Current Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_current_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_current_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Unit of Measure */
@@ -2287,6 +2326,9 @@ dissect_zcl_price_publish_price(tvbuff_t *tvb, proto_tree *tree, unsigned *offse
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Duration in Minutes */
@@ -2383,6 +2425,9 @@ dissect_zcl_price_publish_block_period(tvbuff_t *tvb, proto_tree *tree, unsigned
 
     /* Block Period Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_block_period_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_block_period_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Block Period Duration */
@@ -2427,6 +2472,9 @@ dissect_zcl_price_publish_conversion_factor(tvbuff_t *tvb, proto_tree *tree, uns
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Conversion Factor */
@@ -2459,6 +2507,9 @@ dissect_zcl_price_publish_calorific_value(tvbuff_t *tvb, proto_tree *tree, unsig
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Calorific Value */
@@ -2511,6 +2562,9 @@ dissect_zcl_price_publish_tariff_information(tvbuff_t *tvb, proto_tree *tree, un
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Tariff Type / Charging Scheme */
@@ -2586,6 +2640,9 @@ dissect_zcl_price_publish_price_matrix(tvbuff_t *tvb, proto_tree *tree, unsigned
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Issuer Tariff ID */
@@ -2652,6 +2709,9 @@ dissect_zcl_price_publish_block_thresholds(tvbuff_t *tvb, proto_tree *tree, unsi
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Issuer Tariff ID */
@@ -2715,6 +2775,9 @@ dissect_zcl_price_publish_co2_value(tvbuff_t *tvb, proto_tree *tree, unsigned *o
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time_with_cancel, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_with_cancel_raw, tvb, *offset);
     *offset += 4;
 
     /* Tariff Type */
@@ -2803,6 +2866,9 @@ dissect_zcl_price_publish_billing_period(tvbuff_t *tvb, proto_tree *tree, unsign
 
     /* Billing Period Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_billing_period_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_billing_period_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Billing Period Duration */
@@ -2843,6 +2909,9 @@ dissect_zcl_price_publish_consolidated_bill(tvbuff_t *tvb, proto_tree *tree, uns
 
     /* Billing Period Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time_with_cancel, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_with_cancel_raw, tvb, *offset);
     *offset += 4;
 
     /* Billing Period Duration */
@@ -2889,6 +2958,9 @@ dissect_zcl_price_publish_cpp_event(tvbuff_t *tvb, proto_tree *tree, unsigned *o
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time_with_cancel, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_with_cancel_raw, tvb, *offset);
     *offset += 4;
 
     /* Duration in Minutes */
@@ -2964,7 +3036,6 @@ dissect_zcl_price_publish_credit_payment(tvbuff_t *tvb, proto_tree *tree, unsign
 static void
 dissect_zcl_price_publish_currency_conversion(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
-
     static int * const conversion_factor_trailing_digit[] = {
         &hf_zbee_zcl_price_conversion_factor_trailing_digit,
         NULL
@@ -2980,6 +3051,9 @@ dissect_zcl_price_publish_currency_conversion(tvbuff_t *tvb, proto_tree *tree, u
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_price_start_time_with_cancel, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_price_start_time_with_cancel_raw, tvb, *offset);
     *offset += 4;
 
     /* Old Currency */
@@ -3227,28 +3301,56 @@ proto_register_zbee_zcl_price(void)
             { "Start Time", "zbee_zcl_se.price.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
                 TIME_VALS(now_strings), 0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_price_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.price.start_time_raw", FT_UINT32, BASE_DEC,
+                NULL, 0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_price_start_time_with_cancel,
             { "Start Time", "zbee_zcl_se.price.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
                 TIME_VALS(now_or_cancel_strings), 0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_price_start_time_with_cancel_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.price.start_time_raw", FT_UINT32, BASE_DEC,
+                NULL, 0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_price_earliest_start_time,
             { "Earliest Start Time", "zbee_zcl_se.price.earliest_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
+               NULL, 0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_price_earliest_start_time_raw,
+            { "Earliest Start Time (raw value)", "zbee_zcl_se.price.earliest_start_time_raw", FT_UINT32, BASE_DEC,
                NULL, 0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_price_latest_end_time,
             { "Latest End Time", "zbee_zcl_se.price.latest_end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
                 NULL, 0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_price_latest_end_time_raw,
+            { "Latest End Time (raw value)", "zbee_zcl_se.price.latest_end_time_raw", FT_UINT32, BASE_DEC,
+                NULL, 0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_price_current_time,
             { "Current Time", "zbee_zcl_se.price.current_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
+                NULL, 0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_price_current_time_raw,
+            { "Current Time (raw value)", "zbee_zcl_se.price.current_time_raw", FT_UINT32, BASE_DEC,
                 NULL, 0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_price_price_ack_time,
             { "Price Ack Time", "zbee_zcl_se.price.price_ack_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
                 NULL, 0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_price_price_ack_time_raw,
+            { "Price Ack Time (raw value)", "zbee_zcl_se.price.price_ack_time_raw", FT_UINT32, BASE_DEC,
+                NULL, 0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_price_block_period_start_time,
             { "Block Period Start Time", "zbee_zcl_se.price.block_period.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
+                TIME_VALS(now_or_cancel_strings), 0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_price_block_period_start_time_raw,
+            { "Block Period Start Time (raw value)", "zbee_zcl_se.price.block_period.start_time_raw", FT_UINT32, BASE_DEC,
                 TIME_VALS(now_or_cancel_strings), 0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_price_block_period_duration,
@@ -3448,6 +3550,10 @@ proto_register_zbee_zcl_price(void)
         { &hf_zbee_zcl_price_billing_period_start_time,
             { "Billing Period Start Time", "zbee_zcl_se.price.billing_period.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC,
                 TIME_VALS(now_or_cancel_strings), 0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_price_billing_period_start_time_raw,
+            { "Billing Period Start Time (raw value)", "zbee_zcl_se.price.billing_period.start_time_raw", FT_UINT32, BASE_DEC,
+                NULL, 0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_price_billing_period_duration,
             { "Billing Period Duration", "zbee_zcl_se.price.billing_period.duration", FT_UINT24, BASE_DEC, NULL,
@@ -3708,6 +3814,7 @@ static int hf_zbee_zcl_drlc_device_class_generation_systems;
 static int hf_zbee_zcl_drlc_device_class_reserved;
 static int hf_zbee_zcl_drlc_utility_enrollment_group;
 static int hf_zbee_zcl_drlc_start_time;
+static int hf_zbee_zcl_drlc_start_time_raw;
 static int hf_zbee_zcl_drlc_duration_in_minutes;
 static int hf_zbee_zcl_drlc_criticality_level;
 static int hf_zbee_zcl_drlc_cooling_temp_offset;
@@ -3724,9 +3831,11 @@ static int hf_zbee_zcl_drlc_cancel_control;
 static int hf_zbee_zcl_drlc_cancel_control_event_in_process;
 static int hf_zbee_zcl_drlc_cancel_control_reserved;
 static int hf_zbee_zcl_drlc_effective_time;
+static int hf_zbee_zcl_drlc_effective_time_raw;
 static int hf_zbee_zcl_drlc_report_event_issuer_event_id;
 static int hf_zbee_zcl_drlc_report_event_event_status;
 static int hf_zbee_zcl_drlc_report_event_event_status_time;
+static int hf_zbee_zcl_drlc_report_event_event_status_time_raw;
 static int hf_zbee_zcl_drlc_report_event_criticality_level_applied;
 static int hf_zbee_zcl_drlc_report_event_cooling_temp_set_point_applied;
 static int hf_zbee_zcl_drlc_report_event_heating_temp_set_point_applied;
@@ -3736,6 +3845,7 @@ static int hf_zbee_zcl_drlc_report_event_event_control;
 static int hf_zbee_zcl_drlc_report_event_signature_type;
 static int hf_zbee_zcl_drlc_report_event_signature;
 static int hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time;
+static int hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time_raw;
 static int hf_zbee_zcl_drlc_get_scheduled_events_number_of_events;
 static int hf_zbee_zcl_drlc_get_scheduled_events_issuer_event_id;
 
@@ -3882,6 +3992,10 @@ dissect_zcl_drlc_load_control_event(tvbuff_t *tvb, proto_tree *tree, unsigned *o
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_drlc_start_time, tvb,
                         *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_drlc_start_time_raw, tvb, *offset);
+
     *offset += 4;
     /* Duration In Minutes */
     proto_tree_add_item(tree, hf_zbee_zcl_drlc_duration_in_minutes, tvb,
@@ -3967,6 +4081,9 @@ dissect_zcl_drlc_cancel_load_control_event(tvbuff_t *tvb, proto_tree *tree, unsi
      */
     proto_tree_add_item(tree, hf_zbee_zcl_drlc_effective_time, tvb,
                         *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_drlc_effective_time_raw, tvb, *offset);
     *offset += 4;
 
 }
@@ -4011,6 +4128,9 @@ dissect_zcl_drlc_report_event_status(tvbuff_t *tvb, proto_tree *tree, unsigned *
 
     /* Event Status Time */
     proto_tree_add_item(tree, hf_zbee_zcl_drlc_report_event_event_status_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_drlc_report_event_event_status_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Criticality Level Applied */
@@ -4071,6 +4191,9 @@ dissect_zcl_drlc_get_scheduled_events(tvbuff_t *tvb, proto_tree *tree, unsigned 
 
     /* Earliest Event Time */
     proto_tree_add_item(tree, hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Events */
@@ -4271,6 +4394,10 @@ proto_register_zbee_zcl_drlc(void)
             { "Start Time", "zbee_zcl_se.drlc.start_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_strings), 0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_drlc_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.drlc.start_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+
         { &hf_zbee_zcl_drlc_duration_in_minutes,
             { "Duration In Minutes", "zbee_zcl_se.drlc.duration_in_minutes",
             FT_UINT16, BASE_DEC, NULL, 0x0, NULL, HFILL } },
@@ -4335,6 +4462,10 @@ proto_register_zbee_zcl_drlc(void)
             { "Effective time", "zbee_zcl_se.drlc.effective_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_strings), 0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_drlc_effective_time_raw,
+            { "Effective time (raw value)", "zbee_zcl_se.drlc.effective_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+
         { &hf_zbee_zcl_drlc_report_event_issuer_event_id,
             { "Issuer Event ID", "zbee_zcl_se.drlc.report_event.issuer_id",
             FT_UINT32, BASE_HEX, NULL, 0x0, NULL, HFILL } },
@@ -4346,6 +4477,10 @@ proto_register_zbee_zcl_drlc(void)
         { &hf_zbee_zcl_drlc_report_event_event_status_time,
             { "Event Status Time", "zbee_zcl_se.drlc.report_event.event_status_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(zero_is_invalid_strings), 0x0, NULL, HFILL } },
+
+        { &hf_zbee_zcl_drlc_report_event_event_status_time_raw,
+            { "Event Status Time (raw value)", "zbee_zcl_se.drlc.report_event.event_status_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
 
         { &hf_zbee_zcl_drlc_report_event_criticality_level_applied ,
             { "Criticality Level Applied", "zbee_zcl_se.drlc.report_event.criticality_level_applied",
@@ -4382,6 +4517,10 @@ proto_register_zbee_zcl_drlc(void)
         { & hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time,
             { "Earliest End Time", "zbee_zcl_se.drlc.get_scheduled_events.earliest_end_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_strings), 0x0, NULL, HFILL } },
+
+        { & hf_zbee_zcl_drlc_get_scheduled_events_earliest_end_time_raw,
+            { "Earliest End Time (raw value)", "zbee_zcl_se.drlc.get_scheduled_events.earliest_end_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
 
         { &hf_zbee_zcl_drlc_get_scheduled_events_number_of_events,
             { "Number of Events", "zbee_zcl_se.drlc.get_scheduled_events.numbers_of_events",
@@ -5637,6 +5776,7 @@ static int hf_zbee_zcl_met_noti_flag_5_update_cin;
 static int hf_zbee_zcl_met_noti_flag_5_reserved;
 static int hf_zbee_zcl_met_get_profile_interval_channel;
 static int hf_zbee_zcl_met_get_profile_end_time;
+static int hf_zbee_zcl_met_get_profile_end_time_raw;
 static int hf_zbee_zcl_met_get_profile_number_of_periods;
 static int hf_zbee_zcl_met_request_mirror_rsp_endpoint_id;
 static int hf_zbee_zcl_met_mirror_removed_removed_endpoint_id;
@@ -5646,22 +5786,27 @@ static int hf_zbee_zcl_met_schedule_snapshot_issuer_event_id;
 static int hf_zbee_zcl_met_schedule_snapshot_command_index;
 static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_schedule_id;
 static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_start_time;
+static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_start_time_raw;
 static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_schedule;
 static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_shapshot_payload_type;
 static int hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_cause;
 static int hf_zbee_zcl_met_schedule_snapshot_total_number_of_commands;
 static int hf_zbee_zcl_met_take_snapshot_snapshot_cause;
 static int hf_zbee_zcl_met_get_snapshot_start_time;
+static int hf_zbee_zcl_met_get_snapshot_start_time_raw;
 static int hf_zbee_zcl_met_get_snapshot_end_time;
+static int hf_zbee_zcl_met_get_snapshot_end_time_raw;
 static int hf_zbee_zcl_met_get_snapshot_snapshot_offset;
 static int hf_zbee_zcl_met_get_snapshot_snapshot_cause;
 static int hf_zbee_zcl_met_start_sampling_issuer_event_id;
 static int hf_zbee_zcl_met_start_sampling_start_sampling_time;
+static int hf_zbee_zcl_met_start_sampling_start_sampling_time_raw;
 static int hf_zbee_zcl_met_start_sampling_sample_type;
 static int hf_zbee_zcl_met_start_sampling_sample_request_interval;
 static int hf_zbee_zcl_met_start_sampling_max_number_of_samples;
 static int hf_zbee_zcl_met_get_sampled_data_sample_id;
 static int hf_zbee_zcl_met_get_sampled_data_sample_start_time;
+static int hf_zbee_zcl_met_get_sampled_data_sample_start_time_raw;
 static int hf_zbee_zcl_met_get_sampled_data_sample_type;
 static int hf_zbee_zcl_met_get_sampled_data_number_of_samples;
 static int hf_zbee_zcl_met_start_sampling_response_sample_id;
@@ -5672,7 +5817,9 @@ static int hf_zbee_zcl_met_reset_load_limit_counter_issuer_event_id;
 static int hf_zbee_zcl_met_change_supply_provider_id;
 static int hf_zbee_zcl_met_change_supply_issuer_event_id;
 static int hf_zbee_zcl_met_change_supply_request_date_time;
+static int hf_zbee_zcl_met_change_supply_request_date_time_raw;
 static int hf_zbee_zcl_met_change_supply_implementation_date_time;
+static int hf_zbee_zcl_met_change_supply_implementation_date_time_raw;
 static int hf_zbee_zcl_met_change_supply_proposed_supply_status;
 static int hf_zbee_zcl_met_change_supply_supply_control_bits;
 static int hf_zbee_zcl_met_local_change_supply_proposed_supply_status;
@@ -5690,12 +5837,14 @@ static int hf_zbee_zcl_met_set_uncontrolled_flow_threshold_divisor;
 static int hf_zbee_zcl_met_set_uncontrolled_flow_threshold_stabilisation_period;
 static int hf_zbee_zcl_met_set_uncontrolled_flow_threshold_measurement_period;
 static int hf_zbee_zcl_met_get_profile_response_end_time;
+static int hf_zbee_zcl_met_get_profile_response_end_time_raw;
 static int hf_zbee_zcl_met_get_profile_response_status;
 static int hf_zbee_zcl_met_get_profile_response_profile_interval_period;
 static int hf_zbee_zcl_met_get_profile_response_number_of_periods_delivered;
 static int hf_zbee_zcl_met_get_profile_response_intervals;
 static int hf_zbee_zcl_met_request_fast_poll_mode_response_applied_update_period;
 static int hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time;
+static int hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time_raw;
 static int hf_zbee_zcl_met_schedule_snapshot_response_issuer_event_id;
 static int hf_zbee_zcl_met_schedule_snapshot_response_snapshot_schedule_id;
 static int hf_zbee_zcl_met_schedule_snapshot_response_snapshot_schedule_confirmation;
@@ -5703,6 +5852,7 @@ static int hf_zbee_zcl_met_take_snapshot_response_snapshot_id;
 static int hf_zbee_zcl_met_take_snapshot_response_snapshot_confirmation;
 static int hf_zbee_zcl_met_publish_snapshot_snapshot_id;
 static int hf_zbee_zcl_met_publish_snapshot_snapshot_time;
+static int hf_zbee_zcl_met_publish_snapshot_snapshot_time_raw;
 static int hf_zbee_zcl_met_publish_snapshot_snapshots_found;
 static int hf_zbee_zcl_met_publish_snapshot_cmd_index;
 static int hf_zbee_zcl_met_publish_snapshot_total_commands;
@@ -5711,6 +5861,7 @@ static int hf_zbee_zcl_met_publish_snapshot_snapshot_payload_type;
 static int hf_zbee_zcl_met_publish_snapshot_snapshot_sub_payload;
 static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_id;
 static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time;
+static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time_raw;
 static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_type;
 static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_request_interval;
 static int hf_zbee_zcl_met_get_sampled_data_rsp_sample_number_of_samples;
@@ -5735,6 +5886,7 @@ static int hf_zbee_zcl_met_get_notified_msg_notification_flags;
 static int hf_zbee_zcl_met_supply_status_response_provider_id;
 static int hf_zbee_zcl_met_supply_status_response_issuer_event_id;
 static int hf_zbee_zcl_met_supply_status_response_implementation_date_time;
+static int hf_zbee_zcl_met_supply_status_response_implementation_date_time_raw;
 static int hf_zbee_zcl_met_supply_status_response_supply_status_after_implementation;
 static int hf_zbee_zcl_met_snapshot_cause_general;
 static int hf_zbee_zcl_met_snapshot_cause_end_of_billing_period;
@@ -6184,6 +6336,9 @@ dissect_zcl_met_get_profile(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 
     /* End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_profile_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_profile_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Periods */
@@ -6275,6 +6430,9 @@ dissect_zcl_met_schedule_snapshot(tvbuff_t *tvb, proto_tree *tree, unsigned *off
 
     /* Snapshot Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Snapshot Schedule */
@@ -6323,11 +6481,17 @@ dissect_zcl_met_get_snapshot(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_snapshot_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_snapshot_start_time_raw, tvb, *offset);
     *offset += 4;
 
     if (gPREF_zbee_se_protocol_version >= ZBEE_SE_VERSION_1_2) {
         /* End Time - Introduced from ZCL version 1.2 */
         proto_tree_add_item(tree, hf_zbee_zcl_met_get_snapshot_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+        /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+        zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_snapshot_end_time_raw, tvb, *offset);
         *offset += 4;
     }
 
@@ -6357,6 +6521,9 @@ dissect_zcl_met_start_sampling(tvbuff_t *tvb, proto_tree *tree, unsigned *offset
 
     /* Start Sampling Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_start_sampling_start_sampling_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_start_sampling_start_sampling_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Sample Type */
@@ -6388,6 +6555,9 @@ dissect_zcl_met_get_sampled_data(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
 
     /* Sample Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_sampled_data_sample_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_sampled_data_sample_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Sample Type */
@@ -6483,10 +6653,16 @@ dissect_zcl_met_change_supply(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 
     /* Request Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_change_supply_request_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_change_supply_request_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_change_supply_implementation_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_change_supply_implementation_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Proposed Supple Status */
@@ -6600,6 +6776,9 @@ dissect_zcl_met_get_profile_response(tvbuff_t *tvb, proto_tree *tree, unsigned *
 
     /* End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_profile_response_end_time, tvb, *offset, 4, ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_profile_response_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Status */
@@ -6637,6 +6816,9 @@ dissect_zcl_met_request_fast_poll_mode_response(tvbuff_t *tvb, proto_tree *tree,
 
     /* Fast Poll End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time_raw, tvb, *offset);
     *offset += 4;
 } /*dissect_zcl_met_request_fast_poll_mode_response*/
 
@@ -6707,6 +6889,9 @@ dissect_zcl_met_publish_snapshot(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
 
     /* Snapshot Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_publish_snapshot_snapshot_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_publish_snapshot_snapshot_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Total Snapshots Found */
@@ -6754,6 +6939,9 @@ dissect_zcl_met_get_sampled_data_rsp(tvbuff_t *tvb, proto_tree *tree, unsigned *
 
     /* Sample Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Sample Type */
@@ -6948,6 +7136,9 @@ dissect_zcl_met_supply_status_response(tvbuff_t *tvb, proto_tree *tree, unsigned
 
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_met_supply_status_response_implementation_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_met_supply_status_response_implementation_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Supply Status After Implementation */
@@ -7293,6 +7484,10 @@ proto_register_zbee_zcl_met(void)
             { "End Time", "zbee_zcl_se.met.get_profile.end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_met_get_profile_end_time_raw,
+            { "End Time (raw value)", "zbee_zcl_se.met.get_profile.end_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_met_get_profile_number_of_periods,
             { "Number of Periods", "zbee_zcl_se.met.get_profile.number_of_periods", FT_UINT8, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -7333,6 +7528,10 @@ proto_register_zbee_zcl_met(void)
             { "Snapshot Start Time", "zbee_zcl_se.met.schedule_snapshot.snapshot_schedule_payload.snapshot_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_start_time_raw,
+            { "Snapshot Start Time (raw value)", "zbee_zcl_se.met.schedule_snapshot.snapshot_schedule_payload.snapshot_start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_met_schedule_snapshot_snapshot_schedule_payload_snapshot_schedule,
             { "Snapshot Schedule", "zbee_zcl_se.met.schedule_snapshot.snapshot_schedule_payload.snapshot_schedule", FT_UINT24, BASE_HEX, NULL,
             0x00, NULL, HFILL } },
@@ -7369,8 +7568,16 @@ proto_register_zbee_zcl_met(void)
             { "Start Time", "zbee_zcl_se.met.get_snapshot.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_met_get_snapshot_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.met.get_snapshot.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_met_get_snapshot_end_time,
             { "End Time", "zbee_zcl_se.met.get_snapshot.end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_get_snapshot_end_time_raw,
+            { "End Time (raw value)", "zbee_zcl_se.met.get_snapshot.end_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_get_snapshot_snapshot_offset,
@@ -7387,6 +7594,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_start_sampling_start_sampling_time,
             { "Start Sampling Time", "zbee_zcl_se.met.start_sampling.start_sampling_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_start_sampling_start_sampling_time_raw,
+            { "Start Sampling Time (raw value)", "zbee_zcl_se.met.start_sampling.start_sampling_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_start_sampling_sample_type,
@@ -7407,6 +7618,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_get_sampled_data_sample_start_time,
             { "Sample Start Time", "zbee_zcl_se.met.get_sampled_data.sample_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_get_sampled_data_sample_start_time_raw,
+            { "Sample Start Time (raw value)", "zbee_zcl_se.met.get_sampled_data.sample_start_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_get_sampled_data_sample_type,
@@ -7449,8 +7664,16 @@ proto_register_zbee_zcl_met(void)
             { "Request Date/Time", "zbee_zcl_se.met.change_supply.request_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_met_change_supply_request_date_time_raw,
+            { "Request Date/Time (raw value)", "zbee_zcl_se.met.change_supply.request_date_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_met_change_supply_implementation_date_time,
             { "Implementation Date/Time", "zbee_zcl_se.met.change_supply.implementation_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_change_supply_implementation_date_time_raw,
+            { "Implementation Date/Time (raw value)", "zbee_zcl_se.met.change_supply.implementation_date_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_change_supply_proposed_supply_status,
@@ -7521,6 +7744,10 @@ proto_register_zbee_zcl_met(void)
             { "End Time", "zbee_zcl_se.met.get_profile_response.end_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_strings), 0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_met_get_profile_response_end_time_raw,
+            { "End Time (raw value)", "zbee_zcl_se.met.get_profile_response.end_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_met_get_profile_response_status,
             { "Status", "zbee_zcl_se.met.get_profile_response.status", FT_UINT8, BASE_HEX, NULL,
             0x00, NULL, HFILL } },
@@ -7543,6 +7770,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time,
             { "Fast Poll Mode End Time", "zbee_zcl_se.met.request_fast_poll_mode_response.fast_poll_mode_end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_request_fast_poll_mode_response_fast_poll_mode_end_time_raw,
+            { "Fast Poll Mode End Time (raw value)", "zbee_zcl_se.met.request_fast_poll_mode_response.fast_poll_mode_end_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_schedule_snapshot_response_issuer_event_id,
@@ -7571,6 +7802,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_publish_snapshot_snapshot_time,
             { "Snapshot Time", "zbee_zcl_se.met.publish_snapshot.snapshot_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_publish_snapshot_snapshot_time_raw,
+            { "Snapshot Time (raw value)", "zbee_zcl_se.met.publish_snapshot.snapshot_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_publish_snapshot_snapshots_found,
@@ -7603,6 +7838,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time,
             { "Sample Start Time", "zbee_zcl_se.met.get_sampled_data_rsp.sample_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_get_sampled_data_rsp_sample_start_time_raw,
+            { "Sample Start Time (raw value)", "zbee_zcl_se.met.get_sampled_data_rsp.sample_start_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_get_sampled_data_rsp_sample_type,
@@ -7699,6 +7938,10 @@ proto_register_zbee_zcl_met(void)
 
         { &hf_zbee_zcl_met_supply_status_response_implementation_date_time,
             { "Implementation Date/Time", "zbee_zcl_se.met.supply_status_response.implementation_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_met_supply_status_response_implementation_date_time_raw,
+            { "Implementation Date/Time (raw value)", "zbee_zcl_se.met.supply_status_response.implementation_date_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_met_supply_status_response_supply_status_after_implementation,
@@ -7889,13 +8132,17 @@ static int hf_zbee_zcl_msg_ctrl_confirm;
 static int hf_zbee_zcl_msg_ext_ctrl;
 static int hf_zbee_zcl_msg_ext_ctrl_status;
 static int hf_zbee_zcl_msg_start_time;
+static int hf_zbee_zcl_msg_start_time_raw;
 static int hf_zbee_zcl_msg_duration;
 static int hf_zbee_zcl_msg_message;
 static int hf_zbee_zcl_msg_confirm_time;
+static int hf_zbee_zcl_msg_confirm_time_raw;
 static int hf_zbee_zcl_msg_confirm_ctrl;
 static int hf_zbee_zcl_msg_confirm_response;
 static int hf_zbee_zcl_msg_implementation_time;
+static int hf_zbee_zcl_msg_implementation_time_raw;
 static int hf_zbee_zcl_msg_earliest_time;
+static int hf_zbee_zcl_msg_earliest_time_raw;
 
 /* Initialize the subtree pointers */
 static int ett_zbee_zcl_msg;
@@ -8060,6 +8307,9 @@ dissect_zcl_msg_display(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_msg_start_time, tvb, *offset, 4, ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_msg_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Duration In Minutes*/
@@ -8117,6 +8367,9 @@ dissect_zcl_msg_cancel_all(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_msg_implementation_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_msg_implementation_time_raw, tvb, *offset);
     *offset += 4;
 
 } /* dissect_zcl_msg_cancel_all */
@@ -8133,6 +8386,9 @@ dissect_zcl_msg_get_cancel(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
     /* Earliest Implementation Time */
     proto_tree_add_item(tree, hf_zbee_zcl_msg_earliest_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_msg_earliest_time_raw, tvb, *offset);
     *offset += 4;
 
 } /* dissect_zcl_msg_get_cancel */
@@ -8155,6 +8411,9 @@ dissect_zcl_msg_confirm(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 
     /* Confirmation Time */
     proto_tree_add_item(tree, hf_zbee_zcl_msg_confirm_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_msg_confirm_time_raw, tvb, *offset);
     *offset += 4;
 
     /* (Optional) Confirm Control */
@@ -8243,6 +8502,10 @@ proto_register_zbee_zcl_msg(void)
             { "Start Time", "zbee_zcl_se.msg.message.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_msg_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.msg.message.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_msg_duration,
             { "Duration", "zbee_zcl_se.msg.message.duration", FT_UINT16, BASE_CUSTOM, CF_FUNC(decode_zcl_msg_duration),
             0x00, NULL, HFILL } },
@@ -8253,6 +8516,10 @@ proto_register_zbee_zcl_msg(void)
 
         { &hf_zbee_zcl_msg_confirm_time,
             { "Confirmation Time", "zbee_zcl_se.msg.message.confirm_time",  FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x0, NULL, HFILL } },
+
+        { &hf_zbee_zcl_msg_confirm_time_raw,
+            { "Confirmation Time (raw value)", "zbee_zcl_se.msg.message.confirm_time_raw",  FT_UINT32, BASE_DEC, NULL,
             0x0, NULL, HFILL } },
 
         { &hf_zbee_zcl_msg_confirm_ctrl,
@@ -8267,8 +8534,16 @@ proto_register_zbee_zcl_msg(void)
             { "Implementation Time", "zbee_zcl_se.msg.impl_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_msg_implementation_time_raw,
+            { "Implementation Time (raw value)", "zbee_zcl_se.msg.impl_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0, NULL, HFILL } },
+
         { &hf_zbee_zcl_msg_earliest_time,
             { "Earliest Implementation Time", "zbee_zcl_se.msg.earliest_impl_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0, NULL, HFILL } },
+
+        { &hf_zbee_zcl_msg_earliest_time_raw,
+            { "Earliest Implementation Time (raw value)", "zbee_zcl_se.msg.earliest_impl_time_raw", FT_UINT32, BASE_DEC, NULL,
             0, NULL, HFILL } },
 
     };
@@ -9120,6 +9395,7 @@ static int hf_zbee_zcl_pp_srv_rx_cmd_id;
 static int hf_zbee_zcl_pp_attr_id;
 static int hf_zbee_zcl_pp_attr_reporting_status;
 static int hf_zbee_zcl_pp_select_available_emc_cmd_issue_date_time;
+static int hf_zbee_zcl_pp_select_available_emc_cmd_issue_date_time_raw;
 static int hf_zbee_zcl_pp_select_available_emc_originating_device;
 static int hf_zbee_zcl_pp_change_debt_issuer_event_id;
 static int hf_zbee_zcl_pp_change_debt_label;
@@ -9127,46 +9403,57 @@ static int hf_zbee_zcl_pp_change_debt_amount;
 static int hf_zbee_zcl_pp_change_debt_recovery_method;
 static int hf_zbee_zcl_pp_change_debt_amount_type;
 static int hf_zbee_zcl_pp_change_debt_recovery_start_time;
+static int hf_zbee_zcl_pp_change_debt_recovery_start_time_raw;
 static int hf_zbee_zcl_pp_change_debt_recovery_collection_time;
 static int hf_zbee_zcl_pp_change_debt_recovery_frequency;
 static int hf_zbee_zcl_pp_change_debt_recovery_amount;
 static int hf_zbee_zcl_pp_change_debt_recovery_balance_percentage;
 static int hf_zbee_zcl_pp_emergency_credit_setup_issuer_event_id;
 static int hf_zbee_zcl_pp_emergency_credit_setup_start_time;
+static int hf_zbee_zcl_pp_emergency_credit_setup_start_time_raw;
 static int hf_zbee_zcl_pp_emergency_credit_setup_emergency_credit_limit;
 static int hf_zbee_zcl_pp_emergency_credit_setup_emergency_credit_threshold;
 static int hf_zbee_zcl_pp_consumer_top_up_originating_device;
 static int hf_zbee_zcl_pp_consumer_top_up_top_up_code;
 static int hf_zbee_zcl_pp_credit_adjustment_issuer_event_id;
 static int hf_zbee_zcl_pp_credit_adjustment_start_time;
+static int hf_zbee_zcl_pp_credit_adjustment_start_time_raw;
 static int hf_zbee_zcl_pp_credit_adjustment_credit_adjustment_type;
 static int hf_zbee_zcl_pp_credit_adjustment_credit_adjustment_value;
 static int hf_zbee_zcl_pp_change_payment_mode_provider_id;
 static int hf_zbee_zcl_pp_change_payment_mode_issuer_event_id;
 static int hf_zbee_zcl_pp_change_payment_mode_implementation_date_time;
+static int hf_zbee_zcl_pp_change_payment_mode_implementation_date_time_raw;
 static int hf_zbee_zcl_pp_change_payment_mode_proposed_payment_control_configuration;
 static int hf_zbee_zcl_pp_change_payment_mode_cut_off_value;
 static int hf_zbee_zcl_pp_get_prepay_snapshot_earliest_start_time;
+static int hf_zbee_zcl_pp_get_prepay_snapshot_earliest_start_time_raw;
 static int hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time;
+static int hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time_raw;
 static int hf_zbee_zcl_pp_get_prepay_snapshot_snapshot_offset;
 static int hf_zbee_zcl_pp_get_prepay_snapshot_snapshot_cause;
 static int hf_zbee_zcl_pp_get_top_up_log_latest_end_time;
+static int hf_zbee_zcl_pp_get_top_up_log_latest_end_time_raw;
 static int hf_zbee_zcl_pp_get_top_up_log_number_of_records;
 static int hf_zbee_zcl_pp_set_low_credit_warning_level_low_credit_warning_level;
 static int hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time;
+static int hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time_raw;
 static int hf_zbee_zcl_pp_get_debt_repayment_log_number_of_debts;
 static int hf_zbee_zcl_pp_get_debt_repayment_log_debt_type;
 static int hf_zbee_zcl_pp_set_maximum_credit_limit_provider_id;
 static int hf_zbee_zcl_pp_set_maximum_credit_limit_issuer_event_id;
 static int hf_zbee_zcl_pp_set_maximum_credit_limit_implementation_date_time;
+static int hf_zbee_zcl_pp_set_maximum_credit_limit_implementation_date_time_raw;
 static int hf_zbee_zcl_pp_set_maximum_credit_limit_maximum_credit_level;
 static int hf_zbee_zcl_pp_set_maximum_credit_limit_maximum_credit_per_top_up;
 static int hf_zbee_zcl_pp_set_overall_debt_cap_limit_provider_id;
 static int hf_zbee_zcl_pp_set_overall_debt_cap_limit_issuer_event_id;
 static int hf_zbee_zcl_pp_set_overall_debt_cap_limit_implementation_date_time;
+static int hf_zbee_zcl_pp_set_overall_debt_cap_limit_implementation_date_time_raw;
 static int hf_zbee_zcl_pp_set_overall_debt_cap_limit_overall_debt_cap;
 static int hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_id;
 static int hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time;
+static int hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time_raw;
 static int hf_zbee_zcl_pp_publish_prepay_snapshot_total_snapshots_found;
 static int hf_zbee_zcl_pp_publish_prepay_snapshot_command_index;
 static int hf_zbee_zcl_pp_publish_prepay_snapshot_total_number_of_commands;
@@ -9186,9 +9473,11 @@ static int hf_zbee_zcl_pp_publish_top_up_log_total_number_of_commands;
 static int hf_zbee_zcl_pp_publish_top_up_log_top_up_code;
 static int hf_zbee_zcl_pp_publish_top_up_log_top_up_amount;
 static int hf_zbee_zcl_pp_publish_top_up_log_top_up_time;
+static int hf_zbee_zcl_pp_publish_top_up_log_top_up_time_raw;
 static int hf_zbee_zcl_pp_publish_debt_log_command_index;
 static int hf_zbee_zcl_pp_publish_debt_log_total_number_of_commands;
 static int hf_zbee_zcl_pp_publish_debt_log_collection_time;
+static int hf_zbee_zcl_pp_publish_debt_log_collection_time_raw;
 static int hf_zbee_zcl_pp_publish_debt_log_amount_collected;
 static int hf_zbee_zcl_pp_publish_debt_log_debt_type;
 static int hf_zbee_zcl_pp_publish_debt_log_outstanding_debt;
@@ -9446,6 +9735,9 @@ dissect_zcl_pp_select_available_emergency_credit(tvbuff_t *tvb, proto_tree *tree
 {
     /* Command Issue Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_select_available_emc_cmd_issue_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_select_available_emc_cmd_issue_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Originating Device */
@@ -9488,6 +9780,9 @@ dissect_zcl_pp_change_debt(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 
     /* Debt Recovery Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_change_debt_recovery_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_change_debt_recovery_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Debt Recovery Collection Time */
@@ -9523,6 +9818,9 @@ dissect_zcl_pp_emergency_credit_setup(tvbuff_t *tvb, proto_tree *tree, unsigned 
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_emergency_credit_setup_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_emergency_credit_setup_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Emergency Credit Limit */
@@ -9571,6 +9869,9 @@ dissect_zcl_pp_credit_adjustment(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_credit_adjustment_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_credit_adjustment_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Credit Adjustment Type */
@@ -9602,6 +9903,9 @@ dissect_zcl_pp_change_payment_mode(tvbuff_t *tvb, proto_tree *tree, unsigned *of
 
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_change_payment_mode_implementation_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_change_payment_mode_implementation_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Proposed Payment Control Configuration */
@@ -9626,10 +9930,16 @@ dissect_zcl_pp_get_prepay_snapshot(tvbuff_t *tvb, proto_tree *tree, unsigned *of
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_get_prepay_snapshot_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_get_prepay_snapshot_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Latest End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Snapshot Offset */
@@ -9654,6 +9964,9 @@ dissect_zcl_pp_get_top_up_log(tvbuff_t *tvb, proto_tree *tree, unsigned *offset)
 {
     /* Latest End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_get_top_up_log_latest_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_get_top_up_log_latest_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Records */
@@ -9688,6 +10001,9 @@ dissect_zcl_pp_get_debt_repayment_log(tvbuff_t *tvb, proto_tree *tree, unsigned 
 {
     /* Latest End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Records */
@@ -9719,6 +10035,9 @@ dissect_zcl_pp_set_maximum_credit_limit(tvbuff_t *tvb, proto_tree *tree, unsigne
 
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_set_maximum_credit_limit_implementation_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_set_maximum_credit_limit_implementation_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Maximum Credit Level */
@@ -9750,6 +10069,9 @@ dissect_zcl_pp_set_overall_debt_cap(tvbuff_t *tvb, proto_tree *tree, unsigned *o
 
     /* Implementation Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_set_overall_debt_cap_limit_implementation_date_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_set_overall_debt_cap_limit_implementation_date_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Overall Debt Cap */
@@ -9775,6 +10097,9 @@ dissect_zcl_pp_publish_prepay_snapshot(tvbuff_t *tvb, proto_tree *tree, unsigned
 
     /* Snapshot Time */
     proto_tree_add_item(tree, hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Total Snapshots Found */
@@ -9896,6 +10221,9 @@ dissect_zcl_pp_publish_top_up_log(tvbuff_t *tvb, proto_tree *tree, unsigned *off
 
         /* Top Up Time */
         proto_tree_add_item(sub_tree, hf_zbee_zcl_pp_publish_top_up_log_top_up_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+        /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+        zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_publish_top_up_log_top_up_time_raw, tvb, *offset);
         *offset += 4;
 
         /* Set length of subtree */
@@ -9932,6 +10260,9 @@ dissect_zcl_pp_publish_debt_log(tvbuff_t *tvb, proto_tree *tree, unsigned *offse
 
         /* Collection Time */
         proto_tree_add_item(sub_tree, hf_zbee_zcl_pp_publish_debt_log_collection_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+        /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+        zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_pp_publish_debt_log_collection_time_raw, tvb, *offset);
         *offset += 4;
 
         /* Amount Collected */
@@ -9977,6 +10308,10 @@ proto_register_zbee_zcl_pp(void)
             { "Command Issue Date/Time", "zbee_zcl_se.pp.select_available_emc.cmd_issue_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_select_available_emc_cmd_issue_date_time_raw,
+            { "Command Issue Date/Time (raw value)", "zbee_zcl_se.pp.select_available_emc.cmd_issue_date_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_select_available_emc_originating_device,
             { "Originating Device", "zbee_zcl_se.pp.select_available_emc.originating_device", FT_UINT8, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10005,6 +10340,10 @@ proto_register_zbee_zcl_pp(void)
             { "Debt Recovery Start Time", "zbee_zcl_se.pp.change_debt.recovery_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_change_debt_recovery_start_time_raw,
+            { "Debt Recovery Start Time (raw value)", "zbee_zcl_se.pp.change_debt.recovery_start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_change_debt_recovery_collection_time,
             { "Debt Recovery Collection Time", "zbee_zcl_se.pp.change_debt.recovery_collection_time", FT_UINT16, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10027,6 +10366,10 @@ proto_register_zbee_zcl_pp(void)
 
         { &hf_zbee_zcl_pp_emergency_credit_setup_start_time,
             { "Start Time", "zbee_zcl_se.pp.emc_setup.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_pp_emergency_credit_setup_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.pp.emc_setup.start_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_pp_emergency_credit_setup_emergency_credit_limit,
@@ -10053,6 +10396,10 @@ proto_register_zbee_zcl_pp(void)
             { "Start Time", "zbee_zcl_se.pp.credit_adjustment.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_credit_adjustment_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.pp.credit_adjustment.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_credit_adjustment_credit_adjustment_type,
             { "Credit Adjustment Type", "zbee_zcl_se.pp.credit_adjustment.credit_adjustment_type", FT_UINT8, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10073,6 +10420,10 @@ proto_register_zbee_zcl_pp(void)
             { "Implementation Date/Time", "zbee_zcl_se.pp.change_payment_mode.implementation_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_change_payment_mode_implementation_date_time_raw,
+            { "Implementation Date/Time (raw value)", "zbee_zcl_se.pp.change_payment_mode.implementation_date_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_change_payment_mode_proposed_payment_control_configuration,
             { "Proposed Payment Control Configuration", "zbee_zcl_se.pp.change_payment_mode.payment_control_configuration", FT_UINT16, BASE_HEX, NULL,
             0x00, NULL, HFILL } },
@@ -10085,8 +10436,16 @@ proto_register_zbee_zcl_pp(void)
             { "Earliest Start Time", "zbee_zcl_se.pp.get_prepay_snapshot.earliest_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_get_prepay_snapshot_earliest_start_time_raw,
+            { "Earliest Start Time (raw value)", "zbee_zcl_se.pp.get_prepay_snapshot.earliest_start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time,
             { "Latest End Time", "zbee_zcl_se.pp.get_prepay_snapshot.latest_end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_pp_get_prepay_snapshot_latest_end_time_raw,
+            { "Latest End Time (raw value)", "zbee_zcl_se.pp.get_prepay_snapshot.latest_end_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_pp_get_prepay_snapshot_snapshot_offset,
@@ -10101,6 +10460,10 @@ proto_register_zbee_zcl_pp(void)
             { "Latest End Time", "zbee_zcl_se.pp.get_top_up_log.latest_end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_get_top_up_log_latest_end_time_raw,
+            { "Latest End Time (raw value)", "zbee_zcl_se.pp.get_top_up_log.latest_end_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_get_top_up_log_number_of_records,
             { "Number of Records", "zbee_zcl_se.pp.get_top_up_log.number_of_records", FT_UINT8, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10111,6 +10474,10 @@ proto_register_zbee_zcl_pp(void)
 
         { &hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time,
             { "Latest End Time", "zbee_zcl_se.pp.get_debt_repayment_log.latest_end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_pp_get_debt_repayment_log_latest_end_time_raw,
+            { "Latest End Time (raw value)", "zbee_zcl_se.pp.get_debt_repayment_log.latest_end_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_pp_get_debt_repayment_log_number_of_debts,
@@ -10133,6 +10500,10 @@ proto_register_zbee_zcl_pp(void)
             { "Implementation Date/Time", "zbee_zcl_se.pp.set_maximum_credit_limit.implementation_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_set_maximum_credit_limit_implementation_date_time_raw,
+            { "Implementation Date/Time (raw value)", "zbee_zcl_se.pp.set_maximum_credit_limit.implementation_date_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_set_maximum_credit_limit_maximum_credit_level,
             { "Maximum Credit Level", "zbee_zcl_se.pp.set_maximum_credit_limit.max_credit_level", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10153,6 +10524,10 @@ proto_register_zbee_zcl_pp(void)
             { "Implementation Date/Time", "zbee_zcl_se.pp.set_overall_debt_cap_limit.implementation_date_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_set_overall_debt_cap_limit_implementation_date_time_raw,
+            { "Implementation Date/Time (raw value)", "zbee_zcl_se.pp.set_overall_debt_cap_limit.implementation_date_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_set_overall_debt_cap_limit_overall_debt_cap,
             { "Overall Debt Cap", "zbee_zcl_se.pp.set_overall_debt_cap_limit.overall_debt_cap", FT_INT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10163,6 +10538,10 @@ proto_register_zbee_zcl_pp(void)
 
         { &hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time,
             { "Snapshot Time", "zbee_zcl_se.pp.publish_prepay_snapshot.snapshot_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_pp_publish_prepay_snapshot_snapshot_time_raw,
+            { "Snapshot Time (raw value)", "zbee_zcl_se.pp.publish_prepay_snapshot.snapshot_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_pp_publish_prepay_snapshot_total_snapshots_found,
@@ -10241,6 +10620,10 @@ proto_register_zbee_zcl_pp(void)
             { "TopUp Time", "zbee_zcl_se.pp.publish_top_up_log.top_up_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_pp_publish_top_up_log_top_up_time_raw,
+            { "TopUp Time (raw value)", "zbee_zcl_se.pp.publish_top_up_log.top_up_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_pp_publish_debt_log_command_index,
             { "Command Index", "zbee_zcl_se.pp.publish_debt_log.command_index", FT_UINT8, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
@@ -10251,6 +10634,10 @@ proto_register_zbee_zcl_pp(void)
 
         { &hf_zbee_zcl_pp_publish_debt_log_collection_time,
             { "Collection Time", "zbee_zcl_se.pp.publish_debt_log.collection_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_pp_publish_debt_log_collection_time_raw,
+            { "Collection Time (raw value)", "zbee_zcl_se.pp.publish_debt_log.collection_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_pp_publish_debt_log_amount_collected,
@@ -10464,6 +10851,7 @@ static int hf_zbee_zcl_energy_management_action_required_reserved;
 static int hf_zbee_zcl_energy_management_report_event_issuer_event_id;
 static int hf_zbee_zcl_energy_management_report_event_event_status;
 static int hf_zbee_zcl_energy_management_report_event_event_status_time;
+static int hf_zbee_zcl_energy_management_report_event_event_status_time_raw;
 static int hf_zbee_zcl_energy_management_report_event_criticality_level_applied;
 static int hf_zbee_zcl_energy_management_report_event_cooling_temp_set_point_applied;
 static int hf_zbee_zcl_energy_management_report_event_heating_temp_set_point_applied;
@@ -10614,6 +11002,9 @@ dissect_zbee_zcl_energy_management_report_event_status(tvbuff_t *tvb, proto_tree
 
     /* Event Status Time */
     proto_tree_add_item(tree, hf_zbee_zcl_energy_management_report_event_event_status_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_energy_management_report_event_event_status_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Criticality Level Applied */
@@ -10851,6 +11242,10 @@ proto_register_zbee_zcl_energy_management(void)
             { "Event Status Time", "zbee_zcl_se.energy_management.report_event.event_status_time",
             FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL, 0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_energy_management_report_event_event_status_time_raw,
+            { "Event Status Time (raw value)", "zbee_zcl_se.energy_management.report_event.event_status_time_raw",
+            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+
         { &hf_zbee_zcl_energy_management_report_event_criticality_level_applied ,
             { "Criticality Level Applied", "zbee_zcl_se.energy_management.report_event.criticality_level_applied",
             FT_UINT8, BASE_HEX | BASE_RANGE_STRING, RVALS(zbee_zcl_energy_management_load_control_event_criticality_level), 0x0, NULL, HFILL } },
@@ -11003,8 +11398,11 @@ static int hf_zbee_zcl_calendar_attr_id;
 static int hf_zbee_zcl_calendar_attr_reporting_status;
 static int hf_zbee_zcl_calendar_type;
 static int hf_zbee_zcl_calendar_start_time;
+static int hf_zbee_zcl_calendar_start_time_raw;
 static int hf_zbee_zcl_calendar_start_time_with_cancel;
+static int hf_zbee_zcl_calendar_start_time_with_cancel_raw;
 static int hf_zbee_zcl_calendar_earliest_start_time;
+static int hf_zbee_zcl_calendar_earliest_start_time_raw;
 static int hf_zbee_zcl_calendar_time_reference;
 static int hf_zbee_zcl_calendar_name;
 static int hf_zbee_zcl_calendar_command_index;
@@ -11228,6 +11626,9 @@ dissect_zcl_calendar_get_calendar(tvbuff_t *tvb, proto_tree *tree, unsigned *off
 {
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_calendar_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_calendar_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -11332,6 +11733,9 @@ dissect_zcl_calendar_get_special_days(tvbuff_t *tvb, proto_tree *tree, unsigned 
 {
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_calendar_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_calendar_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Events */
@@ -11377,6 +11781,9 @@ dissect_zcl_calendar_publish_calendar(tvbuff_t *tvb, proto_tree *tree, unsigned 
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_calendar_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_calendar_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Calendar Type */
@@ -11604,6 +12011,9 @@ dissect_zcl_calendar_publish_special_days(tvbuff_t *tvb, proto_tree *tree, unsig
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_calendar_start_time_with_cancel, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_calendar_start_time_with_cancel_raw, tvb, *offset);
     *offset += 4;
 
     /* Calendar Type */
@@ -11689,13 +12099,25 @@ proto_register_zbee_zcl_calendar(void)
             { "Start Time", "zbee_zcl_se.calendar.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_strings),
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_calendar_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.calendar.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x00, NULL, HFILL } },
+
         { &hf_zbee_zcl_calendar_start_time_with_cancel,
             { "Start Time", "zbee_zcl_se.calendar.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
+            0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_calendar_start_time_with_cancel_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.calendar.start_time_raw", FT_UINT32, BASE_DEC, NULL,
             0x00, NULL, HFILL } },
 
         { &hf_zbee_zcl_calendar_earliest_start_time,
             { "Earliest Start Time", "zbee_zcl_se.calendar.earliest_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_calendar_earliest_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.calendar.earliest_start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_calendar_time_reference,
           { "Calendar Time Reference", "zbee_zcl_se.calendar.time_reference", FT_UINT8, BASE_HEX, VALS(zbee_zcl_calendar_time_reference_names),
@@ -11955,7 +12377,9 @@ static int hf_zbee_zcl_daily_schedule_attr_server_id;
 static int hf_zbee_zcl_daily_schedule_type;
 static int hf_zbee_zcl_daily_schedule_name;
 static int hf_zbee_zcl_daily_schedule_start_time;
+static int hf_zbee_zcl_daily_schedule_start_time_raw;
 static int hf_zbee_zcl_daily_schedule_earliest_start_time;
+static int hf_zbee_zcl_daily_schedule_earliest_start_time_raw;
 static int hf_zbee_zcl_daily_schedule_command_index;
 static int hf_zbee_zcl_daily_schedule_id;
 static int hf_zbee_zcl_daily_schedule_time_reference;
@@ -12106,6 +12530,9 @@ dissect_zcl_daily_schedule_publish_schedule(tvbuff_t *tvb, proto_tree *tree, uns
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_daily_schedule_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_daily_schedule_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Schedule Type */
@@ -12222,6 +12649,9 @@ dissect_zcl_daily_schedule_get_schedule(tvbuff_t *tvb, proto_tree *tree, unsigne
 
     /* Earliest Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_daily_schedule_earliest_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_daily_schedule_earliest_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Min Issuer Event ID */
@@ -12302,9 +12732,17 @@ proto_register_zbee_zcl_daily_schedule(void)
             { "Start Time", "zbee_zcl_se.daily_schedule.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_daily_schedule_start_time_raw,
+            { "Start Time (raw value)", "zbee_zcl_se.daily_schedule.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
+
         { &hf_zbee_zcl_daily_schedule_earliest_start_time,
             { "Earliest Start Time", "zbee_zcl_se.daily_schedule.earliest_start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_daily_schedule_earliest_start_time_raw,
+            { "Earliest Start Time (raw value)", "zbee_zcl_se.daily_schedule.earliest_start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_daily_schedule_time_reference,
           { "Schedule Time Reference", "zbee_zcl_se.daily_schedule.time_reference", FT_UINT8, BASE_HEX, VALS(zbee_zcl_daily_schedule_time_reference_names),
@@ -13003,6 +13441,7 @@ static int hf_zbee_zcl_device_management_publish_change_of_supplier_issuer_event
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_tariff_type;
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_proposed_provider_id;
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_implementation_time;
+static int hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_implementation_time_raw;
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_control;
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_provider_proposed_provider_name;
 static int hf_zbee_zcl_device_management_publish_change_of_supplier_provider_proposed_provider_contact_details;
@@ -13014,11 +13453,13 @@ static int hf_zbee_zcl_device_management_request_new_password_duration_in_minute
 
 static int hf_zbee_zcl_device_management_update_site_id_issuer_event_id;
 static int hf_zbee_zcl_device_management_update_site_id_site_id_time;
+static int hf_zbee_zcl_device_management_update_site_id_site_id_time_raw;
 static int hf_zbee_zcl_device_management_update_site_id_provider_id;
 static int hf_zbee_zcl_device_management_update_site_id_site_id;
 
 static int hf_zbee_zcl_device_management_set_event_configuration_issuer_event_id;
 static int hf_zbee_zcl_device_management_set_event_configuration_start_time;
+static int hf_zbee_zcl_device_management_set_event_configuration_start_time_raw;
 static int hf_zbee_zcl_device_management_set_event_configuration_configuration_control;
 static int hf_zbee_zcl_device_management_set_event_configuration_event_configuration_number_of_events;
 static int hf_zbee_zcl_device_management_set_event_configuration_event_configuration_event_id;
@@ -13030,6 +13471,7 @@ static int hf_zbee_zcl_device_management_get_event_configuration_event_id;
 
 static int hf_zbee_zcl_device_management_update_cin_issuer_event_id;
 static int hf_zbee_zcl_device_management_update_cin_cin_implementation_time;
+static int hf_zbee_zcl_device_management_update_cin_cin_implementation_time_raw;
 static int hf_zbee_zcl_device_management_update_cin_provider_id;
 static int hf_zbee_zcl_device_management_update_cin_customerid_number;
 
@@ -13214,6 +13656,9 @@ dissect_zcl_device_management_publish_change_of_supplier(proto_tree *tree, tvbuf
 
     /* Provider Change Implementation Time */
     proto_tree_add_item(tree, hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_implementation_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_implementation_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Provider Change Control */
@@ -13283,6 +13728,9 @@ dissect_zcl_device_management_update_site_id(proto_tree *tree, tvbuff_t *tvb, un
 
     /* SiteID Time */
     proto_tree_add_item(tree, hf_zbee_zcl_device_management_update_site_id_site_id_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_device_management_update_site_id_site_id_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Provider ID */
@@ -13314,6 +13762,9 @@ dissect_zcl_device_management_set_event_configuration(proto_tree *tree, tvbuff_t
 
     /* Start Date/Time */
     proto_tree_add_item(tree, hf_zbee_zcl_device_management_set_event_configuration_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_device_management_set_event_configuration_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Event Configuration */
@@ -13391,6 +13842,9 @@ dissect_zcl_device_management_update_cin(proto_tree *tree, tvbuff_t *tvb, unsign
 
     /* CIN Implementation Time */
     proto_tree_add_item(tree, hf_zbee_zcl_device_management_update_cin_cin_implementation_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_device_management_update_cin_cin_implementation_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Provider ID */
@@ -13693,6 +14147,10 @@ proto_register_zbee_zcl_device_management(void)
             { "Provider Change Implementation Time", "zbee_zcl_se.device_management.publish_change_of_supplier.provider_change_implementation_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_implementation_time_raw,
+            { "SiteID Time (raw value)", "zbee_zcl_se.device_management.publish_change_of_supplier.provider_change_implementation_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
+
         { &hf_zbee_zcl_device_management_publish_change_of_supplier_provider_change_control,
             { "Provider Change Control", "zbee_zcl_se.device_management.publish_change_of_supplier.provider_change_control", FT_UINT32, BASE_HEX, NULL,
             0x0, NULL, HFILL } },
@@ -13729,6 +14187,10 @@ proto_register_zbee_zcl_device_management(void)
             { "SiteID Time", "zbee_zcl_se.device_management.update_site_id.site_id_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_device_management_update_site_id_site_id_time_raw,
+            { "SiteID Time (raw value)", "zbee_zcl_se.device_management.update_site_id.site_id_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
+
         { &hf_zbee_zcl_device_management_update_site_id_provider_id,
             { "Provider ID", "zbee_zcl_se.device_management.update_site_id.provider_id", FT_UINT32, BASE_HEX, NULL,
             0x0, NULL, HFILL } },
@@ -13749,6 +14211,10 @@ proto_register_zbee_zcl_device_management(void)
             { "CIN Implementation Time", "zbee_zcl_se.device_management.update_cin.cin_implementation_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, TIME_VALS(now_or_cancel_strings),
             0x0, NULL, HFILL } },
 
+        { &hf_zbee_zcl_device_management_update_cin_cin_implementation_time_raw,
+            { "CIN Implementation Time (raw value)", "zbee_zcl_se.device_management.update_cin.cin_implementation_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
+
         { &hf_zbee_zcl_device_management_update_cin_provider_id,
             { "Provider ID", "zbee_zcl_se.device_management.update_cin.provider_id", FT_UINT32, BASE_HEX, NULL,
             0x0, NULL, HFILL } },
@@ -13764,6 +14230,10 @@ proto_register_zbee_zcl_device_management(void)
         { &hf_zbee_zcl_device_management_set_event_configuration_start_time,
             { "Start Date/Time", "zbee_zcl_se.device_management.set_event_configuration.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x0, NULL, HFILL } },
+
+        { &hf_zbee_zcl_device_management_set_event_configuration_start_time_raw,
+            { "Start Date/Time (raw value)", "zbee_zcl_se.device_management.set_event_configuration.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_device_management_set_event_configuration_configuration_control,
             { "Configuration Control", "zbee_zcl_se.device_management.set_event_configuration.configuration_control", FT_UINT8, BASE_HEX, VALS(zbee_zcl_device_management_configuration_controls),
@@ -13877,13 +14347,16 @@ static int hf_zbee_zcl_events_srv_rx_cmd_id;
 static int hf_zbee_zcl_events_get_event_log_event_control_log_id;
 static int hf_zbee_zcl_events_get_event_log_event_id;
 static int hf_zbee_zcl_events_get_event_log_start_time;
+static int hf_zbee_zcl_events_get_event_log_start_time_raw;
 static int hf_zbee_zcl_events_get_event_log_end_time;
+static int hf_zbee_zcl_events_get_event_log_end_time_raw;
 static int hf_zbee_zcl_events_get_event_log_number_of_events;
 static int hf_zbee_zcl_events_get_event_log_event_offset;
 static int hf_zbee_zcl_events_clear_event_log_request_log_id;
 static int hf_zbee_zcl_events_publish_event_log_id;
 static int hf_zbee_zcl_events_publish_event_event_id;
 static int hf_zbee_zcl_events_publish_event_event_time;
+static int hf_zbee_zcl_events_publish_event_event_time_raw;
 static int hf_zbee_zcl_events_publish_event_event_control;
 static int hf_zbee_zcl_events_publish_event_event_data;
 static int hf_zbee_zcl_events_publish_event_log_total_number_of_matching_events;
@@ -13893,6 +14366,7 @@ static int hf_zbee_zcl_events_publish_event_log_number_of_events_log_payload_con
 static int hf_zbee_zcl_events_publish_event_log_log_id;
 static int hf_zbee_zcl_events_publish_event_log_event_id;
 static int hf_zbee_zcl_events_publish_event_log_event_time;
+static int hf_zbee_zcl_events_publish_event_log_event_time_raw;
 static int hf_zbee_zcl_events_publish_event_log_event_data;
 static int hf_zbee_zcl_events_clear_event_log_response_cleared_event_logs;
 
@@ -14019,10 +14493,16 @@ dissect_zcl_events_get_event_log(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
 
     /* Start Time */
     proto_tree_add_item(tree, hf_zbee_zcl_events_get_event_log_start_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_events_get_event_log_start_time_raw, tvb, *offset);
     *offset += 4;
 
     /* End Time */
     proto_tree_add_item(tree, hf_zbee_zcl_events_get_event_log_end_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_events_get_event_log_end_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Number of Events */
@@ -14073,6 +14553,9 @@ dissect_zcl_events_publish_event(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
 
     /* Event Time */
     proto_tree_add_item(tree, hf_zbee_zcl_events_publish_event_event_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+    /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+    zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_events_publish_event_event_time_raw, tvb, *offset);
     *offset += 4;
 
     /* Event Control */
@@ -14130,6 +14613,9 @@ dissect_zcl_events_publish_event_log(tvbuff_t *tvb, proto_tree *tree, unsigned *
 
         /* Event Time */
         proto_tree_add_item(event_log_tree, hf_zbee_zcl_events_publish_event_log_event_time, tvb, *offset, 4, ENC_TIME_ZBEE_ZCL|ENC_LITTLE_ENDIAN);
+
+        /* The raw integer value is sometimes needed independent of the formatted time for automated tshark checking. */
+        zbee_zcl_add_raw_item_for_utc(tree, hf_zbee_zcl_events_publish_event_log_event_time_raw, tvb, *offset);
         *offset += 4;
 
         /* Event Data */
@@ -14185,9 +14671,17 @@ proto_register_zbee_zcl_events(void)
             { "Start Time", "zbee_zcl_se.events.get_event_log.start_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
 
+        { &hf_zbee_zcl_events_get_event_log_start_time_raw,
+            { "Event Time (raw value)", "zbee_zcl_se.events.get_event_log.start_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
+
         { &hf_zbee_zcl_events_get_event_log_end_time,
             { "End Time", "zbee_zcl_se.events.get_event_log.end_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_events_get_event_log_end_time_raw,
+            { "Event Time (raw value)", "zbee_zcl_se.events.get_event_log.end_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_events_get_event_log_number_of_events,
             { "Number of Events", "zbee_zcl_se.events.get_event_log.number_of_events", FT_UINT8, BASE_DEC, NULL,
@@ -14212,6 +14706,10 @@ proto_register_zbee_zcl_events(void)
         { &hf_zbee_zcl_events_publish_event_event_time,
             { "Event Time", "zbee_zcl_se.events.publish_event.event_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_events_publish_event_event_time_raw,
+            { "Event Time (raw value)", "zbee_zcl_se.events.publish_event.event_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_events_publish_event_event_control,
             { "Event Control", "zbee_zcl_se.events.publish_event.event_control", FT_UINT8, BASE_HEX, NULL,
@@ -14248,6 +14746,10 @@ proto_register_zbee_zcl_events(void)
         { &hf_zbee_zcl_events_publish_event_log_event_time,
             { "Event Time", "zbee_zcl_se.events.publish_event_log.event_time", FT_ABSOLUTE_TIME, ABSOLUTE_TIME_UTC, NULL,
             0x00, NULL, HFILL } },
+
+        { &hf_zbee_zcl_events_publish_event_log_event_time_raw,
+            { "Event Time (raw value)", "zbee_zcl_se.events.publish_event_log.event_time_raw", FT_UINT32, BASE_DEC, NULL,
+            0x0, NULL, HFILL }},
 
         { &hf_zbee_zcl_events_publish_event_log_event_data,
             { "Event Data", "zbee_zcl_se.events.publish_event_log.event_data", FT_UINT_BYTES, SEP_COLON, NULL,
