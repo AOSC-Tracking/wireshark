@@ -16,7 +16,6 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 import sys
-import os
 import re
 from pathlib import Path
 
@@ -55,7 +54,6 @@ def parse_abidiff_output(filepath):
         re.DOTALL
     )
     for match in removed_pattern.finditer(content):
-        count = int(match.group(1))
         items = match.group(2).strip()
         if items:
             changes['removed'].extend(

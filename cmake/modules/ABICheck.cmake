@@ -36,9 +36,72 @@ if(ENABLE_ABI_CHECK)
 	endif()
 endif()
 
+# ABI check is only supported on amd64/arm64 architectures
+if(NOT MANIFEST_PROCESSOR_ARCHITECTURE STREQUAL "amd64" AND NOT MANIFEST_PROCESSOR_ARCHITECTURE STREQUAL "arm64")
+	message(WARNING "ABI checking is only supported on amd64 and arm64 architectures.")
+	set(ENABLE_ABI_CHECK OFF)
+endif()
+
+set(ABI_BASEVERSION "v${PROJECT_VERSION}_${MANIFEST_PROCESSOR_ARCHITECTURE}")
+set(ABI_BASELINE_BASE_URL "https://dev-libs.wireshark.org/abi")
+
 if(ENABLE_ABI_CHECK)
-	# Baseline directory in source tree
-	set(ABI_BASELINE_DIR "${CMAKE_SOURCE_DIR}/abi/${PROJECT_MAJOR_VERSION}.${PROJECT_MINOR_VERSION}")
+	set(ABI_BASELINE_READY FALSE)
+	set(ABI_BASELINE_URL "${ABI_BASELINE_BASE_URL}/${ABI_BASEVERSION}")
+	set(ABI_LOCAL_BASELINE_DIR "${CMAKE_SOURCE_DIR}/abi/${ABI_BASEVERSION}")
+	set(ABI_DOWNLOADED_BASELINE_DIR "${CMAKE_BINARY_DIR}/abi/baseline/${ABI_BASEVERSION}")
+	set(ABI_BASELINE_FILES
+		libwsutil.abi
+		libwiretap.abi
+		libwireshark.abi
+	)
+
+if(EXISTS "${ABI_LOCAL_BASELINE_DIR}")
+	set(ABI_MISSING_BASELINE_FILES)
+	foreach(baseline_file IN LISTS ABI_BASELINE_FILES)
+		if(NOT EXISTS "${ABI_LOCAL_BASELINE_DIR}/${baseline_file}")
+			list(APPEND ABI_MISSING_BASELINE_FILES "${baseline_file}")
+		endif()
+	endforeach()
+	if(ABI_MISSING_BASELINE_FILES)
+		message(WARNING "Local ABI baseline directory ${ABI_LOCAL_BASELINE_DIR} is missing file(s): ${ABI_MISSING_BASELINE_FILES}")
+	else()
+		set(ABI_BASELINE_DIR "${ABI_LOCAL_BASELINE_DIR}")
+		set(ABI_BASELINE_READY TRUE)
+		message(STATUS "Using local ABI baseline: ${ABI_BASELINE_DIR}")
+	endif()
+endif()
+
+if(NOT ABI_BASELINE_READY)
+	set(ABI_BASELINE_DIR "${ABI_DOWNLOADED_BASELINE_DIR}")
+	set(ABI_BASELINE_READY TRUE)
+	file(MAKE_DIRECTORY "${ABI_BASELINE_DIR}")
+	foreach(baseline_file IN LISTS ABI_BASELINE_FILES)
+		set(local_baseline_file "${ABI_BASELINE_DIR}/${baseline_file}")
+		if(NOT EXISTS "${local_baseline_file}")
+			set(remote_url "${ABI_BASELINE_URL}/${baseline_file}")
+			message(STATUS "Downloading ABI baseline ${baseline_file} from ${remote_url}")
+			file(DOWNLOAD
+				"${remote_url}"
+				"${local_baseline_file}"
+				STATUS download_status
+			)
+			list(POP_FRONT download_status download_result)
+			if(NOT download_result EQUAL 0)
+				list(LENGTH download_status download_status_len)
+				if(download_status_len GREATER 0)
+					list(GET download_status 0 download_message)
+				else()
+					set(download_message "Unknown error")
+				endif()
+				set(ABI_BASELINE_READY FALSE)
+				message(WARNING "Unable to download ${remote_url}: ${download_message}")
+				file(REMOVE "${local_baseline_file}")
+				break()
+			endif()
+		endif()
+	endforeach()
+endif()
 
 	# Output directory for generated dumps
 	set(ABI_OUTPUT_DIR "${CMAKE_BINARY_DIR}/abi")
@@ -47,6 +110,7 @@ if(ENABLE_ABI_CHECK)
 	set(ABIDW_FLAGS
 		--no-corpus-path
 		--no-comp-dir-path
+		--exported-interfaces-only
 	)
 
 	# Create output directory
@@ -96,7 +160,7 @@ if(ENABLE_ABI_CHECK)
 	#
 	# abi-check target: Check libraries against baseline
 	#
-	if(EXISTS "${ABI_BASELINE_DIR}")
+	if(ABI_BASELINE_READY)
 		message(STATUS "ABI baseline found: ${ABI_BASELINE_DIR}")
 
 		# Individual library check targets
@@ -140,15 +204,16 @@ if(ENABLE_ABI_CHECK)
 				EXCLUDE_FROM_DEFAULT_BUILD True
 		)
 	else()
-		message(STATUS "No ABI baseline for ${PROJECT_MAJOR_VERSION}.${PROJECT_MINOR_VERSION}")
-		message(STATUS "  Run 'ninja abi-dump' to generate baseline, then copy to:")
-		message(STATUS "  ${CMAKE_SOURCE_DIR}/abi/${PROJECT_MAJOR_VERSION}.${PROJECT_MINOR_VERSION}/")
+		message(STATUS "No ABI baseline for ${ABI_BASEVERSION}")
+		message(STATUS "  Attempted download from ${ABI_BASELINE_URL}")
+		message(STATUS "  Run 'ninja abi-dump' to generate baseline and publish it to ${ABI_BASELINE_URL}")
 
 		# Create a placeholder target that explains the situation
 		add_custom_target(abi-check
-			COMMAND ${CMAKE_COMMAND} -E echo "No ABI baseline found for version ${PROJECT_MAJOR_VERSION}.${PROJECT_MINOR_VERSION}"
-			COMMAND ${CMAKE_COMMAND} -E echo "Generate baseline with: ninja abi-dump"
-			COMMAND ${CMAKE_COMMAND} -E echo "Then copy ${ABI_OUTPUT_DIR}/*.abi to ${ABI_BASELINE_DIR}/"
+			COMMAND ${CMAKE_COMMAND} -E echo "No ABI baseline found for version ${ABI_BASEVERSION}"
+			COMMAND ${CMAKE_COMMAND} -E echo "Attempted download from ${ABI_BASELINE_URL}"
+			COMMAND ${CMAKE_COMMAND} -E echo "Generate baseline with: tools/abi/create_abi_dump.sh v${PROJECT_VERSION} ${MANIFEST_PROCESSOR_ARCHITECTURE}"
+			COMMAND ${CMAKE_COMMAND} -E echo "Then upload ${ABI_OUTPUT_DIR}/*.abi to ${ABI_BASELINE_URL}"
 			COMMAND ${CMAKE_COMMAND} -E false
 			COMMENT "ABI check failed - no baseline"
 		)
