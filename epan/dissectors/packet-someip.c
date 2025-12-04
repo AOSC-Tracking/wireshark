@@ -65,6 +65,8 @@
 #define DATAFILE_SOMEIP_PARAMETERS              "SOMEIP_parameter_list"
 #define DATAFILE_SOMEIP_BASE_TYPES              "SOMEIP_parameter_base_types"
 #define DATAFILE_SOMEIP_STRINGS                 "SOMEIP_parameter_strings"
+#define DATAFILE_SOMEIP_BYTE_ARRAYS             "SOMEIP_parameter_byte_arrays"
+#define DATAFILE_SOMEIP_UUIDS                   "SOMEIP_parameter_uuids"
 #define DATAFILE_SOMEIP_STRUCTS                 "SOMEIP_parameter_structs"
 #define DATAFILE_SOMEIP_ARRAYS                  "SOMEIP_parameter_arrays"
 #define DATAFILE_SOMEIP_UNIONS                  "SOMEIP_parameter_unions"
@@ -81,7 +83,9 @@
 #define SOMEIP_PARAMETER_DATA_TYPE_TYPEDEF      6
 #define SOMEIP_PARAMETER_DATA_TYPE_ENUM         7
 #define SOMEIP_PARAMETER_DATA_TYPE_BITFIELD     8
-#define SOMEIP_PARAMETER_DATA_TYPE_MAX          8
+#define SOMEIP_PARAMETER_DATA_TYPE_UUID 9
+#define SOMEIP_PARAMETER_DATA_TYPE_BYTE_ARRAY 10
+#define SOMEIP_PARAMETER_DATA_TYPE_MAX 10
 
 #define SOMEIP_PARAMETER_DATA_TYPE_BITFIELD_INT 0xFE
 
@@ -199,6 +203,8 @@ static int hf_payload_str_struct;
 static int hf_payload_str_union;
 static int hf_payload_str_bitfield;
 static int hf_payload_bitfield_item;
+static int hf_payload_uuid;
+static int hf_payload_byte_array;
 
 static int hf_payload_wtlv_tag;
 static int hf_payload_wtlv_tag_res;
@@ -215,11 +221,17 @@ static hf_register_info *dynamic_hf_union;
 static unsigned dynamic_hf_union_size;
 static hf_register_info *dynamic_hf_bitfield;
 static unsigned dynamic_hf_bitfield_size;
+static hf_register_info *dynamic_hf_uuid;
+static unsigned dynamic_hf_uuid_size;
+static hf_register_info *dynamic_hf_byte_array;
+static unsigned dynamic_hf_byte_array_size;
 
 static int ett_someip_tp_fragment;
 static int ett_someip_tp_fragments;
 static int ett_someip_payload;
 static int ett_someip_string;
+static int ett_someip_uuid;
+static int ett_someip_byte_array;
 static int ett_someip_array;
 static int ett_someip_array_dim;
 static int ett_someip_struct;
@@ -294,6 +306,7 @@ static expert_field ei_someip_payload_config_error;
 static expert_field ei_someip_payload_alignment_error;
 static expert_field ei_someip_payload_static_array_min_not_max;
 static expert_field ei_someip_payload_dyn_array_not_within_limit;
+static expert_field ei_someip_payload_uuid_length;
 
 /*** Data Structure for mapping IDs to Names (Services, Methods, ...) ***/
 static GHashTable *data_someip_services;
@@ -304,6 +317,8 @@ static GHashTable *data_someip_clients;
 static GHashTable *data_someip_parameter_list;
 static GHashTable *data_someip_parameter_base_type_list;
 static GHashTable *data_someip_parameter_strings;
+static GHashTable *data_someip_parameter_byte_arrays;
+static GHashTable *data_someip_parameter_uuids;
 static GHashTable *data_someip_parameter_arrays;
 static GHashTable *data_someip_parameter_structs;
 static GHashTable *data_someip_parameter_unions;
@@ -417,6 +432,43 @@ typedef struct _someip_parameter_string {
 
 typedef someip_parameter_string_t someip_parameter_string_uat_t;
 
+/*** Parameter Byte Arrays UAT (ID: 10) ***/
+typedef struct _someip_parameter_byte_array
+{
+    uint32_t id;
+    char *name;
+    uint32_t length_of_length; /* default: 0 */
+    char *filter_string;
+    int *hf_id;
+} someip_parameter_byte_array_t;
+
+#define INIT_SOMEIP_PARAMETER_BYTE_ARRAY(NAME) \
+    (NAME)->id = 0;                            \
+    (NAME)->name = NULL;                       \
+    (NAME)->length_of_length = 0;              \
+    (NAME)->filter_string = NULL;              \
+    (NAME)->hf_id = NULL;
+
+typedef someip_parameter_byte_array_t someip_parameter_byte_array_uat_t;
+
+/*** Parameter UUIDs UAT (ID: 9) ***/
+typedef struct _someip_parameter_uuid
+{
+    uint32_t id;
+    char *name;
+    uint32_t length_of_length; /* default: 0 */
+    char *filter_string;
+    int *hf_id;
+} someip_parameter_uuid_t;
+
+#define INIT_SOMEIP_PARAMETER_UUID(NAME) \
+    (NAME)->id = 0;                      \
+    (NAME)->name = NULL;                 \
+    (NAME)->length_of_length = 0;        \
+    (NAME)->filter_string = NULL;        \
+    (NAME)->hf_id = NULL;
+
+typedef someip_parameter_uuid_t someip_parameter_uuid_uat_t;
 
 /*** Parameter Array UAT (ID: 3) ***/
 typedef struct _someip_parameter_array_dim {
@@ -660,6 +712,12 @@ static unsigned someip_parameter_base_type_list_num;
 static someip_parameter_string_uat_t *someip_parameter_strings;
 static unsigned someip_parameter_strings_num;
 
+static someip_parameter_byte_array_uat_t *someip_parameter_byte_arrays;
+static unsigned someip_parameter_byte_arrays_num;
+
+static someip_parameter_uuid_uat_t *someip_parameter_uuids;
+static unsigned someip_parameter_uuids_num;
+
 static someip_parameter_array_uat_t *someip_parameter_arrays;
 static unsigned someip_parameter_arrays_num;
 
@@ -812,6 +870,10 @@ register_someip_port_tcp(uint32_t portnumber) {
 }
 
 /*** UAT Callbacks and Helpers ***/
+
+/* Forward declarations for dynamic header field functions */
+static void deregister_dynamic_hf_data(hf_register_info **hf_array, unsigned *hf_size);
+static void allocate_dynamic_hf_data(hf_register_info **hf_array, unsigned *hf_size, unsigned new_size);
 
 static void
 set_prefs_changed(void) {
@@ -1139,6 +1201,18 @@ get_base_type_config(uint32_t id) {
 static someip_parameter_string_t*
 get_string_config(uint32_t id) {
     return (someip_parameter_string_t *)get_generic_config(data_someip_parameter_strings, GUINT_TO_POINTER(id));
+}
+
+static someip_parameter_byte_array_t *
+get_byte_array_config(uint32_t id)
+{
+    return (someip_parameter_byte_array_t *)get_generic_config(data_someip_parameter_byte_arrays, GUINT_TO_POINTER(id));
+}
+
+static someip_parameter_uuid_t *
+get_uuid_config(uint32_t id)
+{
+    return (someip_parameter_uuid_t *)get_generic_config(data_someip_parameter_uuids, GUINT_TO_POINTER(id));
 }
 
 static someip_parameter_array_t*
@@ -1612,6 +1686,242 @@ post_update_someip_parameter_string_list_cb(void) {
     }
 }
 
+/*** Parameter Byte Arrays (ID: 10) ***/
+UAT_HEX_CB_DEF(someip_parameter_byte_arrays, id, someip_parameter_byte_array_uat_t)
+UAT_CSTRING_CB_DEF(someip_parameter_byte_arrays, name, someip_parameter_byte_array_uat_t)
+UAT_DEC_CB_DEF(someip_parameter_byte_arrays, length_of_length, someip_parameter_byte_array_uat_t)
+UAT_CSTRING_CB_DEF(someip_parameter_byte_arrays, filter_string, someip_parameter_byte_array_uat_t)
+
+static void *
+copy_someip_parameter_byte_array_list_cb(void *n, const void *o, size_t size _U_)
+{
+    someip_parameter_byte_array_uat_t *new_rec = (someip_parameter_byte_array_uat_t *)n;
+    const someip_parameter_byte_array_uat_t *old_rec = (const someip_parameter_byte_array_uat_t *)o;
+
+    new_rec->id = old_rec->id;
+    new_rec->length_of_length = old_rec->length_of_length;
+
+    new_rec->name = old_rec->name ? g_strdup(old_rec->name) : NULL;
+    new_rec->filter_string = old_rec->filter_string ? g_strdup(old_rec->filter_string) : NULL;
+
+    if (new_rec->filter_string == NULL || new_rec->filter_string[0] == 0)
+    {
+        new_rec->filter_string = ws_strdup_printf("byte_array_0x%08x", new_rec->id);
+    }
+
+    new_rec->hf_id = NULL;
+
+    return new_rec;
+}
+
+static bool
+update_someip_parameter_byte_array_list(void *r, char **err)
+{
+    someip_parameter_byte_array_uat_t *rec = (someip_parameter_byte_array_uat_t *)r;
+    char *tmp;
+
+    if (rec->name == NULL || rec->name[0] == 0)
+    {
+        *err = ws_strdup_printf("Name cannot be empty (ID: 0x%x)!", rec->id);
+        return false;
+    }
+
+    if (rec->filter_string == NULL || rec->filter_string[0] == 0)
+    {
+        g_free(rec->filter_string);
+        rec->filter_string = ws_strdup_printf("byte_array_0x%08x", rec->id);
+    }
+
+    tmp = check_filter_string(rec->filter_string, rec->id);
+    if (tmp != NULL)
+    {
+        *err = tmp;
+        return false;
+    }
+
+    if (rec->length_of_length != 0 && rec->length_of_length != 8 && rec->length_of_length != 16 && rec->length_of_length != 32)
+    {
+        *err = ws_strdup_printf("length_of_length can be only 0, 8, 16, or 32 but not %d (ID: %i Name: %s)", rec->length_of_length, rec->id, rec->name);
+        return false;
+    }
+
+    return true;
+}
+
+static void
+free_someip_parameter_byte_array_list_cb(void *r)
+{
+    someip_parameter_byte_array_uat_t *rec = (someip_parameter_byte_array_uat_t *)r;
+
+    if (rec->name)
+    {
+        g_free(rec->name);
+        rec->name = NULL;
+    }
+
+    if (rec->filter_string)
+    {
+        g_free(rec->filter_string);
+        rec->filter_string = NULL;
+    }
+}
+
+static void
+reset_someip_parameter_byte_array_list_cb(void)
+{
+    if (data_someip_parameter_byte_arrays)
+    {
+        deregister_dynamic_hf_data(&dynamic_hf_byte_array, &dynamic_hf_byte_array_size);
+        g_hash_table_destroy(data_someip_parameter_byte_arrays);
+        data_someip_parameter_byte_arrays = NULL;
+    }
+
+    set_prefs_changed();
+}
+
+static void
+post_update_someip_parameter_byte_array_list_cb(void)
+{
+    reset_someip_parameter_byte_array_list_cb();
+
+    data_someip_parameter_byte_arrays = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+
+    unsigned i;
+
+    for (i = 0; i < someip_parameter_byte_arrays_num; i++)
+    {
+        someip_parameter_byte_arrays[i].hf_id = NULL;
+        g_hash_table_insert(data_someip_parameter_byte_arrays, GUINT_TO_POINTER(someip_parameter_byte_arrays[i].id), &someip_parameter_byte_arrays[i]);
+    }
+}
+
+/*** Parameter UUIDs (ID: 9) ***/
+UAT_HEX_CB_DEF(someip_parameter_uuids, id, someip_parameter_uuid_uat_t)
+UAT_CSTRING_CB_DEF(someip_parameter_uuids, name, someip_parameter_uuid_uat_t)
+UAT_DEC_CB_DEF(someip_parameter_uuids, length_of_length, someip_parameter_uuid_uat_t)
+UAT_CSTRING_CB_DEF(someip_parameter_uuids, filter_string, someip_parameter_uuid_uat_t)
+
+static void *
+copy_someip_parameter_uuid_list_cb(void *n, const void *o, size_t size _U_)
+{
+    someip_parameter_uuid_uat_t *new_rec = (someip_parameter_uuid_uat_t *)n;
+    const someip_parameter_uuid_uat_t *old_rec = (const someip_parameter_uuid_uat_t *)o;
+
+    new_rec->id = old_rec->id;
+    new_rec->length_of_length = old_rec->length_of_length;
+
+    if (old_rec->name)
+    {
+        new_rec->name = g_strdup(old_rec->name);
+    }
+    else
+    {
+        new_rec->name = NULL;
+    }
+
+    if (old_rec->filter_string)
+    {
+        new_rec->filter_string = g_strdup(old_rec->filter_string);
+    }
+    else
+    {
+        new_rec->filter_string = NULL;
+    }
+
+    if (new_rec->filter_string == NULL || new_rec->filter_string[0] == 0)
+    {
+        new_rec->filter_string = ws_strdup_printf("uuid_0x%08x", new_rec->id);
+    }
+
+    new_rec->hf_id = NULL;
+
+    return new_rec;
+}
+
+static bool
+update_someip_parameter_uuid_list(void *r, char **err)
+{
+    someip_parameter_uuid_uat_t *rec = (someip_parameter_uuid_uat_t *)r;
+    char *tmp;
+
+    if (rec->name == NULL || rec->name[0] == 0)
+    {
+        *err = ws_strdup_printf("Name cannot be empty (ID: 0x%x)!", rec->id);
+        return false;
+    }
+
+    if (rec->filter_string == NULL || rec->filter_string[0] == 0)
+    {
+        g_free(rec->filter_string);
+        rec->filter_string = ws_strdup_printf("uuid_0x%08x", rec->id);
+    }
+
+    tmp = check_filter_string(rec->filter_string, rec->id);
+    if (tmp != NULL)
+    {
+        *err = tmp;
+        return false;
+    }
+
+    if (rec->id > 0xffffffff)
+    {
+        *err = ws_strdup_printf("We currently only support 32 bit IDs (%i) Name: %s", rec->id, rec->name);
+        return false;
+    }
+
+    if (rec->length_of_length != 0 && rec->length_of_length != 8 && rec->length_of_length != 16 && rec->length_of_length != 32)
+    {
+        *err = ws_strdup_printf("length_of_length can be only 0, 8, 16, or 32 but not %d (ID: %i Name: %s)", rec->length_of_length, rec->id, rec->name);
+        return false;
+    }
+
+    return true;
+}
+
+static void
+free_someip_parameter_uuid_list_cb(void *r)
+{
+    someip_parameter_uuid_uat_t *rec = (someip_parameter_uuid_uat_t *)r;
+
+    if (rec->name)
+    {
+        g_free(rec->name);
+        rec->name = NULL;
+    }
+
+    if (rec->filter_string)
+    {
+        g_free(rec->filter_string);
+        rec->filter_string = NULL;
+    }
+}
+
+static void
+reset_someip_parameter_uuid_list_cb(void)
+{
+    if (data_someip_parameter_uuids)
+    {
+        deregister_dynamic_hf_data(&dynamic_hf_uuid, &dynamic_hf_uuid_size);
+        g_hash_table_destroy(data_someip_parameter_uuids);
+        data_someip_parameter_uuids = NULL;
+    }
+
+    set_prefs_changed();
+}
+
+static void
+post_update_someip_parameter_uuid_list_cb(void)
+{
+    reset_someip_parameter_uuid_list_cb();
+
+    data_someip_parameter_uuids = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+
+    for (unsigned i = 0; i < someip_parameter_uuids_num; i++)
+    {
+        someip_parameter_uuids[i].hf_id = NULL;
+        g_hash_table_insert(data_someip_parameter_uuids, GUINT_TO_POINTER(someip_parameter_uuids[i].id), &someip_parameter_uuids[i]);
+    }
+}
 
 /*** Parameter Arrays (ID: 3) ***/
 UAT_HEX_CB_DEF(someip_parameter_arrays, id, someip_parameter_array_uat_t)
@@ -2622,6 +2932,30 @@ get_param_attributes(uint8_t data_type, uint32_t id_ref, unsigned child_pos, par
         return;
     }
 
+    if (data_type == SOMEIP_PARAMETER_DATA_TYPE_BYTE_ARRAY)
+    {
+        someip_parameter_byte_array_t *tmp = get_byte_array_config(id_ref);
+        ret->type = FT_BYTES;
+        ret->display_base = BASE_NONE;
+        if (tmp != NULL)
+        {
+            ret->base_type_name = tmp->name;
+        }
+        return;
+    }
+
+    if (data_type == SOMEIP_PARAMETER_DATA_TYPE_UUID)
+    {
+        someip_parameter_uuid_t *tmp = get_uuid_config(id_ref);
+        ret->type = FT_GUID;
+        ret->display_base = BASE_NONE;
+        if (tmp != NULL)
+        {
+            ret->base_type_name = tmp->name;
+        }
+        return;
+    }
+
     if (data_type == SOMEIP_PARAMETER_DATA_TYPE_BASE_TYPE) {
         someip_parameter_base_type_list_t *tmp = get_base_type_config(id_ref);
 
@@ -2850,6 +3184,46 @@ update_dynamic_bitfield_hf_entry(void *key _U_, void *value, void *data) {
 }
 
 static void
+update_dynamic_uuid_hf_entry(void *key _U_, void *value, void *data)
+{
+    uint32_t *pos = (uint32_t *)data;
+    someip_parameter_uuid_t *item = (someip_parameter_uuid_t *)value;
+
+    if (*pos >= dynamic_hf_uuid_size)
+    {
+        ws_critical("out of dynamic hf space for uuids!");
+        return;
+    }
+
+    item->hf_id = update_dynamic_hf_entry(dynamic_hf_uuid, *pos, SOMEIP_PARAMETER_DATA_TYPE_UUID, item->id, item->name, item->filter_string, 0);
+
+    if (item->hf_id != NULL)
+    {
+        (*pos)++;
+    }
+}
+
+static void
+update_dynamic_byte_array_hf_entry(void *key _U_, void *value, void *data)
+{
+    uint32_t *pos = (uint32_t *)data;
+    someip_parameter_byte_array_t *item = (someip_parameter_byte_array_t *)value;
+
+    if (*pos >= dynamic_hf_byte_array_size)
+    {
+        ws_critical("out of dynamic hf space for byte arrays!");
+        return;
+    }
+
+    item->hf_id = update_dynamic_hf_entry(dynamic_hf_byte_array, *pos, SOMEIP_PARAMETER_DATA_TYPE_BYTE_ARRAY, item->id, item->name, item->filter_string, 0);
+
+    if (item->hf_id != NULL)
+    {
+        (*pos)++;
+    }
+}
+
+static void
 update_dynamic_hf_entries_someip_parameter(void) {
     proto_deregister_all_fields_with_prefix(proto_someip, SOMEIP_NAME_PREFIX);
 
@@ -2887,6 +3261,24 @@ update_dynamic_hf_entries_someip_parameter(void) {
         uint32_t pos = 0;
         g_hash_table_foreach(data_someip_parameter_bitfields, update_dynamic_bitfield_hf_entry, &pos);
         proto_register_field_array(proto_someip, dynamic_hf_bitfield, pos);
+    }
+
+    if (data_someip_parameter_uuids != NULL)
+    {
+        deregister_dynamic_hf_data(&dynamic_hf_uuid, &dynamic_hf_uuid_size);
+        allocate_dynamic_hf_data(&dynamic_hf_uuid, &dynamic_hf_uuid_size, someip_parameter_uuids_num);
+        uint32_t pos = 0;
+        g_hash_table_foreach(data_someip_parameter_uuids, update_dynamic_uuid_hf_entry, &pos);
+        proto_register_field_array(proto_someip, dynamic_hf_uuid, pos);
+    }
+
+    if (data_someip_parameter_byte_arrays != NULL)
+    {
+        deregister_dynamic_hf_data(&dynamic_hf_byte_array, &dynamic_hf_byte_array_size);
+        allocate_dynamic_hf_data(&dynamic_hf_byte_array, &dynamic_hf_byte_array_size, someip_parameter_byte_arrays_num);
+        uint32_t pos = 0;
+        g_hash_table_foreach(data_someip_parameter_byte_arrays, update_dynamic_byte_array_hf_entry, &pos);
+        proto_register_field_array(proto_someip, dynamic_hf_byte_array, pos);
     }
 }
 
@@ -3062,6 +3454,46 @@ dissect_someip_payload_add_wtlv_if_needed(tvbuff_t *tvb, packet_info *pinfo _U_,
         return 32;
     default:
         return 0;
+    }
+}
+
+static uint32_t
+someip_payload_peek_wtlv_length(tvbuff_t *tvb, int offset)
+{
+    if (offset < 0 || tvb_captured_length_remaining(tvb, offset) < 2)
+    {
+        return 0;
+    }
+
+    uint16_t raw_tag = tvb_get_ntohs(tvb, offset);
+    unsigned wiretype = (unsigned)((raw_tag & SOMEIP_WTLV_MASK_WIRE_TYPE) >> 12);
+
+    switch (wiretype)
+    {
+    case 5:
+        return 8;
+    case 6:
+        return 16;
+    case 7:
+        return 32;
+    default:
+        return 0;
+    }
+}
+
+static int64_t
+someip_payload_read_length_value(tvbuff_t *tvb, int offset, uint32_t length_of_length)
+{
+    switch (length_of_length)
+    {
+    case 8:
+        return (int64_t)tvb_get_uint8(tvb, offset);
+    case 16:
+        return (int64_t)tvb_get_ntohs(tvb, offset);
+    case 32:
+        return (int64_t)tvb_get_ntohl(tvb, offset);
+    default:
+        return -1;
     }
 }
 
@@ -3241,6 +3673,223 @@ dissect_someip_payload_string(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     proto_item_append_text(ti, ": %s", buf);
     offset += length;
 
+    proto_item_set_end(ti, tvb, offset);
+
+    return offset - offset_orig;
+}
+
+static int
+dissect_someip_payload_byte_array(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset, uint32_t id, char *name, int *hf_id_ptr, int wtlv_offset)
+{
+    someip_parameter_byte_array_t *config = NULL;
+
+    proto_item *ti = NULL;
+    proto_tree *subtree = NULL;
+
+    int offset_orig = offset;
+    uint32_t declared_length = 0;
+    uint32_t consumed_length_field = 0;
+
+    config = get_byte_array_config(id);
+
+    if (config == NULL)
+    {
+        expert_someip_payload_config_error(tree, pinfo, tvb, offset, 0, "Byte array ID not configured");
+        return 0;
+    }
+
+    const char *display_name = name ? name : (config->name ? config->name : "byte_array");
+    const char *config_name = config->name ? config->name : display_name;
+
+    uint32_t length_of_length = someip_payload_peek_wtlv_length(tvb, wtlv_offset);
+    if (length_of_length == 0)
+    {
+        length_of_length = config->length_of_length;
+    }
+
+    if (length_of_length == 0)
+    {
+        expert_someip_payload_config_error(tree, pinfo, tvb, offset, 0, "Byte array config requires a length field or WTLV length");
+        return offset - offset_orig;
+    }
+
+    if (tvb_captured_length_remaining(tvb, offset) < (int)(length_of_length / 8))
+    {
+        expert_someip_payload_malformed(tree, pinfo, tvb, offset, 0);
+        return offset - offset_orig;
+    }
+
+    int length_field_offset = offset;
+    int64_t tmp = someip_payload_read_length_value(tvb, offset, length_of_length);
+    consumed_length_field = length_of_length / 8;
+    if (tmp < 0)
+    {
+        return consumed_length_field;
+    }
+    declared_length = (uint32_t)tmp;
+    offset += consumed_length_field;
+
+    int hf_value = hf_payload_byte_array;
+    if (hf_id_ptr != NULL)
+    {
+        hf_value = *hf_id_ptr;
+    }
+    else if (config->hf_id != NULL)
+    {
+        hf_value = *(config->hf_id);
+    }
+
+    int bytes_to_read = (int)declared_length;
+    int remaining_bytes = tvb_captured_length_remaining(tvb, offset);
+    int bytes_available = MIN(bytes_to_read, remaining_bytes);
+
+    ti = proto_tree_add_item(tree, hf_value, tvb, offset, bytes_available, ENC_NA);
+    subtree = proto_item_add_subtree(ti, ett_someip_byte_array);
+
+    dissect_someip_payload_add_wtlv_if_needed(tvb, pinfo, wtlv_offset, ti, subtree);
+    dissect_someip_payload_length_field(tvb, pinfo, subtree, length_field_offset, length_of_length);
+
+    const char *value_str = tvb_bytes_to_str_punct(pinfo->pool, tvb, offset, bytes_available, 0);
+
+    if (value_str != NULL)
+    {
+        proto_item_set_text(ti, "byte_array %s [%s] (%u bytes): %s", display_name, config_name, declared_length, value_str);
+    }
+    else
+    {
+        proto_item_set_text(ti, "byte_array %s [%s] (%u bytes)", display_name, config_name, declared_length);
+    }
+
+    if (someip_deserializer_debugging_activated)
+    {
+        proto_item_append_text(ti, "  [Debug: Byte Array ID 0x%04x]", id);
+    }
+
+    if (bytes_to_read > remaining_bytes)
+    {
+        expert_someip_payload_truncated(subtree, pinfo, tvb, offset, remaining_bytes);
+        proto_item_set_end(ti, tvb, offset + remaining_bytes);
+        return offset - offset_orig + remaining_bytes;
+    }
+
+    offset += bytes_to_read;
+    proto_item_set_end(ti, tvb, offset);
+
+    return offset - offset_orig;
+}
+
+static int
+dissect_someip_payload_uuid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset, uint32_t id, char *name, int *hf_id_ptr, int wtlv_offset)
+{
+    someip_parameter_uuid_t *config = NULL;
+
+    proto_item *ti = NULL;
+    proto_tree *subtree = NULL;
+
+    int offset_orig = offset;
+    uint32_t declared_length = 16;
+    uint32_t consumed_length_field = 0;
+
+    config = get_uuid_config(id);
+    if (config == NULL)
+    {
+        return 0;
+    }
+
+    const char *display_name = name ? name : (config->name ? config->name : "uuid");
+    const char *config_name = config->name ? config->name : display_name;
+
+    uint32_t length_of_length = someip_payload_peek_wtlv_length(tvb, wtlv_offset);
+    if (length_of_length == 0)
+    {
+        length_of_length = config->length_of_length;
+    }
+
+    int length_field_offset = offset;
+    if (length_of_length != 0)
+    {
+        if (tvb_captured_length_remaining(tvb, offset) < (int)(length_of_length / 8))
+        {
+            expert_someip_payload_malformed(tree, pinfo, tvb, offset, 0);
+            return 0;
+        }
+
+        int64_t tmp = someip_payload_read_length_value(tvb, offset, length_of_length);
+        consumed_length_field = length_of_length / 8;
+        if (tmp < 0)
+        {
+            return consumed_length_field;
+        }
+        declared_length = (uint32_t)tmp;
+        offset += consumed_length_field;
+    }
+
+    int hf_value = hf_payload_uuid;
+    if (hf_id_ptr != NULL)
+    {
+        hf_value = *hf_id_ptr;
+    }
+    else if (config->hf_id != NULL)
+    {
+        hf_value = *(config->hf_id);
+    }
+
+    ti = proto_tree_add_item(tree, hf_value, tvb, offset, declared_length, ENC_BIG_ENDIAN);
+    subtree = proto_item_add_subtree(ti, ett_someip_uuid);
+    dissect_someip_payload_add_wtlv_if_needed(tvb, pinfo, wtlv_offset, ti, subtree);
+
+    if (length_of_length != 0)
+    {
+        dissect_someip_payload_length_field(tvb, pinfo, subtree, length_field_offset, length_of_length);
+    }
+
+    if (declared_length != 16)
+    {
+        proto_tree_add_expert_format(subtree, pinfo, &ei_someip_payload_uuid_length, tvb, offset - (int)consumed_length_field, consumed_length_field,
+                                     "UUID payload length must be 16 bytes but is %u", declared_length);
+        col_append_str(pinfo->cinfo, COL_INFO, " [SOME/IP Payload: UUID length != 16]");
+
+        int available_bytes = tvb_captured_length_remaining(tvb, offset);
+        int bytes_consumed = (int)declared_length;
+        if (available_bytes < bytes_consumed)
+        {
+            expert_someip_payload_truncated(subtree, pinfo, tvb, offset, available_bytes);
+            bytes_consumed = available_bytes;
+        }
+
+        proto_item_set_end(ti, tvb, offset + bytes_consumed);
+        offset += bytes_consumed;
+        return offset - offset_orig;
+    }
+
+    int remaining_bytes = tvb_captured_length_remaining(tvb, offset);
+    if ((int)declared_length > remaining_bytes)
+    {
+        expert_someip_payload_truncated(subtree, pinfo, tvb, offset, remaining_bytes);
+        proto_item_set_end(ti, tvb, offset + remaining_bytes);
+        return offset - offset_orig + remaining_bytes;
+    }
+
+    e_guid_t guid_value;
+    tvb_get_guid(tvb, offset, &guid_value, ENC_BIG_ENDIAN);
+
+    const char *guid_str = guid_to_str(pinfo->pool, &guid_value);
+
+    if (guid_str != NULL)
+    {
+        proto_item_set_text(ti, "uuid %s [%s]: %s", display_name, config_name, guid_str);
+    }
+    else
+    {
+        proto_item_set_text(ti, "uuid %s [%s]", display_name, config_name);
+    }
+
+    if (someip_deserializer_debugging_activated)
+    {
+        proto_item_append_text(ti, "  [Debug: UUID ID 0x%04x]", id);
+    }
+
+    offset += declared_length;
     proto_item_set_end(ti, tvb, offset);
 
     return offset - offset_orig;
@@ -3684,6 +4333,12 @@ dissect_someip_payload_parameter(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     case SOMEIP_PARAMETER_DATA_TYPE_STRING:
         bytes_parsed = dissect_someip_payload_string(tvb, pinfo, tree, offset, idref, name, hf_id_ptr, wtlv_offset);
         break;
+    case SOMEIP_PARAMETER_DATA_TYPE_BYTE_ARRAY:
+        bytes_parsed = dissect_someip_payload_byte_array(tvb, pinfo, tree, offset, idref, name, hf_id_ptr, wtlv_offset);
+        break;
+    case SOMEIP_PARAMETER_DATA_TYPE_UUID:
+        bytes_parsed = dissect_someip_payload_uuid(tvb, pinfo, tree, offset, idref, name, hf_id_ptr, wtlv_offset);
+        break;
     case SOMEIP_PARAMETER_DATA_TYPE_ARRAY:
         bytes_parsed = dissect_someip_payload_array(tvb, pinfo, tree, offset, idref, name, wtlv_offset);
         break;
@@ -3744,6 +4399,31 @@ static int dissect_someip_payload_peek_length_of_length(proto_tree *tree, packet
         }
 
         return tmp_string_config->length_of_length;
+
+    case SOMEIP_PARAMETER_DATA_TYPE_BYTE_ARRAY:
+    {
+        someip_parameter_byte_array_t *tmp_byte_array_config = get_byte_array_config(id_ref);
+        if (tmp_byte_array_config == NULL)
+        {
+            return -1;
+        }
+        return tmp_byte_array_config->length_of_length;
+    }
+
+    case SOMEIP_PARAMETER_DATA_TYPE_UUID:
+    {
+        someip_parameter_uuid_t *tmp_uuid_config = get_uuid_config(id_ref);
+        if (tmp_uuid_config == NULL)
+        {
+            return -1;
+        }
+        if (tmp_uuid_config->length_of_length == 0)
+        {
+            /* UUIDs without an explicit length-of-length are always 16 bytes */
+            return 0;
+        }
+        return tmp_uuid_config->length_of_length;
+    }
 
     case SOMEIP_PARAMETER_DATA_TYPE_ARRAY:
         tmp_array_config = get_array_config(id_ref);
@@ -4257,6 +4937,8 @@ proto_register_someip(void) {
     uat_t *someip_parameter_list_uat;
     uat_t *someip_parameter_base_type_list_uat;
     uat_t *someip_parameter_strings_uat;
+    uat_t *someip_parameter_byte_arrays_uat;
+    uat_t *someip_parameter_uuids_uat;
     uat_t *someip_parameter_arrays_uat;
     uat_t *someip_parameter_structs_uat;
     uat_t *someip_parameter_unions_uat;
@@ -4371,26 +5053,26 @@ proto_register_someip(void) {
             FT_BYTES, BASE_NONE, NULL, 0x0, NULL, HFILL } },
 
         { &hf_payload_unparsed,
-            { "Unparsed Payload", "someip.payload.unparsed",
-            FT_BYTES, BASE_NONE, NULL, 0x0, NULL, HFILL }},
+         { "Unparsed Payload", "someip.payload.unparsed",
+          FT_BYTES, BASE_NONE, NULL, 0x0, NULL, HFILL }},
         { &hf_payload_length_field_8bit,
-            { "Length", "someip.payload.length",
-            FT_UINT8, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Length", "someip.payload.length",
+          FT_UINT8, BASE_DEC, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_length_field_16bit,
-            { "Length", "someip.payload.length",
-            FT_UINT16, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Length", "someip.payload.length",
+          FT_UINT16, BASE_DEC, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_length_field_32bit,
-            { "Length", "someip.payload.length",
-            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Length", "someip.payload.length",
+          FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_type_field_8bit,
-            { "Type", "someip.payload.type",
-            FT_UINT8, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Type", "someip.payload.type",
+          FT_UINT8, BASE_DEC, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_type_field_16bit,
-            { "Type", "someip.payload.type",
-            FT_UINT16, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Type", "someip.payload.type",
+          FT_UINT16, BASE_DEC, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_type_field_32bit,
-            { "Type", "someip.payload.type",
-            FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
+         { "Type", "someip.payload.type",
+          FT_UINT32, BASE_DEC, NULL, 0x0, NULL, HFILL } },
 
 
         { &hf_payload_str_base, {
@@ -4414,7 +5096,12 @@ proto_register_someip(void) {
         { &hf_payload_bitfield_item, {
             "bit", "someip.payload.bitfield.bit",
             FT_BOOLEAN, BASE_NONE, NULL, 0x00, NULL, HFILL } },
-
+        { &hf_payload_uuid, {
+             "UUID", "someip.payload.uuid.value",
+             FT_GUID, BASE_NONE, NULL, 0x0, NULL, HFILL } },
+        { &hf_payload_byte_array, {
+            "Byte Array", "someip.payload.byte_array.value",
+            FT_BYTES, BASE_NONE, NULL, 0x0, NULL, HFILL } },
         { &hf_payload_wtlv_tag, {
             "WTLV-TAG", "someip.payload.wtlvtag",
             FT_UINT16, BASE_HEX, NULL, 0x0, NULL, HFILL } },
@@ -4438,6 +5125,8 @@ proto_register_someip(void) {
 
         &ett_someip_payload,
         &ett_someip_string,
+        &ett_someip_uuid,
+        &ett_someip_byte_array,
         &ett_someip_array,
         &ett_someip_array_dim,
         &ett_someip_struct,
@@ -4515,6 +5204,20 @@ proto_register_someip(void) {
         UAT_FLD_DEC(someip_parameter_strings, pad_to,               "Pad to",                   "Padding pads to reach alignment (8bit dec)"),
         UAT_END_FIELDS
     };
+
+    static uat_field_t someip_parameter_byte_array_list_uat_fields[] = {
+        UAT_FLD_HEX(someip_parameter_byte_arrays, id, "ID ", "ID  (32bit hex)"),
+        UAT_FLD_CSTRING(someip_parameter_byte_arrays, name, "Name", "Name of byte array (string)"),
+        UAT_FLD_DEC(someip_parameter_byte_arrays, length_of_length, "Length of Len Field", "Length of the optional length field in bits (0, 8, 16, 32)"),
+        UAT_FLD_CSTRING(someip_parameter_byte_arrays, filter_string, "Filter String", "Unique filter string that will be prepended with someip.payload. (string)"),
+        UAT_END_FIELDS};
+
+    static uat_field_t someip_parameter_uuid_list_uat_fields[] = {
+        UAT_FLD_HEX(someip_parameter_uuids, id, "ID ", "ID  (32bit hex)"),
+        UAT_FLD_CSTRING(someip_parameter_uuids, name, "Name", "Name of UUID (string)"),
+        UAT_FLD_DEC(someip_parameter_uuids, length_of_length, "Length of Len Field", "Length of the optional length field in bits (0, 8, 16, 32)"),
+        UAT_FLD_CSTRING(someip_parameter_uuids, filter_string, "Filter String", "Unique filter string that will be prepended with someip.payload. (string)"),
+        UAT_END_FIELDS};
 
     static uat_field_t someip_parameter_array_uat_fields[] = {
         UAT_FLD_HEX(someip_parameter_arrays, id,                    "ID",                       "ID of SOME/IP array (32bit hex without leading 0x)"),
@@ -4610,13 +5313,15 @@ proto_register_someip(void) {
         { &ei_someip_payload_malformed, {"someip.payload.expert_malformed",
           PI_MALFORMED, PI_ERROR, "SOME/IP Payload: Malformed payload!", EXPFILL} },
         { &ei_someip_payload_config_error, {"someip.payload.expert_config_error",
-         PI_MALFORMED, PI_ERROR, "SOME/IP Payload: Config Error!", EXPFILL} },
+          PI_MALFORMED, PI_ERROR, "SOME/IP Payload: Config Error!", EXPFILL} },
         { &ei_someip_payload_alignment_error, {"someip.payload.expert_alignment_error",
           PI_MALFORMED, PI_ERROR, "SOME/IP Payload: SOME/IP datatype must be align to a byte!", EXPFILL} },
         { &ei_someip_payload_static_array_min_not_max, {"someip.payload.expert_static_array_min_max",
           PI_MALFORMED, PI_ERROR, "SOME/IP Payload: Static array with min!=max!", EXPFILL} },
         { &ei_someip_payload_dyn_array_not_within_limit, {"someip.payload.expert_dyn_array_not_within_limit",
           PI_MALFORMED, PI_WARN, "SOME/IP Payload: Dynamic array does not stay between Min and Max values!", EXPFILL} },
+        { &ei_someip_payload_uuid_length, {"someip.payload.expert_uuid_length",
+          PI_MALFORMED, PI_ERROR, "SOME/IP Payload: UUID length must be 16 bytes!", EXPFILL} },
     };
 
     /* Register Protocol, Handles, Fields, ETTs, Expert Info, Dissector Table, Taps */
@@ -4801,6 +5506,44 @@ proto_register_someip(void) {
 
     prefs_register_uat_preference(someip_module, "_someip_parameter_string_list", "SOME/IP Parameter String List",
         "A table to define strings parameters", someip_parameter_strings_uat);
+
+    someip_parameter_byte_arrays_uat = uat_new("SOME/IP Parameter Byte Array List",
+        sizeof(someip_parameter_byte_array_uat_t), /* record size           */
+        DATAFILE_SOMEIP_BYTE_ARRAYS,               /* filename              */
+        true,                                      /* from profile          */
+        (void **)&someip_parameter_byte_arrays,    /* data_ptr              */
+        &someip_parameter_byte_arrays_num,         /* numitems_ptr          */
+        UAT_AFFECTS_DISSECTION | UAT_AFFECTS_FIELDS,
+        NULL,                                            /* help                  */
+        copy_someip_parameter_byte_array_list_cb,        /* copy callback         */
+        update_someip_parameter_byte_array_list,         /* update callback       */
+        free_someip_parameter_byte_array_list_cb,        /* free callback         */
+        post_update_someip_parameter_byte_array_list_cb, /* post update callback  */
+        reset_someip_parameter_byte_array_list_cb,       /* reset callback        */
+        someip_parameter_byte_array_list_uat_fields      /* UAT field definitions */
+    );
+
+    prefs_register_uat_preference(someip_module, "_someip_parameter_byte_array_list", "SOME/IP Parameter Byte Array List",
+                                  "A table to define byte array parameters", someip_parameter_byte_arrays_uat);
+
+    someip_parameter_uuids_uat = uat_new("SOME/IP Parameter UUID List",
+        sizeof(someip_parameter_uuid_uat_t), /* record size           */
+        DATAFILE_SOMEIP_UUIDS,               /* filename              */
+        true,                                /* from profile          */
+        (void **)&someip_parameter_uuids,    /* data_ptr              */
+        &someip_parameter_uuids_num,         /* numitems_ptr          */
+        UAT_AFFECTS_DISSECTION | UAT_AFFECTS_FIELDS,
+        NULL,                                      /* help                  */
+        copy_someip_parameter_uuid_list_cb,        /* copy callback         */
+        update_someip_parameter_uuid_list,         /* update callback       */
+        free_someip_parameter_uuid_list_cb,        /* free callback         */
+        post_update_someip_parameter_uuid_list_cb, /* post update callback  */
+        reset_someip_parameter_uuid_list_cb,       /* reset callback        */
+        someip_parameter_uuid_list_uat_fields      /* UAT field definitions */
+    );
+
+    prefs_register_uat_preference(someip_module, "_someip_parameter_uuid_list", "SOME/IP Parameter UUID List",
+                                  "A table to define UUID parameters", someip_parameter_uuids_uat);
 
     someip_parameter_arrays_uat = uat_new("SOME/IP Parameter Arrays",
         sizeof(someip_parameter_array_uat_t),              /* record size           */
