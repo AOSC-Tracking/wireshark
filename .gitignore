@@ -156,6 +156,12 @@ CMakeLists.txt.user*
 # Debian packaging
 /debian/
 
+# Supporters (sponsor/donor data for releases) #
+#################################################
+resources/supporters.json
+resources/supporters.qrc
+resources/sponsors/
+
 # Misc #
 ########
 .vagrant

@@ -224,6 +224,25 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="tab_supporters">
+      <attribute name="title">
+       <string>Supporters</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="supportersVerticalLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+      </layout>
+     </widget>
      <widget class="QWidget" name="tab_acknowledgements">
       <attribute name="title">
        <string>Acknowledgments</string>

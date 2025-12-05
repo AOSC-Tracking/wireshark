@@ -59,6 +59,7 @@ set(WIRESHARK_WIDGET_HEADERS
 	widgets/rtp_audio_graph.h
 	widgets/splash_overlay.h
 	widgets/stock_icon_tool_button.h
+	widgets/supporters_widget.h
 	widgets/syntax_line_edit.h
 	widgets/tabnav_tree_view.h
 	widgets/traffic_tab.h
@@ -339,6 +340,7 @@ set(WIRESHARK_WIDGET_SRCS
 	widgets/rtp_audio_graph.cpp
 	widgets/splash_overlay.cpp
 	widgets/stock_icon_tool_button.cpp
+	widgets/supporters_widget.cpp
 	widgets/syntax_line_edit.cpp
 	widgets/tabnav_tree_view.cpp
 	widgets/traffic_tab.cpp
@@ -759,6 +761,14 @@ else()
 	set(WS_ICON_QRC "wsicon.qrc")
 endif()
 
+# Check if supporters.qrc exists (only present in release builds)
+set(SUPPORTERS_QRC_FILE "${CMAKE_SOURCE_DIR}/resources/supporters.qrc")
+if(EXISTS "${SUPPORTERS_QRC_FILE}")
+	set(SUPPORTERS_QRC "${SUPPORTERS_QRC_FILE}")
+else()
+	set(SUPPORTERS_QRC "")
+endif()
+
 qt_add_resources(WIRESHARK_QT_QRC
 	../../resources/about.qrc
 	../../resources/languages/languages.qrc
@@ -767,6 +777,7 @@ qt_add_resources(WIRESHARK_QT_QRC
 	${CMAKE_SOURCE_DIR}/resources/${WS_ICON_QRC}
 	${CMAKE_CURRENT_BINARY_DIR}/i18n.qrc
 	${CMAKE_CURRENT_BINARY_DIR}/authors.qrc
+	${SUPPORTERS_QRC}
 	OPTIONS ${CMAKE_AUTORCC_OPTIONS}
 )
 
