@@ -5,7 +5,7 @@
  * IItom Tsutomu MIENO <iitom@utouto.com>
  * SHIRASAKI Yasuhiro <yasuhiro@gnome.gr.jp>
  * Tony Lindstrom <tony.lindstrom@ericsson.com>
- * Copyright 2012, Jerome LAFORGE <jerome.laforge@gmail.com>
+ * Copyright 2012, Jerome LAFORGE <jerome.laforge@gmail.com>    
  *
  * The information used comes from:
  * RFC1034 (DOMAIN NAMES - CONCEPTS AND FACILITIES)
@@ -19,9 +19,8 @@
  * RFC4075 (SNTP - Configuration Option for DHCPv6)
                  - replaces "draft-ietf-dhc-dhcpv6-opt-timeconfig-03"
  * RFC4242 (Information Refresh Time Option)
- * RFC4280 (Broadcast and Multicast Control Servers Options)
- * RFC4649 (Remote ID option)
- * RFC4704 (DHCPv6 Client FQDN Option)
+ * RFC4280 (Broadcast and Multicast Control Servers Options)   
+ * RFC4649 (Remote ID option)  
  * RFC5007 (DHCPv6 Leasequery)
  * RFC5417 (CAPWAP Access Controller DHCP Option)
  * RFC5460 (DHCPv6 Bulk Leasequery)

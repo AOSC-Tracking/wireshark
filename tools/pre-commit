@@ -119,7 +119,9 @@ for COMMIT_ID in $COMMIT_IDS; do
     ./tools/checkfiltername.pl "$FILE"    || exit_status=1
 
     # If there are whitespace errors, print the offending file names and fail. (from git pre-commit.sample)
-    git diff-index --check --cached "${COMMIT_ID}" "$FILE" || exit_status=1
+    echo "\033[31m"
+    git diff-index --check --cached --ws-error-highlight new --color "${COMMIT_ID}" "$FILE" || exit_status=1
+    echo "\033[0m"
 
     done
 done
