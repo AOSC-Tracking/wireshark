@@ -48,6 +48,7 @@
 
 #include <ui/qt/models/astringlist_list_model.h>
 #include <ui/qt/models/url_link_delegate.h>
+#include <ui/qt/widgets/supporters_widget.h>
 
 #include <QFontMetrics>
 #include <QTextStream>
@@ -335,6 +336,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
         ui->label_no_plugins->setEnabled(false);
         ui->label_no_plugins->show();
     }
+
+    /* Supporters */
+    SupportersWidget *supportersWidget = new SupportersWidget(this);
+    ui->supportersVerticalLayout->addWidget(supportersWidget);
 
     /* Acknowledgements */
     f_acknowledgements.setFileName(":/about/Acknowledgements.md");
