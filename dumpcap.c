@@ -231,14 +231,17 @@ static void capture_loop_stop(void);
 /** Close a pipe, or socket if \a from_socket is true */
 static void cap_pipe_close(int pipe_fd, bool from_socket);
 
-#if defined (__linux__)
-/* whatever the deal with pcap_breakloop, linux doesn't support timeouts
- * in pcap_dispatch(); on the other hand, select() works just fine there.
- * Hence we use a select for that come what may.
+#if defined (__linux__) && !defined(HAVE_PCAP_INIT)
+/* pcap_init was introduced in libpcap 1.10, which also requires PF_PACKET
+ * support and kernel 2.6.27 or later, so at least TPACKET_V2. TPACKET_V3
+ * supports timeouts directly, and for TPACKET_V1 and TPACKET_V2 libpcap
+ * supports timeouts using poll() internally.
  *
- * XXX - with TPACKET_V1 and TPACKET_V2, it currently uses select()
- * internally, and, with TPACKET_V3, once that's supported, it'll
- * support timeouts, at least as I understand the way the code works.
+ * However, with earlier libpcap versions, it's possible to compile without
+ * PF_PACKET support, or for the library to fall back to SOCK_PACKET sockets
+ * if the running kernel doesn't support them. Linux doesn't support timeouts
+ * in pcap_dispatch in that case; on the other hand select() works just fine.
+ * Hence on earlier versions we use a select come what may.
  */
 #define MUST_DO_SELECT
 #endif
