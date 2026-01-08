@@ -28,6 +28,7 @@
 #include <epan/tfs.h>
 #include <epan/unit_strings.h>
 #include <epan/proto.h>
+#include <epan/decode_as.h>
 
 #include <wsutil/ws_roundup.h>
 
@@ -458,7 +459,7 @@ typedef struct {
 
 
 /* Cached for calling ORAN FH CUS dissector for message types that it handles */
-static dissector_handle_t oran_fh_handle;
+static dissector_table_t subdissector_table;
 
 /**************************************************************************************************/
 /* Main dissection function                                                                       */
@@ -612,7 +613,7 @@ static int dissect_ecpri(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
             /* - message type 0 (IQ DATA)                                                                  */
             /* - message type 2 (RT CTRL DATA)                                                             */
             /***********************************************************************************************/
-            if (call_dissector_only(oran_fh_handle, fh_tvb, pinfo, tree, &msg_type))
+            if (dissector_try_payload_with_data(subdissector_table, fh_tvb, pinfo, tree, true, &msg_type))
             {
                 /* Assume that it has claimed the entire paylength offered to it */
                 offset += payload_size;
@@ -1390,14 +1391,15 @@ void proto_register_ecpri(void)
 
     meas_id_table = wmem_tree_new_autoreset(wmem_epan_scope(), wmem_file_scope());
     meas_results_table = wmem_tree_new_autoreset(wmem_epan_scope(), wmem_file_scope());
+
+    /* Create dissector table for sub-dissectors, such as "O-RAN FH CUS", to dissect the payload */
+    subdissector_table = register_decode_as_next_proto(proto_ecpri, "ecpri.subdissector", "eCPRI payload dissector", NULL);
 }
 
 void proto_reg_handoff_ecpri(void)
 {
     dissector_add_uint("ethertype", ETHERTYPE_ECPRI, ecpri_handle);             /* Ethertypes 0xAEFE */
     dissector_add_uint_range_with_preference("udp.port", "", ecpri_handle);     /* UDP Port Preference */
-
-    oran_fh_handle = find_dissector("oran_fh_cus");
 }
 
 /*
