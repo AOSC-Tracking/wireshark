@@ -863,13 +863,7 @@ void TrafficTree::widenColumnToContents(int col)
 }
 
 
-void TrafficTree::handleDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    const QVector<int>
-#else
-    const QList<int>
-#endif
-    )
+void TrafficTree::handleDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int>)
 {
     for (int col = topLeft.column(); col <= bottomRight.column(); ++col) {
         widenColumnToContents(col);
