@@ -61,7 +61,8 @@ typedef enum {
 typedef enum {
     BYTES_ENC_FROM_PACKET, // frame_data packet_char_enc
     BYTES_ENC_ASCII,
-    BYTES_ENC_EBCDIC
+    BYTES_ENC_EBCDIC,
+    BYTES_ENC_UTF8
 } bytes_encoding_type;
 
 typedef enum {
