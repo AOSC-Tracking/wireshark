@@ -14,116 +14,81 @@
 
 #include <config.h>
 
-#include <QAbstractItemModel>
-#include <QList>
-#include <QMap>
-
-#include <ui/qt/capture_file.h>
+#include <QAbstractTableModel>
+#include <QVector>
+#include <QStringList>
 
 #include <epan/expert.h>
 #include <epan/tap.h>
 #include <epan/column-utils.h>
 
-class ExpertPacketItem
-{
-public:
-    ExpertPacketItem(const expert_info_t& expert_info, column_info *cinfo, ExpertPacketItem* parent);
-    virtual ~ExpertPacketItem();
-
-    unsigned int packetNum() const { return packet_num_; }
-    int group() const { return group_; }
-    int severity() const { return severity_; }
-    int hfId() const { return hf_id_; }
-    QString protocol() const { return protocol_; }
-    QString summary() const { return summary_; }
-    QString colInfo() const { return info_; }
-
-    static QString groupKey(bool group_by_summary, int severity, int group, QString protocol, int expert_hf);
-    QString groupKey(bool group_by_summary);
-
-    void appendChild(ExpertPacketItem* child, QString hash);
-    ExpertPacketItem* child(int row);
-    ExpertPacketItem* child(QString hash);
-    int childCount() const;
-    int row() const;
-    ExpertPacketItem* parentItem();
-
-private:
-    unsigned int packet_num_;
-    int group_;
-    int severity_;
-    int hf_id_;
-    int row_;
-    // Half-hearted attempt at conserving memory. If this isn't sufficient,
-    // PacketListRecord interns column strings in a GStringChunk.
-    QByteArray protocol_;
-    QByteArray summary_;
-    QByteArray info_;
-
-    QList<ExpertPacketItem*> childItems_;
-    ExpertPacketItem* parentItem_;
-    QHash<QString, ExpertPacketItem*> hashChild_;    //optimization for insertion
+// Structure for storing an expert info record
+struct ExpertInfoRecord {
+    uint32_t packet_num;      // Frame number (4 bytes)
+    int32_t  hf_id;           // Header field ID for filtering (4 bytes)
+    int16_t  severity;        // PI_ERROR, PI_WARN, etc. (2 bytes)
+    int16_t  group;           // PI_MALFORMED, PI_REASSEMBLE, etc. (2 bytes)
+    qsizetype protocol_idx;    // Index into string pool (4 bytes)
+    qsizetype summary_idx;     // Index into string pool (4 bytes)
+    qsizetype info_idx;        // Index into string pool (4 bytes)
 };
 
-class ExpertInfoModel : public QAbstractItemModel
+class ExpertInfoModel : public QAbstractTableModel
 {
 public:
-    ExpertInfoModel(CaptureFile& capture_file, QObject *parent = 0);
-    virtual ~ExpertInfoModel();
 
     enum ExpertColumn {
-        colSeverity = 0,
-        colSummary,
-        colGroup,
-        colProtocol,
-        colCount,
-        colPacket,
-        colHf,
+        colPacket = 0,  // Frame number
+        colSeverity,    // Severity level (PI_ERROR, PI_WARN, PI_NOTE, PI_CHAT, PI_COMMENT)
+        colGroup,       // Expert group (PI_MALFORMED, PI_PROTOCOL, etc.)
+        colHfId,        // Header field ID
+        colProtocol,    // Protocol name
+        colSummary,     // Expert summary text
+        colInfo,        // Column info text
         colLast
     };
 
-    enum ExpertSeverity {
-        severityError = PI_ERROR,
-        severityWarn = PI_WARN,
-        severityNote = PI_NOTE,
-        severityChat = PI_CHAT,
-        severityComment = PI_COMMENT
+    enum Role {
+        RawValueRole = Qt::UserRole,    // Returns raw int/uint values
+        SortRole                        // Returns optimized values suitable for sorting
     };
 
-    QModelIndex index(int row, int column,
-                      const QModelIndex & = QModelIndex()) const;
-    QModelIndex parent(const QModelIndex &) const;
-#if 0
-    Qt::ItemFlags flags(const QModelIndex &index) const;
-#endif
-    QVariant data(const QModelIndex &index, int role) const;
+    explicit ExpertInfoModel(QObject *parent = nullptr);
+    ~ExpertInfoModel() override;
 
+    // QAbstractTableModel interface
     int rowCount(const QModelIndex &parent = QModelIndex()) const;
     int columnCount(const QModelIndex &parent = QModelIndex()) const;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const;
 
-    int numEvents(enum ExpertSeverity severity);
-
-    void clear();
-
-    //GUI helpers
-    void setGroupBySummary(bool group_by_summary);
-
-    // Called from tapPacket
-    void addExpertInfo(const struct expert_info_s& expert_info);
+    /**
+     * Direct access to stored records for performance-critical operations.
+     *
+     * We need to access certain internal informatino from the proxy model to speed up access. If
+     * we avoid having these shortcut methods, we would have to go through ::data for everyone of these
+     * These avoid QVariant boxing overhead for performance-critical operations, aka we would otherwise
+     */
+    const ExpertInfoRecord& recordAt(int row) const { return entries_[row]; }
+    QString protocolString(qsizetype idx) const { return strings_.at(idx); }
+    QString summaryString(qsizetype idx) const { return strings_.at(idx); }
+    QString infoString(qsizetype idx) const { return strings_.at(idx); }
 
     // Callbacks for register_tap_listener
     static void tapReset(void *eid_ptr);
     static tap_packet_status tapPacket(void *eid_ptr, struct _packet_info *pinfo, struct epan_dissect *, const void *data, tap_flags_t flags);
     static void tapDraw(void *eid_ptr);
 
+protected:
+    // Data management
+    void addEntry(const expert_info_t& expert_info, column_info *cinfo);
+    void clear();
+    int entryCount() const { return static_cast<int>(entries_.size()); }
+
 private:
-    CaptureFile& capture_file_;
+    QVector<ExpertInfoRecord> entries_;
+    QStringList strings_;
 
-    ExpertPacketItem* createRootItem();
-
-    bool group_by_summary_;
-    ExpertPacketItem* root_;
-
-    QHash<enum ExpertSeverity, int> eventCounts_;
+    QHash<int16_t, int> severityCounts_;
 };
 #endif // EXPERT_INFO_MODEL_H

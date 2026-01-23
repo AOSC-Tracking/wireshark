@@ -1,0 +1,1044 @@
+# Expert Info Model Architecture
+
+This document describes the refactored architecture for the Expert Info dialog's
+data model. The design separates concerns between data storage (flat model) and
+presentation (grouping proxy model).
+
+## Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           ExpertInfoDialog                                  │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                      QTreeView                                       │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                  │                                          │
+│                                  ▼                                          │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │              ExpertInfoGroupingProxyModel                            │   │
+│  │  - Transforms flat data into tree structure                          │   │
+│  │  - Configurable grouping (severity, protocol, group, summary)        │   │
+│  │  - Handles filtering (severity filter, text search)                  │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                  │                                          │
+│                                  ▼                                          │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                     ExpertInfoModel                                  │   │
+│  │  - Flat storage of all expert info records                           │   │
+│  │  - String interning for memory efficiency                            │   │
+│  │  - Tap listener callbacks                                            │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+## Design Goals
+
+1. **Memory Efficiency**: Reduce memory footprint from ~340 bytes/entry to ~28 bytes/entry
+2. **Separation of Concerns**: Model stores data, proxy handles presentation
+3. **Flexibility**: Easy to add new grouping modes without modifying storage
+4. **Performance**: Cache-friendly contiguous storage, O(1) entry access
+
+
+## Part 1: Flat Storage (ExpertInfoModel)
+
+### 1.1 Data Structures
+
+#### ExpertInfoRecord
+
+Compact structure for storing a single expert info entry:
+
+```cpp
+struct ExpertInfoRecord {
+    uint32_t packet_num;      // Frame number (4 bytes)
+    int32_t  hf_id;           // Header field ID for filtering (4 bytes)
+    int16_t  severity;        // PI_ERROR, PI_WARN, etc. (2 bytes)
+    int16_t  group;           // PI_MALFORMED, PI_REASSEMBLE, etc. (2 bytes)
+    uint32_t protocol_idx;    // Index into string pool (4 bytes)
+    uint32_t summary_idx;     // Index into string pool (4 bytes)
+    uint32_t info_idx;        // Index into string pool (4 bytes)
+};
+// Total: 24 bytes per entry (was ~340+ bytes with tree nodes)
+```
+
+#### String Pool
+
+Strings are interned to avoid duplication:
+
+```cpp
+class StringPool {
+public:
+    // Returns index for the string, creating new entry if needed
+    uint32_t intern(const QString &str);
+
+    // Retrieve string by index
+    const QString& get(uint32_t idx) const;
+
+    void clear();
+
+private:
+    std::vector<QString> strings_;           // Index -> String
+    QHash<QString, uint32_t> string_map_;    // String -> Index
+};
+```
+
+String interning rationale:
+- Protocol names repeat constantly (e.g., "TCP" appears thousands of times)
+- Summary messages often repeat (e.g., "Previous segment not captured")
+- Column info text has high repetition
+- Instead of storing "TCP\0" 50,000 times (~200KB), store once + 4-byte indices
+
+
+### 1.2 ExpertInfoModel Class
+
+```cpp
+class ExpertInfoModel : public QAbstractTableModel {
+    Q_OBJECT
+
+public:
+    // Column definitions for the flat table
+    enum Column {
+        colPacket = 0,    // Frame number
+        colSeverity,      // Severity level (PI_ERROR, PI_WARN, etc.)
+        colGroup,         // Expert group (PI_MALFORMED, etc.)
+        colHfId,          // Header field ID
+        colProtocol,      // Protocol name
+        colSummary,       // Expert summary text
+        colInfo,          // Column info text
+        colLast
+    };
+
+    // Custom roles for efficient data access
+    enum Role {
+        RawValueRole = Qt::UserRole,    // Returns raw int/uint values
+        SortRole = Qt::UserRole + 1     // Optimized sorting values
+    };
+
+    explicit ExpertInfoModel(QObject *parent = nullptr);
+    ~ExpertInfoModel() override;
+
+    //--- QAbstractTableModel Interface ---
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant headerData(int section, Qt::Orientation orientation,
+                        int role = Qt::DisplayRole) const override;
+
+    //--- Data Management ---
+    void addEntry(const expert_info_t &expert_info, column_info *cinfo);
+    void clear();
+    int entryCount() const { return static_cast<int>(entries_.size()); }
+
+    //--- Direct Access for Proxy Model ---
+    // These avoid QVariant boxing overhead for performance-critical operations
+    const ExpertInfoRecord& recordAt(int row) const { return entries_[row]; }
+    QString protocolString(uint32_t idx) const { return strings_.get(idx); }
+    QString summaryString(uint32_t idx) const { return strings_.get(idx); }
+    QString infoString(uint32_t idx) const { return strings_.get(idx); }
+
+    //--- Tap Listener Callbacks ---
+    static void tapReset(void *model_ptr);
+    static tap_packet_status tapPacket(void *model_ptr, packet_info *pinfo,
+                                        epan_dissect *edt, const void *data,
+                                        tap_flags_t flags);
+    static void tapDraw(void *model_ptr);
+
+private:
+    std::vector<ExpertInfoRecord> entries_;    // Flat storage, contiguous memory
+    StringPool strings_;                        // Interned strings
+
+    // Severity counts for quick statistics
+    QHash<int, int> severity_counts_;
+};
+```
+
+
+### 1.3 Implementation Details
+
+#### Adding an Entry
+
+```cpp
+void ExpertInfoModel::addEntry(const expert_info_t &expert_info, column_info *cinfo)
+{
+    ExpertInfoRecord record;
+    record.packet_num = expert_info.packet_num;
+    record.hf_id = expert_info.hf_index;
+    record.severity = static_cast<int16_t>(expert_info.severity);
+    record.group = static_cast<int16_t>(expert_info.group);
+
+    // Intern strings - returns existing index if string already exists
+    record.protocol_idx = strings_.intern(QString(expert_info.protocol));
+    record.summary_idx = strings_.intern(QString(expert_info.summary));
+
+    if (cinfo) {
+        record.info_idx = strings_.intern(QString(col_get_text(cinfo, COL_INFO)));
+    } else {
+        record.info_idx = strings_.intern(QString());
+    }
+
+    // Append to flat vector - O(1) amortized
+    entries_.push_back(record);
+    severity_counts_[record.severity]++;
+}
+```
+
+#### Tap Callbacks
+
+```cpp
+void ExpertInfoModel::tapReset(void *model_ptr)
+{
+    ExpertInfoModel *model = static_cast<ExpertInfoModel*>(model_ptr);
+    if (model) {
+        model->beginResetModel();
+        model->clear();
+        model->endResetModel();
+    }
+}
+
+tap_packet_status ExpertInfoModel::tapPacket(void *model_ptr, packet_info *pinfo,
+                                              epan_dissect *, const void *data,
+                                              tap_flags_t)
+{
+    ExpertInfoModel *model = static_cast<ExpertInfoModel*>(model_ptr);
+    const expert_info_t *expert_info = static_cast<const expert_info_t*>(data);
+
+    if (!model || !pinfo || !expert_info)
+        return TAP_PACKET_DONT_REDRAW;
+
+    // Note: We don't emit signals here for performance.
+    // Signals are batched in tapDraw().
+    model->addEntry(*expert_info, &pinfo->cinfo);
+
+    return TAP_PACKET_REDRAW;
+}
+
+void ExpertInfoModel::tapDraw(void *model_ptr)
+{
+    ExpertInfoModel *model = static_cast<ExpertInfoModel*>(model_ptr);
+    if (model) {
+        // Signal that data has changed - proxy will rebuild grouping
+        model->beginResetModel();
+        model->endResetModel();
+    }
+}
+```
+
+#### String Pool Implementation
+
+```cpp
+uint32_t StringPool::intern(const QString &str)
+{
+    auto it = string_map_.find(str);
+    if (it != string_map_.end()) {
+        return it.value();
+    }
+
+    uint32_t idx = static_cast<uint32_t>(strings_.size());
+    strings_.push_back(str);
+    string_map_[str] = idx;
+    return idx;
+}
+
+const QString& StringPool::get(uint32_t idx) const
+{
+    static const QString empty;
+    if (idx < strings_.size()) {
+        return strings_[idx];
+    }
+    return empty;
+}
+
+void StringPool::clear()
+{
+    strings_.clear();
+    string_map_.clear();
+}
+```
+
+
+## Part 2: Grouping Proxy Model (ExpertInfoGroupingProxyModel)
+
+### 2.1 Grouping Modes
+
+```cpp
+enum GroupingMode {
+    NoGrouping,              // Flat list - no tree structure
+    GroupBySeverity,         // Error > Warn > Note > Chat > Comment
+    GroupByProtocol,         // TCP, UDP, HTTP, DNS, ...
+    GroupByGroup,            // Malformed, Reassemble, Protocol, ...
+    GroupBySummary,          // Unique expert type (current "group by summary")
+    GroupBySeverityProtocol  // Two-level: severity, then protocol
+};
+```
+
+
+### 2.2 Internal Data Structures
+
+#### GroupNode
+
+Represents a single group (tree parent):
+
+```cpp
+struct GroupNode {
+    QString key;                      // Unique group identifier
+    QVariant displayValue;            // Text shown in tree view header
+    int severity;                     // For sorting (most severe first)
+    std::vector<qsizetype> source_rows;  // Indices into source model entries
+    qsizetype proxy_entry_start;      // Start index in proxy_entries_ for this group's children
+
+    qsizetype count() const {
+        return static_cast<qsizetype>(source_rows.size());
+    }
+};
+```
+
+#### ProxyEntry
+
+Maps each visible child entry to its group and source row:
+
+```cpp
+struct ProxyEntry {
+    qsizetype group_index;            // Which group this entry belongs to
+    qsizetype source_row;             // Row in the source model
+};
+```
+
+#### Index Encoding
+
+The proxy model uses `QModelIndex::internalId()` as an opaque identifier with a lookup-based
+approach that has no artificial limits on group count or entries per group.
+
+```
+Index Types:
+  - Group headers: internalId encodes the group index directly
+  - Child entries: internalId encodes a unique entry identifier
+
+Lookup Structure:
+  std::vector<ProxyEntry> proxy_entries_;  // Flat list of all visible entries
+
+  struct ProxyEntry {
+      qsizetype group_index;     // Which group this entry belongs to
+      qsizetype source_row;      // Row in the source model
+  };
+```
+
+The `internalId` for child entries is simply the index into `proxy_entries_`. To distinguish
+group headers from entries, group headers use the sentinel value `INVALID_ENTRY_ID` as a marker:
+
+```cpp
+static constexpr quintptr INVALID_ENTRY_ID = std::numeric_limits<quintptr>::max();
+
+// For group headers:
+createIndex(row, column, INVALID_ENTRY_ID);
+
+// For child entries:
+createIndex(row, column, quintptr(proxy_entry_index));
+```
+
+**Capacity**: Limited only by available memory. Supports billions of groups and entries
+on 64-bit systems, which is the only supported platform.
+
+
+### 2.3 ExpertInfoGroupingProxyModel Class
+
+```cpp
+class ExpertInfoGroupingProxyModel : public QAbstractProxyModel {
+    Q_OBJECT
+
+public:
+    enum ProxyColumn {
+        colProxySeverity = 0,   // Shows severity or packet number
+        colProxySummary,        // Summary or column info
+        colProxyGroup,          // Expert group
+        colProxyProtocol,       // Protocol name
+        colProxyCount,          // Entry count (groups only)
+        colProxyLast
+    };
+
+    explicit ExpertInfoGroupingProxyModel(QObject *parent = nullptr);
+
+    //--- Configuration ---
+    void setGroupingMode(GroupingMode mode);
+    GroupingMode groupingMode() const { return grouping_mode_; }
+
+    //--- Filtering ---
+    void setSeverityFilter(int severity, bool hidden);
+    void setTextFilter(const QString &filter);
+
+    //--- QAbstractProxyModel Interface ---
+    void setSourceModel(QAbstractItemModel *model) override;
+
+    QModelIndex index(int row, int column,
+                      const QModelIndex &parent = QModelIndex()) const override;
+    QModelIndex parent(const QModelIndex &child) const override;
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant headerData(int section, Qt::Orientation orientation,
+                        int role = Qt::DisplayRole) const override;
+
+    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override;
+    QModelIndex mapFromSource(const QModelIndex &sourceIndex) const override;
+
+private slots:
+    void onSourceModelReset();
+    void onSourceRowsInserted(const QModelIndex &parent, int first, int last);
+
+private:
+    void rebuildGrouping();
+    bool acceptsEntry(int sourceRow) const;
+    QString buildGroupKey(const ExpertInfoRecord &record) const;
+    QVariant buildGroupDisplayValue(const ExpertInfoRecord &record) const;
+    bool isGroupHeader(quintptr id) const;
+
+    // Sentinel value: group headers use this, entries use index into proxy_entries_
+    static constexpr quintptr INVALID_ENTRY_ID = std::numeric_limits<quintptr>::max();
+
+    // Grouping data
+    std::vector<GroupNode> groups_;
+    QHash<QString, qsizetype> group_lookup_;    // key -> index in groups_
+
+    // Lookup table: maps internalId -> (group_index, source_row)
+    // No size limits - capacity bounded only by available memory
+    std::vector<ProxyEntry> proxy_entries_;
+
+    // Configuration
+    GroupingMode grouping_mode_ = GroupBySeverity;
+    QSet<int> hidden_severities_;
+    QString text_filter_;
+
+    // Cached source model pointer (avoids repeated qobject_cast)
+    ExpertInfoModel *expert_model_ = nullptr;
+};
+```
+
+
+### 2.4 Grouping Algorithm
+
+The `rebuildGrouping()` function is the core of the proxy model:
+
+```cpp
+void ExpertInfoGroupingProxyModel::rebuildGrouping()
+{
+    beginResetModel();
+
+    groups_.clear();
+    group_lookup_.clear();
+    proxy_entries_.clear();
+
+    if (!expert_model_) {
+        endResetModel();
+        return;
+    }
+
+    const qsizetype sourceRowCount = expert_model_->rowCount();
+
+    // Step 1: Handle flat mode - build proxy_entries_ only
+    if (grouping_mode_ == NoGrouping) {
+        for (qsizetype row = 0; row < sourceRowCount; ++row) {
+            if (acceptsEntry(row)) {
+                proxy_entries_.push_back({-1, row});  // group_index = -1 for flat mode
+            }
+        }
+        endResetModel();
+        return;
+    }
+
+    // Step 2: Iterate all source entries and assign to groups
+    for (qsizetype row = 0; row < sourceRowCount; ++row) {
+
+        // Step 3: Apply filters
+        if (!acceptsEntry(row))
+            continue;
+
+        const ExpertInfoRecord &record = expert_model_->recordAt(row);
+
+        // Step 4: Compute group key based on grouping mode
+        QString groupKey = buildGroupKey(record);
+
+        // Step 5: Find or create group
+        auto it = group_lookup_.find(groupKey);
+        if (it != group_lookup_.end()) {
+            // Existing group - append entry
+            groups_[it.value()].source_rows.push_back(row);
+        } else {
+            // New group - create node
+            GroupNode node;
+            node.key = groupKey;
+            node.displayValue = buildGroupDisplayValue(record);
+            node.severity = record.severity;
+            node.source_rows.push_back(row);
+            node.proxy_entry_start = 0;  // Will be set after sorting
+
+            group_lookup_[groupKey] = static_cast<qsizetype>(groups_.size());
+            groups_.push_back(std::move(node));
+        }
+    }
+
+    // Step 6: Sort groups by severity (descending), then by key (ascending)
+    std::sort(groups_.begin(), groups_.end(),
+        [](const GroupNode &a, const GroupNode &b) {
+            if (a.severity != b.severity)
+                return a.severity > b.severity;  // Higher severity first
+            return a.key < b.key;                // Alphabetical within same severity
+        });
+
+    // Step 7: Rebuild lookup table and proxy_entries_ after sorting
+    group_lookup_.clear();
+    for (qsizetype i = 0; i < static_cast<qsizetype>(groups_.size()); ++i) {
+        GroupNode &group = groups_[i];
+        group_lookup_[group.key] = i;
+
+        // Record where this group's entries start in proxy_entries_
+        group.proxy_entry_start = static_cast<qsizetype>(proxy_entries_.size());
+
+        // Add all entries for this group to the lookup table
+        for (qsizetype source_row : group.source_rows) {
+            proxy_entries_.push_back({i, source_row});
+        }
+    }
+
+    endResetModel();
+}
+```
+
+#### Building Group Keys
+
+```cpp
+QString ExpertInfoGroupingProxyModel::buildGroupKey(const ExpertInfoRecord &record) const
+{
+    switch (grouping_mode_) {
+
+    case GroupBySeverity:
+        // Single key per severity level
+        return QString::number(record.severity);
+
+    case GroupByProtocol:
+        // Group by protocol name
+        return expert_model_->protocolString(record.protocol_idx);
+
+    case GroupByGroup:
+        // Group by expert group type
+        return QString::number(record.group);
+
+    case GroupBySummary:
+        // Unique combination matching current "group by summary" behavior
+        // Groups entries that have the same severity + group + protocol + hf_id
+        return QStringLiteral("%1|%2|%3|%4")
+            .arg(record.severity)
+            .arg(record.group)
+            .arg(expert_model_->protocolString(record.protocol_idx))
+            .arg(record.hf_id);
+
+    case GroupBySeverityProtocol:
+        // Two-level grouping key
+        return QStringLiteral("%1|%2")
+            .arg(record.severity)
+            .arg(expert_model_->protocolString(record.protocol_idx));
+
+    case NoGrouping:
+    default:
+        return QString();
+    }
+}
+```
+
+#### Building Display Values
+
+```cpp
+QVariant ExpertInfoGroupingProxyModel::buildGroupDisplayValue(
+    const ExpertInfoRecord &record) const
+{
+    switch (grouping_mode_) {
+
+    case GroupBySeverity:
+        return QString(val_to_str_const(record.severity,
+                                         expert_severity_vals, "Unknown"));
+
+    case GroupByProtocol:
+        return expert_model_->protocolString(record.protocol_idx);
+
+    case GroupByGroup:
+        return QString(val_to_str_const(record.group,
+                                         expert_group_vals, "Unknown"));
+
+    case GroupBySummary:
+        // Show expert info name from hf_id, or summary text as fallback
+        if (record.hf_id >= 0) {
+            return QString(proto_registrar_get_name(record.hf_id));
+        }
+        return expert_model_->summaryString(record.summary_idx);
+
+    case GroupBySeverityProtocol:
+        return QStringLiteral("%1 - %2")
+            .arg(val_to_str_const(record.severity,
+                                   expert_severity_vals, "Unknown"))
+            .arg(expert_model_->protocolString(record.protocol_idx));
+
+    case NoGrouping:
+    default:
+        return QVariant();
+    }
+}
+```
+
+#### Filtering Logic
+
+```cpp
+bool ExpertInfoGroupingProxyModel::acceptsEntry(int sourceRow) const
+{
+    const ExpertInfoRecord &record = expert_model_->recordAt(sourceRow);
+
+    // Check severity filter
+    if (hidden_severities_.contains(record.severity))
+        return false;
+
+    // Check text filter
+    if (!text_filter_.isEmpty()) {
+        QRegularExpression regex(
+            text_filter_,
+            QRegularExpression::CaseInsensitiveOption |
+            QRegularExpression::UseUnicodePropertiesOption);
+
+        if (!regex.isValid())
+            return false;
+
+        QString protocol = expert_model_->protocolString(record.protocol_idx);
+        QString summary = expert_model_->summaryString(record.summary_idx);
+        QString info = expert_model_->infoString(record.info_idx);
+
+        bool matches = protocol.contains(regex) ||
+                       summary.contains(regex) ||
+                       info.contains(regex);
+
+        if (!matches)
+            return false;
+    }
+
+    return true;
+}
+```
+
+
+### 2.5 QAbstractProxyModel Implementation
+
+The implementation uses a lookup-table approach with `proxy_entries_` that maps each
+visible child entry to its group and source row. This design has no artificial limits.
+
+#### Helper Methods
+
+```cpp
+// Sentinel value for group header indices (entries use index into proxy_entries_)
+static constexpr quintptr INVALID_ENTRY_ID = std::numeric_limits<quintptr>::max();
+
+// Check if an internalId represents a group header
+bool isGroupHeader(quintptr id) const {
+    return id == INVALID_ENTRY_ID;
+}
+```
+
+#### index()
+
+```cpp
+QModelIndex ExpertInfoGroupingProxyModel::index(int row, int column,
+                                                 const QModelIndex &parent) const
+{
+    if (!expert_model_ || column < 0 || column >= colProxyLast)
+        return QModelIndex();
+
+    // Flat mode - direct mapping to source
+    if (grouping_mode_ == NoGrouping) {
+        if (!parent.isValid() && row >= 0 && row < static_cast<int>(proxy_entries_.size())) {
+            return createIndex(row, column, quintptr(row));
+        }
+        return QModelIndex();
+    }
+
+    // Grouped mode - top level = group headers
+    if (!parent.isValid()) {
+        if (row >= 0 && row < static_cast<int>(groups_.size())) {
+            // Group headers use INVALID_ENTRY_ID as marker
+            return createIndex(row, column, INVALID_ENTRY_ID);
+        }
+        return QModelIndex();
+    }
+
+    // Child level = entries within group
+    // parent.row() gives us the group index
+    qsizetype group_idx = parent.row();
+    if (group_idx >= 0 && group_idx < static_cast<qsizetype>(groups_.size())) {
+        const GroupNode &group = groups_[group_idx];
+        if (row >= 0 && row < static_cast<int>(group.source_rows.size())) {
+            // Look up the proxy_entries_ index for this (group, row) pair
+            qsizetype entry_idx = group.proxy_entry_start + row;
+            return createIndex(row, column, quintptr(entry_idx));
+        }
+    }
+
+    return QModelIndex();
+}
+```
+
+#### parent()
+
+```cpp
+QModelIndex ExpertInfoGroupingProxyModel::parent(const QModelIndex &child) const
+{
+    if (!child.isValid())
+        return QModelIndex();
+
+    quintptr id = child.internalId();
+
+    // Flat mode - no parent
+    if (grouping_mode_ == NoGrouping)
+        return QModelIndex();
+
+    // Group header - no parent
+    if (isGroupHeader(id))
+        return QModelIndex();
+
+    // Entry - look up its group from proxy_entries_
+    if (id < proxy_entries_.size()) {
+        qsizetype group_idx = proxy_entries_[id].group_index;
+        return createIndex(static_cast<int>(group_idx), 0, INVALID_ENTRY_ID);
+    }
+
+    return QModelIndex();
+}
+```
+
+#### rowCount()
+
+```cpp
+int ExpertInfoGroupingProxyModel::rowCount(const QModelIndex &parent) const
+{
+    if (!expert_model_)
+        return 0;
+
+    // Flat mode
+    if (grouping_mode_ == NoGrouping) {
+        if (parent.isValid())
+            return 0;  // Flat list has no children
+        return static_cast<int>(proxy_entries_.size());
+    }
+
+    // Grouped mode - top level
+    if (!parent.isValid()) {
+        return static_cast<int>(groups_.size());
+    }
+
+    // Grouped mode - group children
+    if (isGroupHeader(parent.internalId())) {
+        qsizetype group_idx = parent.row();
+        if (group_idx >= 0 && group_idx < static_cast<qsizetype>(groups_.size())) {
+            return static_cast<int>(groups_[group_idx].source_rows.size());
+        }
+    }
+
+    return 0;  // Entries have no children
+}
+```
+
+#### mapToSource()
+
+```cpp
+QModelIndex ExpertInfoGroupingProxyModel::mapToSource(
+    const QModelIndex &proxyIndex) const
+{
+    if (!proxyIndex.isValid() || !expert_model_)
+        return QModelIndex();
+
+    quintptr id = proxyIndex.internalId();
+
+    // Group header - no direct source mapping
+    if (isGroupHeader(id))
+        return QModelIndex();
+
+    // Entry - look up source row from proxy_entries_
+    if (id < proxy_entries_.size()) {
+        qsizetype source_row = proxy_entries_[id].source_row;
+        return expert_model_->index(static_cast<int>(source_row), proxyIndex.column());
+    }
+
+    return QModelIndex();
+}
+```
+
+#### data()
+
+```cpp
+QVariant ExpertInfoGroupingProxyModel::data(const QModelIndex &index,
+                                             int role) const
+{
+    if (!index.isValid() || !expert_model_)
+        return QVariant();
+
+    quintptr id = index.internalId();
+    bool is_group = (grouping_mode_ != NoGrouping) && !(id & 0x80000000);
+
+    // Background color for group headers
+    if (role == Qt::BackgroundRole && is_group) {
+        size_t group_idx = id;
+        if (group_idx < groups_.size()) {
+            switch (groups_[group_idx].severity) {
+            case PI_ERROR:   return QBrush(ColorUtils::expert_color_error);
+            case PI_WARN:    return QBrush(ColorUtils::expert_color_warn);
+            case PI_NOTE:    return QBrush(ColorUtils::expert_color_note);
+            case PI_CHAT:    return QBrush(ColorUtils::expert_color_chat);
+            case PI_COMMENT: return QBrush(ColorUtils::expert_color_comment);
+            }
+        }
+        return QVariant();
+    }
+
+    // Foreground color for group headers
+    if (role == Qt::ForegroundRole && is_group) {
+        return QBrush(ColorUtils::expert_color_foreground);
+    }
+
+    // Display role
+    if (role == Qt::DisplayRole) {
+        if (is_group) {
+            // Group header data
+            size_t group_idx = id;
+            if (group_idx >= groups_.size())
+                return QVariant();
+
+            const GroupNode &group = groups_[group_idx];
+
+            switch (index.column()) {
+            case colProxySeverity:
+                return QString(val_to_str_const(group.severity,
+                                                 expert_severity_vals, "Unknown"));
+            case colProxySummary:
+                return group.displayValue;
+            case colProxyCount:
+                return group.count();
+            default:
+                return QVariant();
+            }
+        } else {
+            // Entry data - get from source
+            QModelIndex sourceIndex = mapToSource(index);
+            if (!sourceIndex.isValid())
+                return QVariant();
+
+            const ExpertInfoRecord &record =
+                expert_model_->recordAt(sourceIndex.row());
+
+            switch (index.column()) {
+            case colProxySeverity:
+                // Show packet number for entries
+                return record.packet_num;
+            case colProxySummary:
+                // Show column info for entries (or summary for comments)
+                if (record.severity == PI_COMMENT) {
+                    return expert_model_->summaryString(record.summary_idx);
+                }
+                return expert_model_->infoString(record.info_idx);
+            case colProxyGroup:
+                return QString(val_to_str_const(record.group,
+                                                 expert_group_vals, "Unknown"));
+            case colProxyProtocol:
+                return expert_model_->protocolString(record.protocol_idx);
+            default:
+                return QVariant();
+            }
+        }
+    }
+
+    return QVariant();
+}
+```
+
+
+## Part 3: Dialog Integration
+
+### 3.1 ExpertInfoDialog Changes
+
+```cpp
+ExpertInfoDialog::ExpertInfoDialog(QWidget &parent, CaptureFile &capture_file,
+                                   QString displayFilter)
+    : WiresharkDialog(parent, capture_file),
+      ui(new Ui::ExpertInfoDialog),
+      display_filter_(displayFilter)
+{
+    ui->setupUi(this);
+
+    // Create models
+    expert_info_model_ = new ExpertInfoModel(this);
+    grouping_proxy_ = new ExpertInfoGroupingProxyModel(this);
+    grouping_proxy_->setSourceModel(expert_info_model_);
+
+    // Connect view to proxy
+    ui->expertInfoTreeView->setModel(grouping_proxy_);
+
+    // Grouping mode selector (new UI element)
+    connect(ui->groupByCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, [this](int index) {
+        grouping_proxy_->setGroupingMode(static_cast<GroupingMode>(index));
+    });
+
+    // Severity filters
+    connect(ui->actionShowError, &QAction::toggled,
+            this, [this](bool checked) {
+        grouping_proxy_->setSeverityFilter(PI_ERROR, !checked);
+    });
+    // ... similar for other severities
+
+    // Text filter
+    connect(ui->searchLineEdit, &QLineEdit::textChanged,
+            this, [this](const QString &text) {
+        grouping_proxy_->setTextFilter(text);
+    });
+
+    // Register tap listener
+    registerTapListener("expert",
+                        expert_info_model_,
+                        display_filter_.isEmpty() ? nullptr
+                            : display_filter_.toUtf8().constData(),
+                        TL_REQUIRES_COLUMNS,
+                        ExpertInfoModel::tapReset,
+                        ExpertInfoModel::tapPacket,
+                        ExpertInfoModel::tapDraw);
+}
+```
+
+
+## Part 4: Memory Comparison
+
+### Old Architecture (per expert info entry)
+
+| Component | Memory |
+|-----------|--------|
+| ExpertPacketItem (group level) | ~170 bytes |
+| ExpertPacketItem (group child) | ~170 bytes |
+| ExpertPacketItem (summary level) | ~170 bytes |
+| ExpertPacketItem (summary child) | ~170 bytes |
+| **Total per entry** | **~340-680 bytes** |
+
+Each ExpertPacketItem contains:
+- 4 integers (16 bytes)
+- 3 QByteArrays (~72 bytes + string data)
+- 1 QList (~24 bytes + pointer storage)
+- 1 QHash (~56 bytes + bucket storage)
+- 1 pointer (8 bytes)
+
+### New Architecture (per expert info entry)
+
+| Component | Memory |
+|-----------|--------|
+| ExpertInfoRecord | 24 bytes |
+| String pool (amortized) | ~4 bytes |
+| Group index (amortized) | ~4 bytes |
+| **Total per entry** | **~32 bytes** |
+
+**Memory reduction: ~10-20x**
+
+### Example: 100,000 Expert Infos
+
+| Architecture | Memory Usage |
+|--------------|--------------|
+| Old | 34-68 MB |
+| New | ~3.2 MB |
+
+
+## Part 5: Performance Characteristics
+
+### Insertion (tapPacket)
+
+| Operation | Old | New |
+|-----------|-----|-----|
+| Time complexity | O(1) amortized but with 2-4 allocations | O(1) amortized, single vector append |
+| Allocations | Multiple heap allocations per entry | Single vector growth (amortized) |
+| Cache locality | Poor (scattered tree nodes) | Excellent (contiguous vector) |
+
+### Grouping Rebuild
+
+| Operation | Old | New |
+|-----------|-----|-----|
+| When | Never (built during insertion) | On filter/mode change |
+| Time | N/A | O(n) single pass |
+| Memory | Part of permanent storage | Temporary during rebuild |
+
+### Display (data() calls)
+
+| Operation | Old | New |
+|-----------|-----|-----|
+| Group lookup | Tree traversal | Direct index |
+| Entry access | Pointer chase | Vector index |
+| String access | QByteArray copy | String pool reference |
+
+
+## Part 6: Future Extensions
+
+### Adding New Grouping Modes
+
+To add a new grouping mode:
+
+1. Add enum value to `GroupingMode`
+2. Add case to `buildGroupKey()`
+3. Add case to `buildGroupDisplayValue()`
+
+Example: Group by packet range
+
+```cpp
+case GroupByPacketRange:
+    // Group packets in ranges of 1000
+    return QString::number(record.packet_num / 1000);
+
+// Display: "Packets 0-999", "Packets 1000-1999", etc.
+case GroupByPacketRange:
+    int range = record.packet_num / 1000;
+    return QStringLiteral("Packets %1-%2")
+        .arg(range * 1000)
+        .arg(range * 1000 + 999);
+```
+
+### Multi-Level Grouping
+
+The architecture can support nested grouping by extending GroupNode:
+
+```cpp
+struct GroupNode {
+    QString key;
+    QVariant displayValue;
+    int severity;
+    std::vector<int> source_rows;       // Leaf entries
+    std::vector<GroupNode> subgroups;   // Nested groups
+};
+```
+
+### Incremental Updates
+
+For live capture, implement `onSourceRowsInserted()` to add entries without
+full rebuild:
+
+```cpp
+void ExpertInfoGroupingProxyModel::onSourceRowsInserted(
+    const QModelIndex &, int first, int last)
+{
+    for (int row = first; row <= last; ++row) {
+        if (!acceptsEntry(row))
+            continue;
+
+        const ExpertInfoRecord &record = expert_model_->recordAt(row);
+        QString key = buildGroupKey(record);
+
+        auto it = group_lookup_.find(key);
+        if (it != group_lookup_.end()) {
+            // Add to existing group
+            size_t group_idx = it.value();
+            int insert_pos = groups_[group_idx].source_rows.size();
+
+            QModelIndex parent = index(group_idx, 0);
+            beginInsertRows(parent, insert_pos, insert_pos);
+            groups_[group_idx].source_rows.push_back(row);
+            endInsertRows();
+        } else {
+            // New group - find sorted position and insert
+            // (more complex, may need beginInsertRows at top level)
+        }
+    }
+}
+```
