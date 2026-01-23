@@ -13,11 +13,11 @@
 #include "file.h"
 #include <epan/proto.h>
 
-    return 0;
 ExpertInfoModel::ExpertInfoModel(QObject *parent)
     : QAbstractTableModel(parent)
 {
     strings_.append(QString()); // empty string at index 0
+    stringLookup_.insert(QString(), 0); // empty string at index 0
 }
 
 ExpertInfoModel::~ExpertInfoModel()
@@ -26,7 +26,7 @@ ExpertInfoModel::~ExpertInfoModel()
     strings_.clear();
 }
 
-int ExpertInfoModel::rowCount(const QModelIndex &parent = QModelIndex()) const
+int ExpertInfoModel::rowCount(const QModelIndex &parent) const
 {
     /** We are a flat model */
     if (parent.isValid())
@@ -34,7 +34,7 @@ int ExpertInfoModel::rowCount(const QModelIndex &parent = QModelIndex()) const
     return static_cast<int>(entries_.size());
 }
 
-int ExpertInfoModel::columnCount(const QModelIndex &parent = QModelIndex()) const
+int ExpertInfoModel::columnCount(const QModelIndex &parent) const
 {
     /** We are a flat model */
     if (parent.isValid())
@@ -42,7 +42,7 @@ int ExpertInfoModel::columnCount(const QModelIndex &parent = QModelIndex()) cons
     return colLast;
 }
 
-QVariant ExpertInfoModel::data(const QModelIndex &index, int role = Qt::DisplayRole) const
+QVariant ExpertInfoModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -88,7 +88,7 @@ QVariant ExpertInfoModel::data(const QModelIndex &index, int role = Qt::DisplayR
     }
 }
 
-QVariant ExpertInfoModel::headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const
+QVariant ExpertInfoModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole)
         return QVariant();
@@ -120,32 +120,56 @@ void ExpertInfoModel::addEntry(const expert_info_t& expert_info, column_info *ci
     ExpertInfoRecord record;
     record.packet_num = expert_info.packet_num;
     record.hf_id = static_cast<int32_t>(expert_info.hf_index);
-    record.severity = static_cast<int16_t>(expert_info.severity);
-    record.group = static_cast<int16_t>(expert_info.group);
+    record.severity = static_cast<int32_t>(expert_info.severity);
+    record.group = static_cast<int32_t>(expert_info.group);
 
+    // Intern strings using O(1) hash lookup instead of O(n) linear search
     QString protocol = QString::fromUtf8(expert_info.protocol);
-    if (! strings_.contains(protocol)) {
+    auto protocolIt = stringLookup_.find(protocol);
+    if (protocolIt == stringLookup_.end()) {
+        record.protocol_idx = strings_.size();
         strings_.append(protocol);
+        stringLookup_.insert(protocol, record.protocol_idx);
+    } else {
+        record.protocol_idx = protocolIt.value();
     }
-    record.protocol_idx = strings_.indexOf(protocol);
 
     QString summary = QString::fromUtf8(expert_info.summary);
-    if (! strings_.contains(summary)) {
+    auto summaryIt = stringLookup_.find(summary);
+    if (summaryIt == stringLookup_.end()) {
+        record.summary_idx = strings_.size();
         strings_.append(summary);
-    }
-    record.summary_idx = strings_.indexOf(summary);
-
-    if(cinfo) {
-        QString info = col_get_text(cinfo, COL_INFO);
-        if (! strings_.contains(info)) {
-            strings_.append(info);
-        }
-        record.info_idx = strings_.indexOf(info);
+        stringLookup_.insert(summary, record.summary_idx);
     } else {
-        record.info_idx = strings_.indexOf(QString());
+        record.summary_idx = summaryIt.value();
+    }
+
+    if (cinfo) {
+        QString info = col_get_text(cinfo, COL_INFO);
+        auto infoIt = stringLookup_.find(info);
+        if (infoIt == stringLookup_.end()) {
+            record.info_idx = strings_.size();
+            strings_.append(info);
+            stringLookup_.insert(info, record.info_idx);
+        } else {
+            record.info_idx = infoIt.value();
+        }
+    } else {
+        record.info_idx = 0; // empty string at index 0
     }
 
     entries_.append(record);
+    severityCounts_[record.severity]++;
+}
+
+void ExpertInfoModel::clear()
+{
+    entries_.clear();
+    strings_.clear();
+    stringLookup_.clear();
+    strings_.append(QString()); // empty string at index 0
+    stringLookup_.insert(QString(), 0); // empty string at index 0
+    severityCounts_.clear();
 }
 
 void ExpertInfoModel::tapReset(void *eid_ptr)

@@ -26,15 +26,17 @@
 struct ExpertInfoRecord {
     uint32_t packet_num;      // Frame number (4 bytes)
     int32_t  hf_id;           // Header field ID for filtering (4 bytes)
-    int16_t  severity;        // PI_ERROR, PI_WARN, etc. (2 bytes)
-    int16_t  group;           // PI_MALFORMED, PI_REASSEMBLE, etc. (2 bytes)
-    qsizetype protocol_idx;    // Index into string pool (4 bytes)
-    qsizetype summary_idx;     // Index into string pool (4 bytes)
-    qsizetype info_idx;        // Index into string pool (4 bytes)
+    int32_t  severity;        // PI_ERROR, PI_WARN, etc. (4 bytes) - must be int32 for PI_* constants
+    int32_t  group;           // PI_MALFORMED, PI_REASSEMBLE, etc. (4 bytes) - must be int32 for PI_* constants
+    qsizetype protocol_idx;    // Index into string pool
+    qsizetype summary_idx;     // Index into string pool
+    qsizetype info_idx;        // Index into string pool
 };
 
 class ExpertInfoModel : public QAbstractTableModel
 {
+    Q_OBJECT
+
 public:
 
     enum ExpertColumn {
@@ -48,6 +50,14 @@ public:
         colLast
     };
 
+    enum Severity {
+        severityError = PI_ERROR,
+        severityWarn = PI_WARN,
+        severityNote = PI_NOTE,
+        severityChat = PI_CHAT,
+        severityComment = PI_COMMENT
+    };
+
     enum Role {
         RawValueRole = Qt::UserRole,    // Returns raw int/uint values
         SortRole                        // Returns optimized values suitable for sorting
@@ -57,10 +67,10 @@ public:
     ~ExpertInfoModel() override;
 
     // QAbstractTableModel interface
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const;
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     /**
      * Direct access to stored records for performance-critical operations.
@@ -74,21 +84,30 @@ public:
     QString summaryString(qsizetype idx) const { return strings_.at(idx); }
     QString infoString(qsizetype idx) const { return strings_.at(idx); }
 
+    /**
+     * Returns the count of events for a given severity level.
+     */
+    int numEvents(Severity severity) const {
+        return severityCounts_.value(static_cast<int32_t>(severity), 0);
+    }
+
     // Callbacks for register_tap_listener
     static void tapReset(void *eid_ptr);
     static tap_packet_status tapPacket(void *eid_ptr, struct _packet_info *pinfo, struct epan_dissect *, const void *data, tap_flags_t flags);
     static void tapDraw(void *eid_ptr);
 
-protected:
     // Data management
-    void addEntry(const expert_info_t& expert_info, column_info *cinfo);
     void clear();
     int entryCount() const { return static_cast<int>(entries_.size()); }
+
+protected:
+    void addEntry(const expert_info_t& expert_info, column_info *cinfo);
 
 private:
     QVector<ExpertInfoRecord> entries_;
     QStringList strings_;
+    QHash<QString, qsizetype> stringLookup_;  // O(1) string-to-index lookup
 
-    QHash<int16_t, int> severityCounts_;
+    QHash<int32_t, int> severityCounts_;
 };
 #endif // EXPERT_INFO_MODEL_H

@@ -94,6 +94,23 @@ public:
     void setSeverityFilter(int severity, bool hidden);
     void setTextFilter(const QString &filter);
 
+    /**
+     * Returns the header field ID for the entry at the given proxy index.
+     * Returns -1 for group headers or invalid indices.
+     */
+    int hfIdForIndex(const QModelIndex &proxyIndex) const;
+
+    /**
+     * Returns the packet number for the entry at the given proxy index.
+     * Returns 0 for group headers or invalid indices.
+     */
+    uint32_t packetNumForIndex(const QModelIndex &proxyIndex) const;
+
+    /**
+     * Returns true if the given proxy index represents an entry (not a group header).
+     */
+    bool isEntryIndex(const QModelIndex &proxyIndex) const;
+
     void setSourceModel(QAbstractItemModel *model) override;
 
     QModelIndex index(int row, int column,
