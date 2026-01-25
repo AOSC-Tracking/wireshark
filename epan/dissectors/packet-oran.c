@@ -51,6 +51,7 @@ void proto_register_oran(void);
 
 /* Initialize the protocol and registered fields */
 static int proto_oran;
+static dissector_handle_t oran_handle;
 
 static int oran_tap = -1;
 
@@ -10027,7 +10028,7 @@ proto_register_oran(void)
     proto_oran = proto_register_protocol("O-RAN Fronthaul CUS", "O-RAN FH CUS", "oran_fh_cus");
 
     /* Allow dissector to find be found by name. */
-    register_dissector("oran_fh_cus", dissect_oran, proto_oran);
+    oran_handle = register_dissector("oran_fh_cus", dissect_oran, proto_oran);
 
     /* Register the tap name. */
     oran_tap = register_tap("oran-fh-cus");
@@ -10152,6 +10153,8 @@ proto_register_oran(void)
 void
 proto_reg_handoff_oran(void)
 {
+    /* Register as possible dissector for eCPRI payloads */
+    dissector_add_for_decode_as("ecpri.subdissector", oran_handle);
 }
 
 /*
