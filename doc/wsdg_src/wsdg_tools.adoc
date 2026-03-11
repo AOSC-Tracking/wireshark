@@ -175,7 +175,7 @@ Frequently Asked Questions: https://gitlab.kitware.com/cmake/community/wikis/FAQ
 ==== CMake Idioms
 
 If you will be creating or editing CMake files,
-you will need to be aware of some idioms in use in the Wireshark source dode.
+you will need to be aware of some idioms in use in the Wireshark source code.
 
 [NOTE]
 .When in doubt, check the source
