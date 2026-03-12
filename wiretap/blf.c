@@ -190,54 +190,54 @@ blf_data_to_ns(const blf_date_t *date) {
 
 static void add_interface_name(wtap_block_t int_data, int pkt_encap, uint16_t channel, uint16_t hwchannel, char *name) {
     if (name != NULL) {
-        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "%s", name);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "%s", name);
     } else {
         switch (pkt_encap) {
         case WTAP_ENCAP_ETHERNET:
             /* we use UINT16_MAX to encode no hwchannel */
             if (hwchannel == UINT16_MAX) {
-                wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "ETH-%u", channel);
+                wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "ETH-%u", channel);
             } else {
-                wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "ETH-%u-%u", channel, hwchannel);
+                wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "ETH-%u-%u", channel, hwchannel);
             }
             break;
         case WTAP_ENCAP_IEEE_802_11:
-            wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "WLAN-%u", channel);
+            wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "WLAN-%u", channel);
             break;
         case WTAP_ENCAP_FLEXRAY:
-            wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "FR-%u", channel);
+            wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "FR-%u", channel);
             break;
         case WTAP_ENCAP_LIN:
-            wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "LIN-%u", channel);
+            wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "LIN-%u", channel);
             break;
         case WTAP_ENCAP_SOCKETCAN:
-            wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "CAN-%u", channel);
+            wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "CAN-%u", channel);
             break;
         default:
-            wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "ENCAP_%d-%u", pkt_encap, channel);
+            wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "ENCAP_%d-%u", pkt_encap, channel);
         }
     }
 
-    /* Add a defined description format to recover the original channel/hwchannel mapping, when we ever convert back to BLF */
+    /* Add a defined name format to recover the original channel/hwchannel mapping, when we ever convert back to BLF */
     /* Changing the names might break the BLF writing! */
     switch (pkt_encap) {
     case WTAP_ENCAP_ETHERNET:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-ETH-0x%04x-0x%04x", channel, hwchannel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-ETH-0x%04x-0x%04x", channel, hwchannel);
         break;
     case WTAP_ENCAP_IEEE_802_11:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-WLAN-0x%04x", channel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-WLAN-0x%04x", channel);
         break;
     case WTAP_ENCAP_FLEXRAY:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-FR-0x%04x", channel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-FR-0x%04x", channel);
         break;
     case WTAP_ENCAP_LIN:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-LIN-0x%04x", channel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-LIN-0x%04x", channel);
         break;
     case WTAP_ENCAP_SOCKETCAN:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-CAN-0x%04x", channel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-CAN-0x%04x", channel);
         break;
     default:
-        wtap_block_add_string_option_format(int_data, OPT_IDB_DESCRIPTION, "BLF-ENCAP_%d-0x%04x-0x%04x", pkt_encap, channel, hwchannel);
+        wtap_block_add_string_option_format(int_data, OPT_IDB_NAME, "BLF-ENCAP_%d-0x%04x-0x%04x", pkt_encap, channel, hwchannel);
     }
 }
 
@@ -3943,7 +3943,8 @@ blf_open(wtap *wth, int *err, char **err_info) {
 /* Options for interface blocks. */
 static const struct supported_option_type interface_block_options_supported[] = {
     /* No comments, just an interface name. */
-    { OPT_IDB_NAME, ONE_OPTION_SUPPORTED }
+    { OPT_IDB_NAME, ONE_OPTION_SUPPORTED },
+    { OPT_IDB_DESCRIPTION, ONE_OPTION_SUPPORTED }
 };
 
 static const struct supported_block_type blf_blocks_supported[] = {
@@ -5164,9 +5165,9 @@ static bool blf_dump_upper_pdu(wtap_dumper *wdh, const wtap_rec *rec, int *err, 
     return true;
 }
 
-static bool blf_dump_interface_setup_by_blf_based_idb_desc(wtap_dumper *wdh, int *err _U_) {
+static bool blf_dump_interface_setup_by_blf_based_idb_name(wtap_dumper *wdh, int *err _U_) {
     blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
-    bool iface_descr_found;
+    bool iface_name_found;
 
     /* check all interfaces first to avoid inconsistent state */
     for (unsigned i = 0; i < wdh->interface_data->len; i++) {
@@ -5178,16 +5179,16 @@ static bool blf_dump_interface_setup_by_blf_based_idb_desc(wtap_dumper *wdh, int
             return false;
         }
 
-        char *iface_descr = NULL;
-        iface_descr_found = wtap_block_get_string_option_value(idb, OPT_IDB_DESCRIPTION, &iface_descr) == WTAP_OPTTYPE_SUCCESS;
+        char *iface_name = NULL;
+        iface_name_found = wtap_block_get_string_option_value(idb, OPT_IDB_NAME, &iface_name) == WTAP_OPTTYPE_SUCCESS;
 
-        if (!iface_descr_found) {
-            ws_debug("IDB interface description not found! We need to map the interfaces.");
+        if (!iface_name_found) {
+            ws_debug("IDB interface name not found! We need to map the interfaces.");
             return false;
         }
 
-        if (strncmp(iface_descr, "BLF-", 4) != 0) {
-            ws_debug("IDB interface description found but not BLF format! We have to map freely the interfaces.");
+        if (strncmp(iface_name, "BLF-", 4) != 0) {
+            ws_debug("IDB interface name found but not BLF format! We have to map freely the interfaces.");
             return false;
         }
     }
@@ -5202,11 +5203,11 @@ static bool blf_dump_interface_setup_by_blf_based_idb_desc(wtap_dumper *wdh, int
         }
 
         char *iface_descr = NULL;
-        iface_descr_found = wtap_block_get_string_option_value(idb, OPT_IDB_DESCRIPTION, &iface_descr) == WTAP_OPTTYPE_SUCCESS;
+        iface_name_found = wtap_block_get_string_option_value(idb, OPT_IDB_NAME, &iface_descr) == WTAP_OPTTYPE_SUCCESS;
 
-        if (!iface_descr_found) {
+        if (!iface_name_found) {
             /* This cannot be reached but it removes a warning. */
-            ws_debug("IDB interface description not found! We need to map the interfaces.");
+            ws_debug("IDB interface name not found! We need to map the interfaces.");
             return false;
         }
 
@@ -5247,7 +5248,7 @@ static bool blf_dump_interface_setup(wtap_dumper *wdh, int *err) {
     //blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
 
     /* Try 1: BLF details in Interface Description */
-    if (blf_dump_interface_setup_by_blf_based_idb_desc(wdh, err)) {
+    if (blf_dump_interface_setup_by_blf_based_idb_name(wdh, err)) {
         return true;
     }
 
@@ -5267,11 +5268,11 @@ static bool blf_dump_interface_setup(wtap_dumper *wdh, int *err) {
             mand_data->wtap_encap == WTAP_ENCAP_LIN || mand_data->wtap_encap == WTAP_ENCAP_SOCKETCAN ||
             mand_data->wtap_encap == WTAP_ENCAP_FLEXRAY) {
 
-            char *iface_name = NULL;
-            bool iface_name_found = wtap_block_get_string_option_value(idb, OPT_IDB_NAME, &iface_name) == WTAP_OPTTYPE_SUCCESS;
+            char *iface_descr = NULL;
+            bool iface_descr_found = wtap_block_get_string_option_value(idb, OPT_IDB_DESCRIPTION, &iface_descr) == WTAP_OPTTYPE_SUCCESS;
 
             /* BLF can only support 255 channels */
-            if (iface_name_found && iface_name != NULL && (i) < 255) {
+            if (iface_descr_found && iface_descr != NULL && i < 255) {
                 uint8_t iface_id = (uint8_t)(i + 1);
 
                 /* we are not even trying to create APPTEXT CHANNELS as we are missing too much information */
