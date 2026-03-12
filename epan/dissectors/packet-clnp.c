@@ -79,6 +79,8 @@ static const fragment_items clnp_frag_items = {
     &hf_clnp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

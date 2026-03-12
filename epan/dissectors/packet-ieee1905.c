@@ -9630,6 +9630,8 @@ static const fragment_items ieee1905_fragment_items = {
     &hf_ieee1905_fragment_reassembled_in,
     &hf_ieee1905_fragment_reassembled_length,
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "IEEE1905 Fragments"
 };
 

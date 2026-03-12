@@ -201,6 +201,8 @@ static const fragment_items wai_frag_items = {
     &hf_wai_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

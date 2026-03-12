@@ -3246,6 +3246,8 @@ static const fragment_items isup_apm_msg_frag_items = {
   &hf_isup_apm_msg_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "ISUP APM Message fragments"
 };

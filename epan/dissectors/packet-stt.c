@@ -154,6 +154,8 @@ static const fragment_items frag_items = {
     &hf_reassembled_in,
     &hf_reassembled_length,
     NULL, /* Reassembled data */
+    /* OOO Expert Info */
+    NULL,
     "STT segments"
 };
 

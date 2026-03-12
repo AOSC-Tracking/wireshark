@@ -85,6 +85,8 @@ static const fragment_items udpcp_frag_items = {
   &hf_udpcp_reassembled_in,
   &hf_udpcp_reassembled_length,
   &hf_udpcp_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
   "UDPCP fragments"
 };
 

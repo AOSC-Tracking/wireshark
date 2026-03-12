@@ -517,6 +517,8 @@ static const fragment_items isakmp_frag_items = {
   &hf_isakmp_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "Message fragments"
 };

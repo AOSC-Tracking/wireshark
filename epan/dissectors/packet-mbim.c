@@ -1219,6 +1219,8 @@ static const fragment_items mbim_frag_items = {
     &hf_mbim_reassembled_in,
     &hf_mbim_reassembled_length,
     &hf_mbim_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "MBIM fragments"
 };
 

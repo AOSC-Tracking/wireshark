@@ -88,6 +88,8 @@ static const fragment_items idmp_frag_items = {
     &hf_idmp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "IDMP fragments"
 };

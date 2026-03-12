@@ -82,6 +82,8 @@ static const fragment_items fpp_frag_items = {
     &hf_fpp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "fpp fragments"
 };

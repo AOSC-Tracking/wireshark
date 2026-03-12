@@ -577,6 +577,8 @@ static const fragment_items ssh_segment_items = {
     &hf_ssh_reassembled_in,
     &hf_ssh_reassembled_length,
     &hf_ssh_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Segments"
 };
 

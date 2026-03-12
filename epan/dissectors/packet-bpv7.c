@@ -498,6 +498,8 @@ static const fragment_items payload_frag_items = {
     &hf_payload_reassembled_in,
     &hf_payload_reassembled_length,
     &hf_payload_reassembled_data,
+    /* Expert Info */
+    NULL,
     /* Tag */
     "Payload fragments"
 };

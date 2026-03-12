@@ -251,6 +251,8 @@ static const fragment_items msg_frag_items = {
     &hf_msg_reassembled_in,
     &hf_msg_reassembled_len,
     &hf_msg_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Message fragments"
 };
 

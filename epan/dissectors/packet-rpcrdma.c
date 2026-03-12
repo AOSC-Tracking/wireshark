@@ -122,6 +122,8 @@ static const fragment_items rpcordma_frag_items = {
     &hf_rpcordma_reassembled_length,
     /* Reassembled data field */
     &hf_rpcordma_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "RPCoRDMA fragments"
 };

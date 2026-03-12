@@ -713,6 +713,8 @@ static const fragment_items eap_tls_frag_items = {
   &hf_eap_tls_reassembled_length,
   /* Reassembled data field */
   NULL,
+  /* OOO Expert Info */
+  NULL,
   "fragments"
 };
 

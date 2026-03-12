@@ -1616,6 +1616,8 @@ static const fragment_items dnp3_frag_items = {
   &hf_dnp3_fragment_reassembled_length,
   /* Reassembled data field */
   NULL,
+  /* OOO Expert Info */
+  NULL,
   "DNP 3.0 fragments"
 };
 

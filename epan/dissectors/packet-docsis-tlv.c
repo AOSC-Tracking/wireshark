@@ -1000,6 +1000,8 @@ static const fragment_items ucd_frag_items = {
   &hf_docsis_ucd_reassembled_in,
   &hf_docsis_ucd_reassembled_length,
   &hf_docsis_ucd_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "UCD fragments"
 };
 

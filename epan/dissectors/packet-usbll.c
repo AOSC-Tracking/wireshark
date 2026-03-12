@@ -100,6 +100,8 @@ static const fragment_items usbll_frag_items = {
     &hf_usbll_transfer_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "USB transfer fragments"
 };

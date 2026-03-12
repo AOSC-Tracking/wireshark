@@ -413,6 +413,8 @@ static const fragment_items ltp_frag_items = {
 	&hf_ltp_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	/*Tag*/
 	"LTP fragments"
 };

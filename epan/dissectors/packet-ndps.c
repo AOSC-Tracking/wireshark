@@ -3933,6 +3933,8 @@ static const fragment_items ndps_frag_items = {
     &hf_ndps_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

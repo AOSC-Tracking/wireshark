@@ -1216,6 +1216,8 @@ static const fragment_items infiniband_rc_send_frag_items = {
 	&hf_infiniband_rc_send_reassembled_in,
 	&hf_infiniband_rc_send_reassembled_length,
 	&hf_infiniband_rc_send_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
 	"RC Send fragments"
 };
 

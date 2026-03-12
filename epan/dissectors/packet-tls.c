@@ -203,6 +203,8 @@ static const fragment_items ssl_segment_items = {
     &hf_tls_reassembled_in,
     &hf_tls_reassembled_length,
     &hf_tls_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Segments"
 };
 
@@ -221,6 +223,8 @@ static const fragment_items tls_hs_fragment_items = {
     NULL,                           /* unused - &hf_tls_handshake_reassembled_in, */
     NULL,                           /* do not display redundant length */
     NULL,                           /* do not display redundant data */
+    /* OOO Expert Info */
+    NULL,
     "Fragments"
 };
 

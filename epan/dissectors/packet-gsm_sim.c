@@ -615,6 +615,8 @@ static const fragment_items gsm_sim_frag_items = {
 	&hf_gsm_sim_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	/* Tag */
 	"APDU fragments"
 };

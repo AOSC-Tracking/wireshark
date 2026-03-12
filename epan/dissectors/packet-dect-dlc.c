@@ -93,6 +93,8 @@ static const fragment_items dect_dlc_frag_items = {
     &hf_dect_dlc_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "fragments"
 };

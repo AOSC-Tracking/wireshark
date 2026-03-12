@@ -124,6 +124,8 @@ static const fragment_items ftdi_frag_items = {
     &hf_ftdi_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "FTDI FT fragments"
 };

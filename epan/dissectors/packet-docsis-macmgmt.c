@@ -3202,6 +3202,8 @@ static const fragment_items docsis_tlv_frag_items = {
   &hf_docsis_tlv_reassembled_in,
   &hf_docsis_tlv_reassembled_length,
   &hf_docsis_tlv_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "TLV fragments"
 };
 

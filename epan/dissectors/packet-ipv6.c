@@ -888,6 +888,8 @@ static const fragment_items ipv6_frag_items = {
     &hf_ipv6_reassembled_in,
     &hf_ipv6_reassembled_length,
     &hf_ipv6_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "IPv6 fragments"
 };
 

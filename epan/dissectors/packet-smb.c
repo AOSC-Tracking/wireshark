@@ -926,6 +926,8 @@ static const fragment_items smb_frag_items = {
 	&hf_smb_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"segments"
 };
 

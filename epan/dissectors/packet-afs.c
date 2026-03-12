@@ -473,6 +473,8 @@ static const fragment_items afs_frag_items = {
 	&hf_afs_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+	/* OOO Expert Info */
+	NULL,
 	/* Tag */
 	"RX fragments"
 };

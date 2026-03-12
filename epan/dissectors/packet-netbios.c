@@ -144,6 +144,8 @@ static const fragment_items netbios_frag_items = {
 	&hf_netb_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"fragments"
 };
 

@@ -1771,6 +1771,8 @@ static const fragment_items epl_frag_items = {
 	&hf_epl_reassembled_length,
 	/* Reassembled data */
 	&hf_epl_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
 	/* Tag */
 	"Message fragments"
 };

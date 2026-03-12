@@ -346,6 +346,8 @@ static const fragment_items i_block_frag_items = {
     &hf_iso14443_reass_in,
     &hf_iso14443_reass_len,
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "I-block fragments"
 };
 

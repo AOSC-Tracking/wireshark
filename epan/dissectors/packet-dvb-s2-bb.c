@@ -266,6 +266,8 @@ static const fragment_items dvbs2_frag_items = {
   &hf_dvbs2_reassembled_in,
   &hf_dvbs2_reassembled_length,
   &hf_dvbs2_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "DVB-S2 UP fragments"
 };
 
@@ -306,6 +308,8 @@ static const fragment_items dvb_s2_gse_frag_items = {
   &hf_dvb_s2_gse_reassembled_in,
   &hf_dvb_s2_gse_reassembled_length,
   &hf_dvb_s2_gse_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "DVB-S2 GSE fragments"
 };
 

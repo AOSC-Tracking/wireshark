@@ -821,6 +821,8 @@ static const fragment_items selfm_frag_items = {
     &hf_selfm_fragment_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "SEL Fast Message fragments"
 };
 

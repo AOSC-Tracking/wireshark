@@ -130,6 +130,8 @@ static const fragment_items btp_matter_frag_items = {
     /* Reassembled length field */
     &hf_matter_btp_reassembled_length,
     &hf_matter_btp_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "BTP-Matter fragments"
 };

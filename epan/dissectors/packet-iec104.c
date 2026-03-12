@@ -1095,6 +1095,8 @@ static const fragment_items iec60870_frag_items = {
   &hf_iec60870_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   "segments"
 };
 

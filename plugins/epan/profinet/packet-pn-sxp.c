@@ -263,6 +263,8 @@ static const fragment_items pn_sxp_frag_items = {
     &hf_pn_sxp_reassembled_in,
     &hf_pn_sxp_reassembled_length,
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

@@ -81,6 +81,8 @@ static const fragment_items npdu_frag_items = {
     &hf_npdu_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 

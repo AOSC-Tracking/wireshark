@@ -102,6 +102,8 @@ static const fragment_items opcua_frag_items = {
     &hf_opcua_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

@@ -95,6 +95,8 @@ static const fragment_items nmea2000_frag_items = {
     &hf_nmea2000_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Fast Message fragments"
 };

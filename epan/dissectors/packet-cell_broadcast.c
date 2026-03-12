@@ -145,6 +145,8 @@ static const fragment_items gsm_page_items = {
    &hf_gsm_cbs_message_reassembled_length,
    /* Reassembled data field */
    NULL,
+    /* Expert Info */
+    NULL,
    "pages"
 };
 

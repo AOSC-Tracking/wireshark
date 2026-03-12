@@ -503,6 +503,8 @@ static const fragment_items btl2cap_le_sdu_frag_items = {
     &hf_btl2cap_le_sdu_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     /* Tag */
     "BTL2CAP LE SDU fragments"
 };

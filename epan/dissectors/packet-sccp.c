@@ -738,6 +738,8 @@ static const fragment_items sccp_xudt_msg_frag_items = {
   &hf_sccp_xudt_msg_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "SCCP XUDT Message fragments"
 };

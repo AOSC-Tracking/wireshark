@@ -184,6 +184,8 @@ static const fragment_items rlc_nr_frag_items = {
   &hf_rlc_nr_reassembled_in,
   &hf_rlc_nr_reassembled_length,
   &hf_rlc_nr_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
   "RLC PDU fragments"
 };
 

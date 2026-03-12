@@ -85,6 +85,8 @@ static const fragment_items ippusb_frag_items = {
     &hf_ippusb_reassembled_in,
     &hf_ippusb_reassembled_length,
     &hf_ippusb_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "IPPUSB fragments"
 };
 

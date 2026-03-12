@@ -126,6 +126,8 @@ static const fragment_items rtse_frag_items = {
     &hf_rtse_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "RTSE fragments"
 };

@@ -782,6 +782,8 @@ static const fragment_items btle_l2cap_msg_frag_items = {
     &hf_btle_l2cap_msg_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "BTLE L2CAP fragments"
 };
@@ -807,6 +809,8 @@ static const fragment_items btle_ea_host_advertising_data_frag_items = {
     /* Reassembled length field */
     &hf_btle_ea_host_advertising_data_reassembled_length,
     /* Reassembled data field */
+    NULL,
+    /* OOO Expert Info */
     NULL,
     /* Tag */
     "BTLE EA HAD fragments"

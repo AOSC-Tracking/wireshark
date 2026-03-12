@@ -400,6 +400,8 @@ static const fragment_items netricity_scr_frag_items = {
         /* Reassembled data field */
         NULL,
 
+    /* OOO Expert Info */
+    NULL,
         /* Tag */
         "Netricity Segments"
 };

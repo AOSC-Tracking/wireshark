@@ -9049,6 +9049,8 @@ static const fragment_items frag_items = {
   &hf_ieee80211_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   "fragments"
 };
 
@@ -12180,6 +12182,8 @@ static const fragment_items gas_resp_frag_items = {
   &hf_ieee80211_gas_resp_reassembled_in,
   &hf_ieee80211_gas_resp_reassembled_length,
   /* Reassembled data field */
+  NULL,
+  /* OOO Expert Info */
   NULL,
   "GAS Response fragments"
 };

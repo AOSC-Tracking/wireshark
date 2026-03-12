@@ -257,6 +257,8 @@ static const fragment_items oss_frag_items = {
     &hf_oss_reassembled_length,
     /* Reassembled data */
     &hf_oss_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

@@ -271,6 +271,8 @@ static const fragment_items docsis_frag_items = {
   &hf_docsis_reassembled_in,
   &hf_docsis_reassembled_length,
   &hf_docsis_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "DOCSIS fragments"
 };
 

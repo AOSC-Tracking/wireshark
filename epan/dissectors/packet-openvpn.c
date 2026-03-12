@@ -134,6 +134,8 @@ static const fragment_items openvpn_frag_items = {
   &hf_openvpn_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "Message fragments"
 };

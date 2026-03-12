@@ -250,6 +250,8 @@ static const fragment_items iso15765_frag_items = {
     &hf_iso15765_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "ISO15765 fragments"
 };
 

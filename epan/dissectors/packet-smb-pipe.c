@@ -78,6 +78,8 @@ static const fragment_items smb_pipe_frag_items = {
 	&hf_smb_pipe_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"fragments"
 };
 

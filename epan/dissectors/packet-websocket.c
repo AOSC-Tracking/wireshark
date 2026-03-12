@@ -183,6 +183,8 @@ static const fragment_items ws_frag_items = {
     &hf_ws_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "websocket fragments"
 };
 

@@ -2516,6 +2516,8 @@ static const fragment_items s7comm_frag_items = {
     &hf_s7comm_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "S7COMM fragments"
 };

@@ -2163,6 +2163,8 @@ static const fragment_items dect_nr_segment_items = {
 	&hf_dect_nr_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+	/* OOO Expert Info */
+	NULL,
 	/* Tag */
 	"DLC PDU segments"
 };

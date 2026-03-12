@@ -190,6 +190,8 @@ static const fragment_items lapdm_frag_items = {
     &hf_lapdm_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "fragments"
 };

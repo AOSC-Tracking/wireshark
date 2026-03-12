@@ -322,6 +322,8 @@ static const fragment_items octet_string_frag_items = {
     &hf_ber_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     /* Tag */
     "OCTET STRING fragments"
 };

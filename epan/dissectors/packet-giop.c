@@ -487,6 +487,8 @@ static const fragment_items giop_frag_items = {
     &hf_giop_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 
