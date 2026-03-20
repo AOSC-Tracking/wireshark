@@ -600,6 +600,9 @@ static int hf_diameter_3gpp_feature_list_swx_flags_bit6;
 static int hf_diameter_3gpp_feature_list_s6b_flags;
 static int hf_diameter_3gpp_feature_list_s6b_flags_bit0;
 
+static int hf_diameter_3gpp_feature_list_s6c_flags;
+static int hf_diameter_3gpp_feature_list_s6c_flags_bit0;
+
 static int hf_diameter_3gpp_ran_nas_protocol_type;
 static int hf_diameter_3gpp_ran_nas_cause_type;
 static int hf_diameter_3gpp_ran_nas_cause_value;
@@ -1241,6 +1244,19 @@ dissect_diameter_3gpp_feature_list(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
         };
 
         proto_tree_add_bitmask_with_flags(tree, tvb, 0, hf_diameter_3gpp_feature_list_s6b_flags,
+            ett_diameter_3gpp_feature_list, flags, ENC_BIG_ENDIAN, BMT_NO_APPEND);
+    }
+        break;
+
+    case DIAM_APPID_3GPP_S6C:
+    {
+        /* 3GPP TS 29.338 Table 5.3.3.13/1: Features of Feature-List-ID 1 used in S6c */
+        static int * const flags[] = {
+            &hf_diameter_3gpp_feature_list_s6c_flags_bit0,
+            NULL
+        };
+
+        proto_tree_add_bitmask_with_flags(tree, tvb, 0, hf_diameter_3gpp_feature_list_s6c_flags,
             ett_diameter_3gpp_feature_list, flags, ENC_BIG_ENDIAN, BMT_NO_APPEND);
     }
         break;
@@ -5982,6 +5998,15 @@ proto_register_diameter_3gpp(void)
         },
         { &hf_diameter_3gpp_feature_list_s6b_flags_bit0,
         { "P-CSCF Restoration for WLAN", "diameter.3gpp.s6b.feature_list_flags.b0",
+          FT_BOOLEAN, 32, TFS(&tfs_supported_not_supported), 0x00000001,
+          NULL, HFILL }
+        },
+        { "S6c Feature-List Flags", "diameter.3gpp.s6c.feature_list_flags",
+            FT_UINT32, BASE_HEX, NULL, 0x0,
+            NULL, HFILL }
+        },
+        { &hf_diameter_3gpp_feature_list_s6c_flags_bit0,
+        { "SMSF-Support", "diameter.3gpp.s6c.feature_list_flags.b0",
           FT_BOOLEAN, 32, TFS(&tfs_supported_not_supported), 0x00000001,
           NULL, HFILL }
         },
