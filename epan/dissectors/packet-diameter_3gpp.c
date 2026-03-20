@@ -504,6 +504,10 @@ static int hf_diameter_3gpp_supported_monitoring_events_b5;
 static int hf_diameter_3gpp_supported_monitoring_events_b6;
 static int hf_diameter_3gpp_supported_monitoring_events_b7;
 static int hf_diameter_3gpp_supported_monitoring_events_b8;
+static int hf_diameter_3gpp_srr_spare_b31_b3;
+static int hf_diameter_3gpp_srr_gprsind;
+static int hf_diameter_3gpp_srr_smrppri;
+static int hf_diameter_3gpp_srr_sad;
 
 static int ett_diameter_3gpp_qos_subscribed;
 static int ett_diameter_3gpp_ulr_flags;
@@ -545,6 +549,7 @@ static int ett_diameter_3gpp_deferred_location_type;
 static int ett_diameter_3gpp_rir_flags;
 static int ett_diameter_3gpp_supported_monitoring_events;
 static int ett_diameter_3gpp_af_requested_data_flags;
+static int ett_diameter_3gpp_srr_flags;
 
 static int hf_diameter_3gpp_feature_list1_rx_flags_bit0;
 static int hf_diameter_3gpp_feature_list1_rx_flags_bit1;
@@ -2952,6 +2957,26 @@ dissect_diameter_3gpp_sm_rp_ui(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 
     return length;
 
+}
+
+/* AVP Code: 3310 SRR-Flags */
+static int
+dissect_diameter_3gpp_srr_flags(tvbuff_t* tvb, packet_info* pinfo _U_, proto_tree* tree, void* data)
+{
+    static int* const flags[] = {
+        &hf_diameter_3gpp_srr_spare_b31_b3,
+        &hf_diameter_3gpp_srr_gprsind,
+        &hf_diameter_3gpp_srr_smrppri,
+        &hf_diameter_3gpp_srr_sad,
+        NULL
+    };
+
+    diam_sub_dis_t* diam_sub_dis_inf = (diam_sub_dis_t*)data;
+
+    /* Hide the item created in packet-diameter.c and only show the one created here */
+    proto_item_set_hidden(diam_sub_dis_inf->item);
+    proto_tree_add_bitmask_with_flags(tree, tvb, 0, hf_diameter_3gpp_srr_flags, ett_diameter_3gpp_srr_flags, flags, ENC_BIG_ENDIAN, BMT_NO_APPEND);
+    return 4;
 }
 
 
@@ -6065,6 +6090,31 @@ proto_register_diameter_3gpp(void)
             FT_UINT8, BASE_DEC, VALS(gtp_sel_mode_vals), 0x00,
             NULL, HFILL }
         },
+        { &hf_diameter_3gpp_srr_flags,
+        { "SRR Flags", "diameter.3gpp.srr_flags",
+          FT_UINT32, BASE_HEX, NULL, 0x0,
+          NULL, HFILL }
+        },
+        { &hf_diameter_3gpp_srr_gprsind,
+        { "GPRS-Indicator", "diameter.3gpp.srr_flags.gprsind",
+          FT_BOOLEAN, 32, TFS(&tfs_set_notset), 0x00000001,
+          NULL, HFILL }
+        },
+        { &hf_diameter_3gpp_srr_smrppri,
+        { "SM-RP-PRI", "diameter.3gpp.srr_flags.smrppri",
+          FT_BOOLEAN, 32, TFS(&tfs_set_notset), 0x00000002,
+          NULL, HFILL }
+        },
+        { &hf_diameter_3gpp_srr_sad,
+        { "Single-Attempt-Delivery", "diameter.3gpp.srr_flags.sad",
+          FT_BOOLEAN, 32, TFS(&tfs_set_notset), 0x00000004,
+          NULL, HFILL }
+        },
+        { &hf_diameter_3gpp_srr_spare_b31_b3,
+        { "Spare", "diameter.3gpp.srr_flags.spare",
+          FT_UINT32, BASE_HEX, NULL, 0xfffffff8,
+          NULL, HFILL }
+        },
 };
 
 
@@ -6114,7 +6164,8 @@ proto_register_diameter_3gpp(void)
         &ett_diameter_3gpp_deferred_location_type,
         &ett_diameter_3gpp_rir_flags,
         &ett_diameter_3gpp_supported_monitoring_events,
-        &ett_diameter_3gpp_af_requested_data_flags
+        &ett_diameter_3gpp_af_requested_data_flags,
+        &ett_diameter_3gpp_srr_flags
     };
 
     expert_module_t *expert_diameter_3gpp;
