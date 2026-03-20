@@ -508,6 +508,7 @@ static int hf_diameter_3gpp_srr_spare_b31_b3;
 static int hf_diameter_3gpp_srr_gprsind;
 static int hf_diameter_3gpp_srr_smrppri;
 static int hf_diameter_3gpp_srr_sad;
+static int hf_diameter_3gpp_srr_flags;
 
 static int ett_diameter_3gpp_qos_subscribed;
 static int ett_diameter_3gpp_ulr_flags;
