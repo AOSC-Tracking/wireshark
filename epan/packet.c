@@ -3084,6 +3084,8 @@ dissector_try_heuristic(heur_dissector_list_t sub_dissectors, tvbuff_t *tvb,
 	unsigned           saved_desegment_len;
 	unsigned           saved_tree_count = tree ? tree->tree_data->count : 0;
 
+	if (prefs.disable_protocol_heuristic) return false;
+
 	/* can_desegment is set to 2 by anyone which offers this api/service.
 	   then every time a subdissector is called it is decremented by one.
 	   thus only the subdissector immediately on top of whoever offers this
