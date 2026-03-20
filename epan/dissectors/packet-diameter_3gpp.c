@@ -6026,6 +6026,7 @@ proto_register_diameter_3gpp(void)
           FT_BOOLEAN, 32, TFS(&tfs_supported_not_supported), 0x00000001,
           NULL, HFILL }
         },
+        { &hf_diameter_3gpp_feature_list_s6c_flags,
         { "S6c Feature-List Flags", "diameter.3gpp.s6c.feature_list_flags",
             FT_UINT32, BASE_HEX, NULL, 0x0,
             NULL, HFILL }
