@@ -3314,7 +3314,7 @@ proto_reg_handoff_diameter_3gpp(void)
     dissector_add_uint("diameter.3gpp", 1704, create_dissector_handle(dissect_diameter_3gpp_core_network_restrictions, proto_diameter_3gpp));
 
     /* AVP Code: 2403 MSC-Number */
-    dissector_add_uint("diameter.3gpp", 701, create_dissector_handle(dissect_diameter_3gpp_msc_number, proto_diameter_3gpp));
+    dissector_add_uint("diameter.3gpp", 2403, create_dissector_handle(dissect_diameter_3gpp_msc_number, proto_diameter_3gpp));
 
     /* AVP Code: 2510 Supported-GAD-Shapes */
     dissector_add_uint("diameter.3gpp", 2510, create_dissector_handle(dissect_diameter_3gpp_supported_gad_shapes, proto_diameter_3gpp));
@@ -3344,7 +3344,7 @@ proto_reg_handoff_diameter_3gpp(void)
     dissector_add_uint("diameter.3gpp", 3167, create_dissector_handle(dissect_diameter_3gpp_rir_flags, proto_diameter_3gpp));
 
     /* AVP Code: 3300 SC-Address */
-    dissector_add_uint("diameter.3gpp", 701, create_dissector_handle(dissect_diameter_3gpp_sc_address, proto_diameter_3gpp));
+    dissector_add_uint("diameter.3gpp", 3300, create_dissector_handle(dissect_diameter_3gpp_sc_address, proto_diameter_3gpp));
 
     /* AVP Code: 3301 SM-RP-UI */
     dissector_add_uint("diameter.3gpp", 3301, create_dissector_handle(dissect_diameter_3gpp_sm_rp_ui, proto_diameter_3gpp));
