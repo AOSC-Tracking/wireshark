@@ -59,5 +59,6 @@ typedef struct _diam_sub_dis_t {
 #define DIAM_APPID_3GPP_SD      16777303
 #define DIAM_APPID_3GPP_S7A     16777308
 #define DIAM_APPID_3GPP_S6T     16777345
+#define DIAM_APPID_3GPP_S6C     16777312
 
 #endif /* __PACKET_DIAMETER_H__ */
