@@ -253,6 +253,7 @@ typedef struct _e_prefs {
   bool         display_byte_fields_with_spaces;
   abs_time_format_e display_abs_time_ascii;
   bool         enable_incomplete_dissectors_check;
+  bool         disable_protocol_heuristic;
   bool         incomplete_dissectors_check_debug;
   bool         strict_conversation_tracking_heuristics;
   int          conversation_deinterlacing_key;
