@@ -1,7 +1,17 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-tecmp.c
  * Technically Enhanced Capture Module Protocol (TECMP) dissector.
  * By <lars.voelker@technica-engineering.de>
- * Copyright 2019-2026 Dr. Lars Völker
+ * Copyright 2019-2026 Dr. Lars VÃ¶lker
  * Copyright 2020      Ayoub Kaanich
  *
  * Wireshark - Network traffic analyzer
@@ -717,7 +727,7 @@ static const value_string analog_alt_units[] = {
     {0x0e, "W"},
     {0x0f, "C"},
     {0x10, "V"},
-    {0x17, "°C"},
+    {0x17, "Â°C"},
     {0, NULL}
 };
 
@@ -3594,3 +3604,4 @@ proto_reg_handoff_tecmp(void) {
  * ex: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

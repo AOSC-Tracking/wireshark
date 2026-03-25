@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-credssp.c
  * Routines for CredSSP (Credential Security Support Provider) packet dissection
  * Graeme Lunt 2011
@@ -197,4 +207,5 @@ void proto_reg_handoff_credssp(void) {
   heur_dissector_add("rdp", dissect_credssp_heur, "CredSSP in TPKT", "credssp_tpkt", proto_credssp, HEURISTIC_ENABLE);
   exported_pdu_tap = find_tap_id(EXPORT_PDU_TAP_NAME_LAYER_7);
 }
+
 

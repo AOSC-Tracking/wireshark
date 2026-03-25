@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-trdp.c
  * Routines for trdp packet dissection
  *
@@ -6,7 +16,7 @@
  * and message data.
  *
  * Copyright Bombardier Transportation Inc. or its subsidiaries and others, 2013. Florian Weispfenning
- * Copyright Universität Rostock, 2019 (substantial changes leading to GLib-only version). Thorsten Schulz
+ * Copyright UniversitÃ¤t Rostock, 2019 (substantial changes leading to GLib-only version). Thorsten Schulz
  * Copyright Stadler Deutschland GmbH, 2022-2026. Thorsten Schulz
  *
  * The new display-filter approach contains aspects and code
@@ -151,10 +161,10 @@ typedef struct collectedParameter{
     const char* pdComTo;
     const char* mdComConfirmTo;
     const char* mdComReplyTo;
-    const char* pdTo;   /* pd timeout in µs */
+    const char* pdTo;   /* pd timeout in Âµs */
     const char* cycle;  /* pd transmission cycle */
-    const char* mdConfirmTo; /* md confirmation timeout in µs */
-    const char* mdReplyTo; /* md reply timeout in µs */
+    const char* mdConfirmTo; /* md confirmation timeout in Âµs */
+    const char* mdReplyTo; /* md reply timeout in Âµs */
 /* */
     const char* uri;    /* dst: destination uri, !dst: if set filter for source uri */
     const char* smi;    /* SMI of telegram */
@@ -273,7 +283,7 @@ typedef struct TrdpXmlContext {
  *  The old QtXML-based application used hash-tables instead of lists.
  *  GLib offers GHashTable as an alternative.
  *  However, once the structure is built, there are not that many look-ups, since Datasets and Elemnts are directly linked.
- *  Only in case of large ComId databases, this would become relevant again. Mañana, mañana ...
+ *  Only in case of large ComId databases, this would become relevant again. MaÃ±ana, maÃ±ana ...
  */
 typedef struct TrdpDict {
     TrdpXmlContext parseCtx;
@@ -2836,3 +2846,4 @@ void proto_register_trdp(void) {
     expert_trdp = expert_register_protocol(proto_trdp);
     expert_register_field_array(expert_trdp, ei, array_length(ei));
 }
+

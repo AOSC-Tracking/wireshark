@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-edhoc.c
  * Routines for Ephemeral Diffie-Hellman Over COSE (EDHOC) dissection
  * References:
@@ -145,12 +155,12 @@ static const val64_string edhoc_cs_vals[] = {
     {-22, "Private Use"},
     {-21, "Private Use"},
     // Cipher Suites from RFC 9528
-    {0, "AES-CCM-16-64-128, SHA-256, 8, X25519, EdDSA, AES‑CCM‑16‑64‑128, SHA-256"},
-    {1, "AES-CCM-16-128-128, SHA‑256, 16, X25519, EdDSA, AES‑CCM‑16‑64‑128, SHA-256"},
-    {2, "AES-CCM-16-64-128, SHA-256, 8, P-256, ES256, AES‑CCM‑16‑64‑128, SHA-256"},
-    {3, "AES-CCM-16-128-128, SHA‑256, 16, P-256, ES256, AES‑CCM‑16‑64‑128, SHA-256"},
+    {0, "AES-CCM-16-64-128, SHA-256, 8, X25519, EdDSA, AESâ€‘CCMâ€‘16â€‘64â€‘128, SHA-256"},
+    {1, "AES-CCM-16-128-128, SHAâ€‘256, 16, X25519, EdDSA, AESâ€‘CCMâ€‘16â€‘64â€‘128, SHA-256"},
+    {2, "AES-CCM-16-64-128, SHA-256, 8, P-256, ES256, AESâ€‘CCMâ€‘16â€‘64â€‘128, SHA-256"},
+    {3, "AES-CCM-16-128-128, SHAâ€‘256, 16, P-256, ES256, AESâ€‘CCMâ€‘16â€‘64â€‘128, SHA-256"},
     {4, "ChaCha20/Poly1305, SHA-256, 16, X25519, EdDSA, ChaCha20/Poly1305, SHA-256"},
-    {5, "ChaCha20/Poly1305, SHA-256, 16, P-256, ES256, ChaCha20/⁠Poly1305, SHA-256"},
+    {5, "ChaCha20/Poly1305, SHA-256, 16, P-256, ES256, ChaCha20/â Poly1305, SHA-256"},
     {6, "A128GCM, SHA-256, 16, X25519, ES256, A128GCM, SHA-256"},
     {23, "Reserved"},
     {24, "A256GCM, SHA-384, 16, P-384, ES384, A256GCM, SHA-384"},
@@ -203,7 +213,7 @@ static const edhoc_cs_t edhoc_cs_list[] = {
     {3, 30, -16, 16, 1, -7, 10, -16},
     // 4: ChaCha20/Poly1305, SHA-256, 16, X25519, EdDSA, ChaCha20/Poly1305, SHA-256
     {4, 24, -16, 16, 4, -8, 24, -16},
-    // 5: ChaCha20/Poly1305, SHA-256, 16, P-256, ES256, ChaCha20/⁠Poly1305, SHA-256
+    // 5: ChaCha20/Poly1305, SHA-256, 16, P-256, ES256, ChaCha20/â Poly1305, SHA-256
     {5, 24, -16, 16, 1, -7, 24, -16},
     // 6: A128GCM, SHA-256, 16, X25519, ES256, A128GCM, SHA-256
     {6, 1, -16, 16, 4, -7, 1, -16},
@@ -1664,3 +1674,4 @@ void proto_reg_handoff_edhoc(void) {
         dissector_add_custom_table_handle("edhoc.ead", key_int, dis_h);
     }
 }
+

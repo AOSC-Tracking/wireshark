@@ -1,7 +1,17 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-asam-cmp.c
  * ASAM Capture Module Protocol dissector.
  * Copyright 2021-2023 Alicia Mediano Schikarski, Technica Engineering GmbH
- * Copyright 2021-2026 Dr. Lars Völker, Technica Engineering GmbH
+ * Copyright 2021-2026 Dr. Lars VÃ¶lker, Technica Engineering GmbH
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -1199,7 +1209,7 @@ static const val64_string a2b_rrsoffset_values[] = {
 
 static const true_false_string a2b_raw_capturing = {
     "Raw A2B Busline was captured",
-    "I²S/TDM representation was captured"
+    "IÂ²S/TDM representation was captured"
 };
 
 static const value_string link_state_names[] = {
@@ -1266,7 +1276,7 @@ static const value_string vendor_ids[] = {
     {CMP_VENDOR_DSPACE,                     "dSPACE GmbH"},
     {CMP_VENDOR_ETAS,                       "ETAS GmbH"},
     {CMP_VENDOR_INTREPIDCS,                 "Intrepid Control Systems, Inc."},
-    {CMP_VENDOR_MK,                         "M&K Meß- und Kommunikationstechnik GmbH"},
+    {CMP_VENDOR_MK,                         "M&K MeÃŸ- und Kommunikationstechnik GmbH"},
     {CMP_VENDOR_RA,                         "RA Consulting GmbH"},
     {CMP_VENDOR_BOSCH,                      "Robert Bosch GmbH"},
     {CMP_VENDOR_TECHNICA,                   "Technica Engineering GmbH"},
@@ -1294,12 +1304,12 @@ static const value_string analog_units[] = {
     {0x0f, "C"},
     {0x10, "V"},
     {0x11, "F"},
-    {0x12, "Ω"},
+    {0x12, "Î©"},
     {0x13, "S"},
     {0x14, "Wb"},
     {0x15, "T"},
     {0x16, "H"},
-    {0x17, "°C"},
+    {0x17, "Â°C"},
     {0x18, "lm"},
     {0x19, "lx"},
     {0x1A, "Bq"},
@@ -4443,3 +4453,4 @@ proto_reg_handoff_asam_cmp(void) {
    * ex: set shiftwidth=4 tabstop=8 expandtab:
    * :indentSize=4:tabSize=8:noTabs=true:
    */
+

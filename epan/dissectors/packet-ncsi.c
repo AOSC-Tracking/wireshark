@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ncsi.c
  *
  * Extends NCSI dissection based on DMTF Document Identifier: DSP0222 Version: 1.2.0_2b
@@ -520,11 +530,11 @@ dissect_ncsi_aen(tvbuff_t *tvb, proto_tree *tree)
 
 /* NC-SI Version encoding
  *
- * EXAMPLE: Version 3.7.10a      0xF3F7104100
- *          Version 10.01.7      0x1001F70000
- *          Version 3.1          0xF3F1FF0000
- *          Version 1.0a         0xF1F0FF4100
- *          Version 1.0ab        0xF1F0FF4142 (Alpha1 = 0x41, Alpha2 = 0x42)
+ * EXAMPLE: Version 3.7.10a     ï‚® 0xF3F7104100
+ *          Version 10.01.7 ï‚®     0x1001F70000
+ *          Version 3.1 ï‚®         0xF3F1FF0000
+ *          Version 1.0a ï‚®        0xF1F0FF4100
+ *          Version 1.0ab ï‚®       0xF1F0FF4142 (Alpha1 = 0x41, Alpha2 = 0x42)
  */
 
 #define HEXSTR(x) (((x) < 10)? '0' + (x): 'A' + ((x) - 10))
@@ -1793,3 +1803,4 @@ proto_reg_handoff_ncsi(void)
 /*
  * Formatted by AStyle (3.1) -A10YcHjk3pUxUxBxt2 if under Windows
  */
+

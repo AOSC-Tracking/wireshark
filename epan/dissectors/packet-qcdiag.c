@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-qcdiag.c
  * Dissector routines for Qualcomm DIAG packet handling
  *
@@ -608,10 +618,10 @@ qcdiag_add_cmd_subtree(tvbuff_t *tvb, uint32_t offset, packet_info *pinfo, proto
  * | MOB_CAI_REV           |       1        | Mobile common air interface revision    |
  * |                       |                |                                         |
  * +-----------------------+----------------+-----------------------------------------+
- * | MOB_MODEL             |       1        | Manufacturer’s mobile model             |
+ * | MOB_MODEL             |       1        | Manufacturerâ€™s mobile model             |
  * |                       |                |                                         |
  * +-----------------------+----------------+-----------------------------------------+
- * | MOB_FIRM_REV          |       2        | Manufacturer’s mobile firmware revision |
+ * | MOB_FIRM_REV          |       2        | Manufacturerâ€™s mobile firmware revision |
  * |                       |                | (software version)                      |
  * +-----------------------+----------------+-----------------------------------------+
  * | SLOT_CYCLE_INDEX      |       1        | Slot cycle index                        |
@@ -1242,7 +1252,7 @@ dissect_qcdiag_subsys_cmd(tvbuff_t *tvb, uint32_t offset, packet_info *pinfo, pr
 
 /* Each equipment ID is configured separately using Logging Configuration command.
  * A bit-mask is used to denote all items for the specified equipment ID.
- * The mask is an array of bytes in which each bit denotes a log item’s configuration.
+ * The mask is an array of bytes in which each bit denotes a log itemâ€™s configuration.
  * A bit value of 1 specifies that the item is enabled.
  * A bit value of 0 specifies that the item is disabled.
  */
@@ -2127,10 +2137,10 @@ real_register_qualcomm_fields(wmem_array_t *hf_array, GPtrArray *ett_array)
             FT_UINT8, BASE_DEC, NULL, 0, "Mobile common air interface revision", HFILL }},
         { &hf_qcdiag_verno_mob_model,
           { "Mobile Model", "qcdiag.verno.mob_model",
-            FT_UINT8, BASE_DEC, NULL, 0, "Manufacturer’s mobile model", HFILL }},
+            FT_UINT8, BASE_DEC, NULL, 0, "Manufacturerâ€™s mobile model", HFILL }},
         { &hf_qcdiag_verno_mob_firm_rev,
           { "Mobile Firmware Revision", "qcdiag.verno.mob_firm_rev",
-            FT_UINT16, BASE_DEC, NULL, 0, "Manufacturer’s mobile firmware revision", HFILL }},
+            FT_UINT16, BASE_DEC, NULL, 0, "Manufacturerâ€™s mobile firmware revision", HFILL }},
         { &hf_qcdiag_verno_sci,
           { "Slot Cycle Index", "qcdiag.verno.sci",
             FT_UINT8, BASE_DEC, NULL, 0, NULL, HFILL }},
@@ -2210,8 +2220,8 @@ real_register_qualcomm_fields(wmem_array_t *hf_array, GPtrArray *ett_array)
           { "MSM Revision Extension", "qcdiag.ext_build_id.msm",
             FT_UINT32, BASE_HEX, NULL, 0, "Extension of mobile station modem revision", HFILL }},
         { &hf_qcdiag_ext_build_id_mob_model,
-          { "Manufacturer’s Mobile Model Extension", "qcdiag.ext_build_id.mob_model",
-            FT_UINT32, BASE_DEC, NULL, 0, "Extension of manufacturer’s mobile model", HFILL }},
+          { "Manufacturerâ€™s Mobile Model Extension", "qcdiag.ext_build_id.mob_model",
+            FT_UINT32, BASE_DEC, NULL, 0, "Extension of manufacturerâ€™s mobile model", HFILL }},
         { &hf_qcdiag_ext_build_id_sw_rev,
           { "Mobile Software Revision", "qcdiag.ext_build_id.sw_rev",
             FT_STRINGZ, BASE_NONE, NULL, 0, NULL, HFILL }},
@@ -2290,3 +2300,4 @@ proto_reg_handoff_qcdiag(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

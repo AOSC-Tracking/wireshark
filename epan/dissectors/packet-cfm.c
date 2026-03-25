@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-cfm.c
  * Routines for CFM EOAM dissection
  * Copyright 2007, Keith Mercer <keith.mercer@alcatel-lucent.com>
@@ -13,12 +23,12 @@
  */
 
 /* This code is based on the following documents:
- * - IEEE 802.1Q-2022 - IEEE Standard for Local and metropolitan area networks — Bridges and Bridged Networks
+ * - IEEE 802.1Q-2022 - IEEE Standard for Local and metropolitan area networks â€” Bridges and Bridged Networks
  * - ITU-T Rec. G.8013/Y.1731 (08/2015) - OAM functions and mechanisms for Ethernet-based networks
  * - ITU-T Rec. G.8031/Y.1342 (01/2015) - Ethernet linear protection switching
  * - ITU-T Rec. G.8032/Y.1344 (03/2020) - Ethernet ring protection switching
  * - ITU-T Rec. G.8113/Y.1372 (04/2016) - OAM mechanisms for MPLS-TP in packet transport networks
- * - IEEE 802.1AB-2016 - IEEE Standard for Local and metropolitan area networks — Station and Media Access Control Connectivity Discovery
+ * - IEEE 802.1AB-2016 - IEEE Standard for Local and metropolitan area networks â€” Station and Media Access Control Connectivity Discovery
  */
 
 #include "config.h"
@@ -3742,3 +3752,4 @@ void proto_reg_handoff_cfm(void)
  * vi: set shiftwidth=8 tabstop=8 noexpandtab:
  * :indentSize=8:tabSize=8:noTabs=false:
  */
+

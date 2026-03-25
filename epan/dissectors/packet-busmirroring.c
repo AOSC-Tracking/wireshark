@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-busmirroring.c
  * Routines for BusMirroring protocol packet disassembly
  * Copyright 2023, Haiyun Liu <liu0hy@gmail.com>
@@ -396,7 +406,7 @@ void proto_register_busmirroring(void)
           NULL, 0x0,
           NULL, HFILL}},
         {&hf_timestamp,
-         {"Timestamp(10 µs)", "busmirroring.timestamp",
+         {"Timestamp(10 Âµs)", "busmirroring.timestamp",
           FT_UINT16, BASE_DEC,
           NULL, 0x0,
           NULL, HFILL}},
@@ -642,3 +652,4 @@ void proto_reg_handoff_busmirroring(void)
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

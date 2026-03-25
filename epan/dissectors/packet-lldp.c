@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-lldp.c
  * Routines for LLDP dissection
  * By Juan Gonzalez <juan.gonzalez@pikatech.com>
@@ -5032,7 +5042,7 @@ dissect_lldp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
 
 	// Maybe add an explicit field for the type of the destination mac address?
 
-	// IEEE 802.1AB-2016, Table 7-2—Support for MAC addresses in different systems
+	// IEEE 802.1AB-2016, Table 7-2â€”Support for MAC addresses in different systems
 	// Address                                   | C-VLAN Bridge | S-VLAN  Bridge | TPMR Bridge   | End station
         // ------------------------------------------+---------------+----------------+---------------+-------------
 	// 01-80-C2-00-00-0E Nearest bridge          | Mandatory     | Mandatory      | Mandatory     | Mandatory
@@ -7010,3 +7020,4 @@ proto_reg_handoff_lldp(void)
  * vi: set shiftwidth=8 tabstop=8 noexpandtab:
  * :indentSize=8:tabSize=8:noTabs=false:
  */
+

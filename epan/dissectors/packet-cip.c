@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-cip.c
  * Routines for Common Industrial Protocol (CIP) dissection
  * CIP Home: www.odva.org
@@ -1695,7 +1705,7 @@ static const value_string cip_vendor_vals[] = {
    {   50,   "Real Time Automation" },
    {   51,   "Reserved" },
    {   52,   "ASCO Numatics" },
-   {   53,   "LÜTZE" },
+   {   53,   "LÃœTZE" },
    {   54,   "Reserved" },
    {   55,   "Reserved" },
    {   56,   "Softing" },
@@ -3088,7 +3098,7 @@ static const value_string cip_vendor_vals[] = {
    { 1451,   "Domino Printing" },
    { 1452,   "Reserved" },
    { 1453,   "Reserved" },
-   { 1454,   "Altus Sistemas de Automação S.A." },
+   { 1454,   "Altus Sistemas de AutomaÃ§Ã£o S.A." },
    { 1455,   "Reserved" },
    { 1456,   "InterTech Development Company" },
    { 1457,   "Reserved" },
@@ -3220,13 +3230,13 @@ static const value_string cip_vendor_vals[] = {
    { 1584,   "Sun Automation" },
    { 1585,   "READY Robotics Corporation" },
    { 1586,   "PEM, Power Eng & Mfg., Inc" },
-   { 1587,   "Dürr Somac GmbH" },
+   { 1587,   "DÃ¼rr Somac GmbH" },
    { 1588,   "Reserved" },
    { 1589,   "Reserved" },
    { 1590,   "Reserved" },
    { 1591,   "RICOH Industrial Solutions Inc." },
    { 1592,   "Shanghai Junqian Sensing Technology Co. Ltd." },
-   { 1593,   "Knick Elektronische Messgeräte GmbH & Co. KG" },
+   { 1593,   "Knick Elektronische MessgerÃ¤te GmbH & Co. KG" },
    { 1594,   "Magnescale. Co., Ltd." },
    { 1595,   "Reserved" },
    { 1596,   "Weintek Labs., Inc" },
@@ -3234,7 +3244,7 @@ static const value_string cip_vendor_vals[] = {
    { 1598,   "Inspekto A.M.V LTD" },
    { 1599,   "Hydronix Ltd" },
    { 1600,   "AIOI- SYSTEMS CO. LTD." },
-   { 1601,   "Ingenieurbüro Mewes & Partner GmbH" },
+   { 1601,   "IngenieurbÃ¼ro Mewes & Partner GmbH" },
    { 1602,   "HIGHYAG Lasertechnologie GmbH" },
    { 1603,   "Ningbo Jetron Technology Co. Ltd." },
    { 1604,   "Myostat Motion Control" },
@@ -3436,13 +3446,13 @@ static const value_string cip_devtype_vals[] = {
    { 0x35,        "CIP-HART Translator"                       },
    { 0x36,        "IO-Link Master"                            },
    { 0x37,        "Operator Interface Component"              },
-   { 0x38,        "Process Device – Standard Pressure Device" },
-   { 0x39,        "Process Device – Scaled Pressure Device"   },
-   { 0x3A,        "Process Device – Coriolis Flow Device"     },
-   { 0x3B,        "Process Device – Electromagnetic Flow"     },
-   { 0x3C,        "Process Device – Vortex Flow Device"       },
-   { 0x3D,        "Process Device – Temperature Device"       },
-   { 0x3E,        "Process Device – Level Device"             },
+   { 0x38,        "Process Device â€“ Standard Pressure Device" },
+   { 0x39,        "Process Device â€“ Scaled Pressure Device"   },
+   { 0x3A,        "Process Device â€“ Coriolis Flow Device"     },
+   { 0x3B,        "Process Device â€“ Electromagnetic Flow"     },
+   { 0x3C,        "Process Device â€“ Vortex Flow Device"       },
+   { 0x3D,        "Process Device â€“ Temperature Device"       },
+   { 0x3E,        "Process Device â€“ Level Device"             },
    { 0xC8,        "Embedded Component"                        },
 
    { 0, NULL }
@@ -10797,3 +10807,4 @@ proto_reg_handoff_cip(void)
  * ex: set shiftwidth=3 tabstop=8 expandtab:
  * :indentSize=3:tabSize=8:noTabs=true:
  */
+

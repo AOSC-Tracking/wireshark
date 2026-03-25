@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-iso15765.c
  * Routines for iso15765 protocol packet disassembly
  *
@@ -807,10 +817,10 @@ dissect_iso15765(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uint32_t b
                 offset += 1;
 
                 col_append_fstr(pinfo->cinfo, COL_INFO, "(Status: %d, Block size: 0x%x, Separation time minimum: %d %s, Ack: %d, Seq: %d)",
-                                status, bs, stmin, stmin_in_us ? "µs" : "ms", ack, sn);
+                                status, bs, stmin, stmin_in_us ? "Âµs" : "ms", ack, sn);
             } else {
                 col_append_fstr(pinfo->cinfo, COL_INFO, "(Status: %d, Block size: 0x%x, Separation time minimum: %d %s)",
-                                status, bs, stmin, stmin_in_us ? "µs" : "ms");
+                                status, bs, stmin, stmin_in_us ? "Âµs" : "ms");
             }
             break;
         }
@@ -1108,7 +1118,7 @@ proto_register_iso15765(void) {
         { &hf_iso15765_fc_stmin, {
             "Separation time minimum (ms)", "iso15765.flow_control.stmin", FT_UINT8, BASE_DEC, NULL, 0x00, NULL, HFILL } },
         { &hf_iso15765_fc_stmin_in_us, {
-            "Separation time minimum (µs)", "iso15765.flow_control.stmin", FT_UINT8, BASE_DEC, NULL, 0x00, NULL, HFILL } },
+            "Separation time minimum (Âµs)", "iso15765.flow_control.stmin", FT_UINT8, BASE_DEC, NULL, 0x00, NULL, HFILL } },
         { &hf_iso15765_autosar_ack, {
             "Acknowledgment", "iso15765.autosar_ack.ack", FT_UINT8, BASE_HEX, NULL, ISO15765_MESSAGE_AUTOSAR_ACK_MASK, NULL, HFILL } },
         { &hf_iso15765_segment_data, {
@@ -1317,3 +1327,4 @@ proto_reg_handoff_iso15765(void) {
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

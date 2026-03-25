@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-oer.c
  * Routines for ASN1 Octet Encoding Rules
  *
@@ -318,7 +328,7 @@ dissect_oer_constrained_integer_64b(tvbuff_t *tvb, uint32_t offset, asn1_ctx_t *
             proto_tree_add_item_ret_int64(tree, hf_index, tvb, offset, 4, ENC_BIG_ENDIAN, (int64_t*)&val);
             offset += 4;
         } else if (max <= INT64_C(9223372036854775807)) {
-            /* if the lower bound is greater than or equal to –2^63 (–9223372036854775808) and the upper bound is less than or equal to 2^63 – 1 (9223372036854775807),
+            /* if the lower bound is greater than or equal to â€“2^63 (â€“9223372036854775808) and the upper bound is less than or equal to 2^63 â€“ 1 (9223372036854775807),
              * then every value of the integer type shall be encoded as a fixed-size signed number in an eight-octet words
              */
             proto_tree_add_item_ret_int64(tree, hf_index, tvb, offset, 8, ENC_BIG_ENDIAN, (int64_t*)&val);
@@ -1174,7 +1184,7 @@ dissect_oer_UTF8String(tvbuff_t *tvb, uint32_t offset, asn1_ctx_t *actx, proto_t
 }
 
 /* 30 Encoding of open type values
- *NOTE – An open type is an ASN.1 type that can take any abstract value of any ASN.1 type. Each value of an open type consists
+ *NOTE â€“ An open type is an ASN.1 type that can take any abstract value of any ASN.1 type. Each value of an open type consists
  * of:
  * a) a contained type; and
  * b) a value of the contained type.
@@ -1324,3 +1334,4 @@ void proto_reg_handoff_oer(void) {
 * vi: set shiftwidth=4 tabstop=8 expandtab:
 * :indentSize=4:tabSize=8:noTabs=true:
 */
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-quic.c
  * Routines for QUIC (IETF) dissection
  * Copyright 2017, Alexis La Goutte <alexis.lagoutte at gmail dot com>
@@ -595,7 +605,7 @@ const range_string quic_version_vals[] = {
     { 0x54303531, 0x54303531, "Google T051" },
     { 0x91c17000, 0x91c170ff, "Quicly" },
     { 0xabcd0000, 0xabcd000f, "MsQuic" },
-    { 0xf0f0f0f0, 0xf0f0f0ff, "ETH Zürich (Measurability experiments)" },
+    { 0xf0f0f0f0, 0xf0f0f0ff, "ETH ZÃ¼rich (Measurability experiments)" },
     { 0xf0f0f1f0, 0xf0f0f1ff, "Telecom Italia (Measurability experiments)" },
     { 0xf123f0c0, 0xf123f0cf, "MozQuic" },
     { 0xfaceb001, 0xfaceb001, "Facebook mvfst (draft-22)" },
@@ -6448,3 +6458,4 @@ quic_conn_data_get_conn_client_dcid_initial(struct _packet_info *pinfo, quic_cid
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

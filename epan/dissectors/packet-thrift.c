@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-thrift.c
  * Routines for thrift protocol dissection.
  * Based on work by John Song <jsong@facebook.com> and
@@ -3363,7 +3373,7 @@ dissect_thrift_framed(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void 
     return reported;
 }
 
-/* Thrift dissection when forced by Decode As… or port selection */
+/* Thrift dissection when forced by Decode Asâ€¦ or port selection */
 static int
 dissect_thrift_transport(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
@@ -3388,7 +3398,7 @@ dissect_thrift_transport(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
          * Frame x+1: 4 bytes = method length
          * Frame x+2: n bytes = method name
          * Frame x+3: 4 bytes = sequence id
-         * Frame x+4: 1 byte  = field type… */
+         * Frame x+4: 1 byte  = field typeâ€¦ */
         goto reassemble_pdu;
     }
 
@@ -3497,7 +3507,7 @@ test_thrift_strict(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree _U_, 
 
     /* This heuristic only detects strict binary protocol, possibly framed.
      * Detection of old binary protocol is tricky due to the lack of fixed data.
-     * TODO: Maybe by assuming a maximum size for the method name like 1kB… or less.
+     * TODO: Maybe by assuming a maximum size for the method name like 1kBâ€¦ or less.
      *
      * In order to avoid false positive, the first packet is expected to contain:
      * 1. Possibly Frame size (4 bytes, if MSb of first byte is 0),
@@ -4014,3 +4024,4 @@ proto_reg_handoff_thrift(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

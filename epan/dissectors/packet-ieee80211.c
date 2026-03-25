@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ieee80211.c
  * Routines for Wireless LAN (IEEE 802.11) dissection
  * Copyright 2000, Axis Communications AB
@@ -3556,9 +3566,9 @@ static const value_string he_phy_dcm_max_ru_vals[] = {
 };
 
 static const value_string he_phy_nominal_packet_padding_vals[] = {
-  { 0, "0 µs for all constellations, Nss and RU allocations" },
-  { 1, "8 µs for all constellations, Nss and RU allocations" },
-  { 2, "16 µs for all constellations, Nss and RU allocations" },
+  { 0, "0 Âµs for all constellations, Nss and RU allocations" },
+  { 1, "8 Âµs for all constellations, Nss and RU allocations" },
+  { 2, "16 Âµs for all constellations, Nss and RU allocations" },
   { 3, "Reserved" },
   { 0, NULL }
 };
@@ -3656,7 +3666,7 @@ static const value_string wfa_mbo_transition_rej_reason_vals[] = {
   { 3, "Insufficient QoS capacity for current traffic stream expected by the STA if it transitions"},
   { 4, "Low RSSI in frames being received by the STA from to the suggested candidate BSS(s)"},
   { 5, "High interference expected by STA if it transitions"},
-  { 6, "Service Availability – the STA expects that services it needs "
+  { 6, "Service Availability â€“ the STA expects that services it needs "
     "which are available at its serving AP will not be available if it transitions"},
   { 0, NULL }
 };
@@ -16967,12 +16977,12 @@ dissect_he_feedback_matrix(proto_tree *tree, tvbuff_t *tvb, packet_info *pinfo,
   for (ci = 1; ci <= nc; ci++) {
     for (ri = ci; ri < nr; ri++) {
       int angle = he_get_bits(tvb, bit_offset, phi_bits);
-      wmem_strbuf_append_printf(angles, ", φ%d%d:%d", ri, ci, angle);
+      wmem_strbuf_append_printf(angles, ", Ï†%d%d:%d", ri, ci, angle);
       bit_offset += phi_bits;
     }
     for (ri = ci + 1; ri <= nr; ri++) {
       int angle = he_get_bits(tvb, bit_offset, psi_bits);
-      wmem_strbuf_append_printf(angles, ", ψ%d%d:%d", ri, ci, angle);
+      wmem_strbuf_append_printf(angles, ", Ïˆ%d%d:%d", ri, ci, angle);
       bit_offset += psi_bits;
     }
   }
@@ -21736,7 +21746,7 @@ dissect_vendor_ie_aruba(proto_item *item, proto_tree *ietree,
                         tag_len);
       }
 
-      proto_item_append_text(item, " (coords: [%.6f, %.6f], ellipse: [%.2fm x %.2fm, %.2f°], distance: %.2fm)",
+      proto_item_append_text(item, " (coords: [%.6f, %.6f], ellipse: [%.2fm x %.2fm, %.2fÂ°], distance: %.2fm)",
                         latitude, longitude, major_axis, minor_axis, orientation, distance);
     }
     break;
@@ -30831,7 +30841,7 @@ ieee80211_tag_ssid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* da
    *    points. Otherwise, the character encoding of the octets in this SSID
    *    element is unspecified.
    *
-   *    NOTE—If the SSID is a sequence of UTF-8 encoded code points, a
+   *    NOTEâ€”If the SSID is a sequence of UTF-8 encoded code points, a
    *    terminating null might or might not be present.
    *
    * So I *guess* that means that, if the UTF-8 SSID subfield isn't
@@ -39075,7 +39085,7 @@ add_trigger_user_info(proto_tree *tree, tvbuff_t *tvb, int offset,
                         ett_he_trigger_user_info, &pi, "User Info");
   aid12_subfield = tvb_get_letohs(tvb, offset) & 0x0FFF;
   phy_version_subfield = (tvb_get_letohs(tvb, offset) >> 12) & 0x01;
-  /*9.3.1.22.2 of 802.11bn and Figure 9-90e1—DRU/RRU Indication subfield format*/
+  /*9.3.1.22.2 of 802.11bn and Figure 9-90e1â€”DRU/RRU Indication subfield format*/
   ddru_indication = (tvb_get_letohs(tvb, offset - 1)) & 0x0F;
 
   while (aid12_subfield != 4095) {
@@ -63362,3 +63372,4 @@ proto_reg_handoff_ieee80211(void)
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

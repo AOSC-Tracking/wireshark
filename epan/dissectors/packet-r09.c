@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /*
  * R09.x public transport priority telegrams
  *
@@ -42,16 +52,16 @@ static int ett_r09;
 static dissector_handle_t r09_handle;
 
 static const value_string r09_zv_vals[] = {
-    { 0x00, "Verspätung" },
-    { 0x01, "Verfrühung/Vorsprung" },
+    { 0x00, "VerspÃ¤tung" },
+    { 0x01, "VerfrÃ¼hung/Vorsprung" },
     {0, NULL}
 };
 
 static const value_string r09_ha_vals[] = {
     { 0x00, "Ohne Bedeutung" },
-    { 0x01, "Taste 'gerade' betätigt" },
-    { 0x02, "Taste 'links' betätigt" },
-    { 0x03, "Taste 'rechts' betätigt" },
+    { 0x01, "Taste 'gerade' betÃ¤tigt" },
+    { 0x02, "Taste 'links' betÃ¤tigt" },
+    { 0x03, "Taste 'rechts' betÃ¤tigt" },
     {0, NULL}
 };
 
@@ -165,10 +175,10 @@ proto_register_r09(void)
             FT_UINT16, BASE_DEC_HEX, NULL, 0x00, "Meldepunktnummer", HFILL}
         },
         { &hf_r09_pr, { "PR", "r09.pr",
-            FT_UINT8, BASE_DEC, NULL, 0xC0, "Priorität", HFILL}
+            FT_UINT8, BASE_DEC, NULL, 0xC0, "PrioritÃ¤t", HFILL}
         },
         { &hf_r09_ha, { "HA", "r09.ha",
-            FT_UINT8, BASE_DEC, VALS(r09_ha_vals), 0x30, "Anforderung manuell ausgelöst", HFILL}
+            FT_UINT8, BASE_DEC, VALS(r09_ha_vals), 0x30, "Anforderung manuell ausgelÃ¶st", HFILL}
         },
         { &hf_r09_ln, { "LN", "r09.ln",
             FT_STRING, BASE_NONE, NULL, 0x00, "Liniennummer", HFILL}
@@ -180,7 +190,7 @@ proto_register_r09(void)
             FT_STRING, BASE_NONE, NULL, 0x00, "Zielnummer", HFILL}
         },
         { &hf_r09_zl, { "ZL", "r09.zl",
-            FT_UINT8, BASE_DEC, NULL, 0x07, "Zuglänge", HFILL}
+            FT_UINT8, BASE_DEC, NULL, 0x07, "ZuglÃ¤nge", HFILL}
         },
         { &hf_r09_fn, { "FN", "r09.fn",
             FT_STRING, BASE_NONE, NULL, 0x00, "Fahrzeugnummer", HFILL}
@@ -212,3 +222,4 @@ proto_reg_handoff_r09(void)
     }
 
 }
+

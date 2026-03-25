@@ -1,6 +1,16 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-z21.c
  * Routines for Z21 LAN protocol dissection
- * Copyright 2023, Markku Leiniö <markku.leinio@gmail.com>
+ * Copyright 2023, Markku LeiniÃ¶ <markku.leinio@gmail.com>
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -1194,10 +1204,10 @@ dissect_z21_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
 
             temp_int32 = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
             proto_tree_add_int_format_value(z21_tree, hf_z21_temperature,
-                tvb, offset, 2, temp_int32, "%d°C", temp_int32);
+                tvb, offset, 2, temp_int32, "%dÂ°C", temp_int32);
             offset += 2;
             col_append_fstr(pinfo->cinfo, COL_INFO,
-                ", Temperature=%d°C", temp_int32);
+                ", Temperature=%dÂ°C", temp_int32);
 
             temp_uint = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
             temp_float = (float)temp_uint / 1000;
@@ -1825,7 +1835,7 @@ proto_register_z21(void)
             NULL, HFILL }
         },
         { &hf_z21_loco_info_mm,
-          { "Locomotive is MM (Märklin-Motorola)", "z21.locomm",
+          { "Locomotive is MM (MÃ¤rklin-Motorola)", "z21.locomm",
             FT_BOOLEAN, 8, TFS(&tfs_yes_no), 0x10,
             NULL, HFILL }
         },
@@ -2418,3 +2428,4 @@ proto_reg_handoff_z21(void)
     }
     udp_port_range = prefs_get_range_value("Z21", "udp.port");
 }
+

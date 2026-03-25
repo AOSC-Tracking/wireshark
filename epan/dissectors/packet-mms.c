@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* Do not modify this file. Changes will be overwritten.                      */
 /* Generated automatically by the ASN.1 to Wireshark dissector compiler       */
 /* packet-mms.c                                                               */
@@ -2809,7 +2819,7 @@ dissect_mms_UtcTime(bool implicit_tag _U_, tvbuff_t *tvb _U_, unsigned offset _U
         if(len != 8)
         {
                 /* The octet format shall be (using ASN.1 bstring notation):
-                 *  ‘ssssssssssssssssssssssssssssssssffffffffffffffffffffffffqqqqqqqq’B
+                 *  â€˜ssssssssssssssssssssssssssssssssffffffffffffffffffffffffqqqqqqqqâ€™B
                  *  q stands for TimeQuality, i.e. reserved to represent TimeQuality based upon the referencing standard.
                  */
                 proto_tree_add_expert_format(tree, actx->pinfo, &ei_mms_mal_utctime_encoding,
@@ -11781,4 +11791,5 @@ void proto_reg_handoff_mms(void) {
     heur_dissector_add("cotp", dissect_mms_heur, "MMS over COTP", "mms_cotp", proto_mms, HEURISTIC_ENABLE);
     heur_dissector_add("cotp_is", dissect_mms_heur, "MMS over COTP (inactive subset)", "mms_cotp_is", proto_mms, HEURISTIC_ENABLE);
 }
+
 

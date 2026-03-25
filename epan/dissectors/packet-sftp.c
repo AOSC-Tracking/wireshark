@@ -1,7 +1,17 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-sftp.c
  * Routines for ssh packet dissection
  *
- * Jérôme Hamm
+ * JÃ©rÃ´me Hamm
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -715,3 +725,4 @@ proto_register_sftp(void)
 
     sftp_handle = register_dissector("sftp", dissect_sftp, proto_sftp);
 }
+

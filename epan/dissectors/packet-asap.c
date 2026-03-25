@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-asap.c
  * Routines for Aggregate Server Access Protocol (ASAP)
  * It is hopefully (needs testing) compliant to
@@ -8,7 +18,7 @@
  * https://tools.ietf.org/html/draft-dreibholz-rserpool-delay-26
  *
  * Copyright 2008-2021 Thomas Dreibholz <dreibh [AT] iem.uni-due.de>
- * Copyright 2004-2007 Michael Tüxen <tuexen [AT] fh-muenster.de>
+ * Copyright 2004-2007 Michael TÃ¼xen <tuexen [AT] fh-muenster.de>
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -993,3 +1003,4 @@ proto_reg_handoff_asap(void)
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

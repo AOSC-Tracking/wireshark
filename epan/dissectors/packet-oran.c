@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-oran.c
  * Routines for O-RAN fronthaul UC-plane dissection
  * Copyright 2020, Jan Schiefer, Keysight Technologies, Inc.
@@ -1223,10 +1233,10 @@ static const value_string lbtTrafficClass_vals[] = {
 
 /* 7.5.3.22 */
 static const value_string lbtPdschRes_vals[] = {
-    {0,   "not sensing – indicates that the O-RU is transmitting data"},
-    {1,   "currently sensing – indicates the O-RU has not yet acquired the channel"},
-    {2,   "success – indicates that the channel was successfully acquired"},
-    {3,   "Failure – indicates expiration of the LBT timer. The LBT process should be reset"},
+    {0,   "not sensing â€“ indicates that the O-RU is transmitting data"},
+    {1,   "currently sensing â€“ indicates the O-RU has not yet acquired the channel"},
+    {2,   "success â€“ indicates that the channel was successfully acquired"},
+    {3,   "Failure â€“ indicates expiration of the LBT timer. The LBT process should be reset"},
     {0,   NULL}
 };
 
@@ -1361,7 +1371,7 @@ static const true_false_string tfs_sfStatus =
 
 static const true_false_string tfs_lbtBufErr =
 {
-    "buffer overflow – data received at O-RU is larger than the available buffer size",
+    "buffer overflow â€“ data received at O-RU is larger than the available buffer size",
     "reserved"
 };
 
@@ -9063,7 +9073,7 @@ proto_register_oran(void)
           { "transmissionWindowSize", "oran_fh_cus.transmissionWindowSize",
             FT_UINT16, BASE_DEC,
             NULL, 0x3fff,
-            "size of the transmission window in resolution µs", HFILL}
+            "size of the transmission window in resolution Âµs", HFILL}
         },
         /* 7.7.18.4 toT */
         { &hf_oran_toT,
@@ -10337,3 +10347,4 @@ proto_register_oran(void)
 * ex: set shiftwidth=4 tabstop=8 expandtab:
 * :indentSize=4:tabSize=8:noTabs=true:
 */
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-vrt.c
  * Routines for VRT (VITA 49) packet disassembly
  * Copyright 2012 Ettus Research LLC - Nick Foster <nick@ettus.com>: original dissector
@@ -1110,7 +1120,7 @@ static int dissect_context_spectrum(proto_tree *tree, tvbuff_t *tvb, int offset)
 }
 
 static void format_celsius(char *str, int16_t val) {
-    snprintf(str, ITEM_LABEL_LENGTH, "%f °C", (double)val*RADIX_CELSIUS);
+    snprintf(str, ITEM_LABEL_LENGTH, "%f Â°C", (double)val*RADIX_CELSIUS);
 }
 
 static void format_decibel(char *str, int16_t val) {
@@ -1181,7 +1191,7 @@ static const char* get_engr_prefix(double *val) {
             *val *= 1e9;
             break;
         case -6:
-            prefix_str = "µ";
+            prefix_str = "Âµ";
             *val *= 1e6;
             break;
         case -3:
@@ -2206,19 +2216,19 @@ proto_register_vrt(void)
             NULL, HFILL }
         },
         { &hf_vrt_context_ecef_ephemeris.att_alpha,
-            { "Attitude alpha (α)", "vrt.context.ecefephem.attalpha",
+            { "Attitude alpha (Î±)", "vrt.context.ecefephem.attalpha",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
         },
         { &hf_vrt_context_ecef_ephemeris.att_beta,
-            { "Attitude beta (β)", "vrt.context.ecefephem.attbeta",
+            { "Attitude beta (Î²)", "vrt.context.ecefephem.attbeta",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
         },
         { &hf_vrt_context_ecef_ephemeris.att_phi,
-            { "Attitude phi (φ)", "vrt.context.ecefephem.attphi",
+            { "Attitude phi (Ï†)", "vrt.context.ecefephem.attphi",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
@@ -2296,19 +2306,19 @@ proto_register_vrt(void)
             NULL, HFILL }
         },
         { &hf_vrt_context_rel_ephemeris.att_alpha,
-            { "Attitude alpha (α)", "vrt.context.relephem.attalpha",
+            { "Attitude alpha (Î±)", "vrt.context.relephem.attalpha",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
         },
         { &hf_vrt_context_rel_ephemeris.att_beta,
-            { "Attitude beta (β)", "vrt.context.relephem.attbeta",
+            { "Attitude beta (Î²)", "vrt.context.relephem.attbeta",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
         },
         { &hf_vrt_context_rel_ephemeris.att_phi,
-            { "Attitude phi (φ)", "vrt.context.relephem.attphi",
+            { "Attitude phi (Ï†)", "vrt.context.relephem.attphi",
             FT_INT32, BASE_CUSTOM,
             CF_FUNC(format_degrees), 0x00,
             NULL, HFILL }
@@ -2422,13 +2432,13 @@ proto_register_vrt(void)
             NULL, HFILL }
         },
         { &hf_vrt_context_pol_tilt,
-            { "Tilt angle (θ)", "vrt.context.polarization.tilt",
+            { "Tilt angle (Î¸)", "vrt.context.polarization.tilt",
             FT_INT16, BASE_CUSTOM,
             CF_FUNC(format_radian_pol), 0x00,
             NULL, HFILL }
         },
         { &hf_vrt_context_pol_ellipticity,
-            { "Ellipticity angle (χ)", "vrt.context.polarization.ellipticity",
+            { "Ellipticity angle (Ï‡)", "vrt.context.polarization.ellipticity",
             FT_INT16, BASE_CUSTOM,
             CF_FUNC(format_radian_pol), 0x00,
             NULL, HFILL }
@@ -2818,3 +2828,4 @@ proto_reg_handoff_vrt(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

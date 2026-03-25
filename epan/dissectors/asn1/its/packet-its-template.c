@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-its-template.c
  *
  * Intelligent Transport Systems Applications dissectors
@@ -394,7 +404,7 @@ its_latitude_fmt(char *s, uint32_t v)
   if (lat == 900000001) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", lat);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lat) / 10000000,
                abs(lat) % 10000000 * 6 / 1000000,
                abs(lat) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -410,7 +420,7 @@ its_longitude_fmt(char *s, uint32_t v)
   if (lng == 1800000001) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", lng);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lng) / 10000000,
                abs(lng) % 10000000 * 6 / 1000000,
                abs(lng) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -437,7 +447,7 @@ its_delta_latitude_fmt(char *s, uint32_t v)
   if (lat == 131072) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", lat);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lat) / 10000000,
                abs(lat) % 10000000 * 6 / 1000000,
                abs(lat) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -453,7 +463,7 @@ its_delta_longitude_fmt(char *s, uint32_t v)
   if (lng == 131072) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", lng);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lng) / 10000000,
                abs(lng) % 10000000 * 6 / 1000000,
                abs(lng) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -500,7 +510,7 @@ its_heading_value_fmt(char *s, uint32_t v)
   if (p) {
     snprintf(s, ITEM_LABEL_LENGTH, "%s (%d)", p, v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1f° (%d)", v * 0.1, v);
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° (%d)", v * 0.1, v);
   }
 }
 
@@ -512,7 +522,7 @@ its_heading_confidence_fmt(char *s, uint32_t v)
   } else if (v == 126) {
     snprintf(s, ITEM_LABEL_LENGTH, "outOfRange (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1f° (%d)", v * 0.1, v);
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° (%d)", v * 0.1, v);
   }
 }
 
@@ -579,7 +589,7 @@ its_acceleration_value_fmt(char *s, uint32_t v)
   if (acc == 161) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1fm/s² (%d)", acc * 0.1, acc);
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fm/sÂ² (%d)", acc * 0.1, acc);
   }
 }
 
@@ -591,7 +601,7 @@ its_acceleration_confidence_fmt(char *s, uint32_t v)
   } else if (v == 101) {
     snprintf(s, ITEM_LABEL_LENGTH, "outOfRange (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1fm/s² (%d)", v * 0.1, v);
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fm/sÂ² (%d)", v * 0.1, v);
   }
 }
 
@@ -620,7 +630,7 @@ its_yaw_rate_value_fmt(char *s, uint32_t v)
   } else if (yaw == 32767) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.2f°/s %s (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%.2fÂ°/s %s (%d)",
                yaw * 0.01,
                (yaw > 0) ? "left" : "right",
                yaw);
@@ -636,7 +646,7 @@ its_swa_value_fmt(char *s, uint32_t v)
   } else if (swa == 512) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1f° %s (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° %s (%d)",
                swa * 1.5,
                (swa > 0) ? "left" : "right",
                swa);
@@ -651,7 +661,7 @@ its_swa_confidence_fmt(char *s, uint32_t v)
   } else if (v == 126) {
     snprintf(s, ITEM_LABEL_LENGTH, "outOfRange (%d)", v);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%.1f° (%d)", v * 1.5, v);
+    snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° (%d)", v * 1.5, v);
   }
 }
 
@@ -744,7 +754,7 @@ dsrc_velocity_fmt(char *s, uint32_t v)
 static void
 dsrc_angle_fmt(char *s, uint32_t v)
 {
-  snprintf(s, ITEM_LABEL_LENGTH, "%.2f° (%d)", v * 0.0125, v);
+  snprintf(s, ITEM_LABEL_LENGTH, "%.2fÂ° (%d)", v * 0.0125, v);
 }
 
 static void
@@ -822,7 +832,7 @@ cpm_cartesian_angle_value_fmt(char* s, uint32_t v)
         snprintf(s, ITEM_LABEL_LENGTH, "unavailable (%d)", v);
     }
     else {
-        snprintf(s, ITEM_LABEL_LENGTH, "%.1f° (%d)", v * 0.1, v);
+        snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° (%d)", v * 0.1, v);
     }
 }
 
@@ -836,7 +846,7 @@ cpm_angle_confidence_fmt(char* s, uint32_t v)
         snprintf(s, ITEM_LABEL_LENGTH, "outOfRange (%d)", v);
     }
     else {
-        snprintf(s, ITEM_LABEL_LENGTH, "%.1f° (%d)", v * 0.1, v);
+        snprintf(s, ITEM_LABEL_LENGTH, "%.1fÂ° (%d)", v * 0.1, v);
     }
 }
 
@@ -1170,3 +1180,4 @@ void proto_reg_handoff_its(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ipsec.c
  * Routines for IPsec/IPComp packet disassembly
  *
@@ -2865,7 +2875,7 @@ proto_register_ipsec(void)
   prefs_register_enum_preference(esp_module, "padding",
                                  "Padding type accepted",
                                  "RFC 4303 2.4 requires that padding bytes, if present, MUST "
-                                 "be the monotonically increasing sequence 1, 2, 3, …. "
+                                 "be the monotonically increasing sequence 1, 2, 3, â€¦. "
                                  "Some implementations add non-compliant padding. "
                                  "This option determines what, if any, non-compliant padding "
                                  "the NULL encryption heuristic will allow. "
@@ -2962,3 +2972,4 @@ proto_reg_handoff_ipsec(void)
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

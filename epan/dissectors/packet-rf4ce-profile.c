@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-rf4ce-profile.c
  * Profile layer related functions and objects for RF4CE dissector
  * Copyright (C) Atmosic 2023
@@ -237,8 +247,8 @@ static const value_string rf4ce_zrc20_fcf_cmd_id_vals[] = {
 #define RF4CE_PROFILE_CMD_GENERIC_RESP_STATUS_UNSUPPORTED_REQUEST   0x01
 #define RF4CE_PROFILE_CMD_GENERIC_RESP_STATUS_INVALID_PARAMETER     0x02
 #define RF4CE_PROFILE_CMD_GENERIC_RESP_STATUS_CONFIGURATION_FAILURE 0x03
-                                                                 /* 0x04 – 0x3f Reserved error codes */
-                                                                 /* 0x40 – 0xff Profile specific error codes */
+                                                                 /* 0x04 â€“ 0x3f Reserved error codes */
+                                                                 /* 0x40 â€“ 0xff Profile specific error codes */
 
 static const value_string hf_rf4ce_profile_cmd_generic_resp_status_vals[] = {
     { RF4CE_PROFILE_CMD_GENERIC_RESP_STATUS_SUCCESS,               "Success" },
@@ -250,10 +260,10 @@ static const value_string hf_rf4ce_profile_cmd_generic_resp_status_vals[] = {
 
 /* RF4CE Profile command - Configuration Complete */
 #define RF4CE_PROFILE_CMD_CONFIGURATION_COMPLETE_STATUS_SUCCESS               0x00
-                                                                           /* 0x01 – 0x02 Reserved error codes */
+                                                                           /* 0x01 â€“ 0x02 Reserved error codes */
 #define RF4CE_PROFILE_CMD_CONFIGURATION_COMPLETE_STATUS_CONFIGURATION_FAILURE 0x03
-                                                                           /* 0x04 – 0x3f Reserved error codes */
-                                                                           /* 0x40 – 0xff Profile specific error codes */
+                                                                           /* 0x04 â€“ 0x3f Reserved error codes */
+                                                                           /* 0x40 â€“ 0xff Profile specific error codes */
 
 static const value_string hf_rf4ce_profile_cmd_configuration_complete_status_vals[] = {
     { RF4CE_PROFILE_CMD_CONFIGURATION_COMPLETE_STATUS_SUCCESS,               "Success" },
@@ -269,7 +279,7 @@ static const value_string hf_rf4ce_profile_cmd_configuration_complete_status_val
 #define RF4CE_PROFILE_CMD_HEARTBEAT_TRIGGER_POLLING_ON_RESET               0x04
 #define RF4CE_PROFILE_CMD_HEARTBEAT_TRIGGER_POLLING_ON_MICROPHONE_ACTIVITY 0x05
 #define RF4CE_PROFILE_CMD_HEARTBEAT_TRIGGER_POLLING_ON_OTHER_USER_ACTIVITY 0x06
-                                                                        /* 0x07 – 0xff Reserved */
+                                                                        /* 0x07 â€“ 0xff Reserved */
 
 static const value_string hf_rf4ce_profile_cmd_heartbeat_trigger_vals[] = {
     { RF4CE_PROFILE_CMD_HEARTBEAT_TRIGGER_GENERIC_ACTIVITY,               "Generic Activity" },
@@ -561,9 +571,9 @@ static int hf_rf4ce_profile_zrc20_mappable_actions_action_code;
 #define RF4CE_PROFILE_DEV_TYPE_SATELLITE_RADIO_RECEIVER         0x0d
 #define RF4CE_PROFILE_DEV_TYPE_IR_EXTENDER                      0x0e
 #define RF4CE_PROFILE_DEV_TYPE_MONITOR                          0x0f
-                                                                /* 0x10 – 0xcf Reserved */
-                                                                /* 0xd0 – 0xef Vendor-specific device */
-                                                                /* 0xf0 – 0xfb Reserved */
+                                                                /* 0x10 â€“ 0xcf Reserved */
+                                                                /* 0xd0 â€“ 0xef Vendor-specific device */
+                                                                /* 0xf0 â€“ 0xfb Reserved */
 #define RF4CE_PROFILE_DEV_TYPE_VENDOR_SPECIFIC_WILDCARD_DEV     0xfc
 #define RF4CE_PROFILE_DEV_TYPE_NON_VENDOR_SPECIFIC_WILDCARD_DEV 0xfd
 #define RF4CE_PROFILE_DEV_TYPE_GENERIC                          0xfe
@@ -2355,3 +2365,4 @@ static void dissect_rf4ce_profile_zrc20_action_data(tvbuff_t *tvb, proto_tree *t
         *offset += payload_length;
     }
 }
+

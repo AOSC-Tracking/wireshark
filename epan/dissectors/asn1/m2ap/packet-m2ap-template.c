@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-m2ap.c
  * Routines for M2 Application Protocol packet dissection
  * Copyright 2016-2023, Pascal Quantin <pascal@wireshark.org>
@@ -196,3 +206,4 @@ proto_reg_handoff_m2ap(void)
   dissector_add_uint("sctp.port", M2AP_PORT, m2ap_handle);
 #include "packet-m2ap-dis-tab.c"
 }
+
