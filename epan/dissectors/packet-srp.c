@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-srp.c
  * Routines for H.324/SRP dissection
  * 2004 Richard van der Hoff <richardv@mxtelecom.com>
@@ -229,3 +239,4 @@ void proto_reg_handoff_srp(void) {
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

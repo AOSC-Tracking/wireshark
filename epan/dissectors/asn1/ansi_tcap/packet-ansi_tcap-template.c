@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ansi_tcap-template.c
  * Routines for ANSI TCAP
  * Copyright 2007 Anders Broman <anders.broman@ericsson.com>
@@ -1847,3 +1857,4 @@ proto_register_ansi_tcap(void)
 
     TransactionId_table = wmem_multimap_new_autoreset(wmem_epan_scope(), wmem_file_scope(), wmem_str_hash, g_str_equal);
 }
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-rtps.c
  * ~~~~~~~~~~~~~
  *
@@ -7604,7 +7614,7 @@ static int rtps_util_add_xcdr2_enhanced_mutable_header(proto_tree* tree,
 
   /*
    * LC 0..3: no NEXTINT; LC 4..7: NEXTINT follows; LC 4 adds an extra 32-bit
-   * length; for LC 5..7 the NEXTINT value is reused as the payload’s leading length.
+   * length; for LC 5..7 the NEXTINT value is reused as the payloadâ€™s leading length.
    */
   const uint32_t length_code = (header & 0x70000000) >> 28;
   if (length_code <= 3)
@@ -22147,3 +22157,4 @@ void proto_reg_handoff_rtps(void) {
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

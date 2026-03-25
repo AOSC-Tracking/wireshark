@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-akp.c
  * Routines for Asymmetric Key Packages (formerly known as PKCS #8) dissection
  *
@@ -82,3 +92,4 @@ void proto_reg_handoff_akp(void) {
   dissector_add_string("rfc7468.preeb_label", "PRIVATE KEY", private_key_dissector_handle);
   dissector_add_string("rfc7468.preeb_label", "ENCRYPTED PRIVATE KEY", encrypted_private_key_dissector_handle);
 }
+

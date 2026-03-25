@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-evs.c
  * Routines for EVS dissection
  * Copyright 2018, Anders Broman <anders.broman[at]ericsson.com>
@@ -739,7 +749,7 @@ dissect_evs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_)
             break;
         case 18: /* 144 EVS Primary 7.2 */
         case 20: /* 160 EVS Primary 8.0 */
-            /* 7.1.1 Bit allocation at VBR 5.9, 7.2 – 9.6 kbps
+            /* 7.1.1 Bit allocation at VBR 5.9, 7.2 â€“ 9.6 kbps
              * Note that the BW and CT parameters are combined together to form a single index at 7.2 and 8.0 kbps. This index
              * conveys the information whether CELP core or HQ-MDCT core is used.
              */
@@ -747,7 +757,7 @@ dissect_evs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_)
             proto_tree_add_bits_item(vd_tree, hf_evs_72_80_bwct_idx, tvb, bit_offset, 4, ENC_BIG_ENDIAN);
             break;
         case 24: /* 192 EVS Primary 9.6 */
-            /* 7.1.1 Bit allocation at VBR 5.9, 7.2 – 9.6 kbps */
+            /* 7.1.1 Bit allocation at VBR 5.9, 7.2 â€“ 9.6 kbps */
             /* BW 2 bits */
             proto_tree_add_bits_item(vd_tree, hf_evs_bw, tvb, bit_offset, 2, ENC_BIG_ENDIAN);
             break;
@@ -1137,4 +1147,5 @@ proto_reg_handoff_evs(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+
 

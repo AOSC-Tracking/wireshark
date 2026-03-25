@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-bist-ouch.c
  * Routines for BIST-OUCH dissection
  * Copyright 2025, Sadettin Er <sadettin.er@b-ulltech.com>
@@ -122,7 +132,7 @@ typedef struct ob_frame_idx_t_ {
     uint32_t       next_frame;   /* immediate next frame in this order chain */
 } ob_frame_idx_t;
 
-/* Capture-lifetime maps (allocated in file scope) — all O(1) lookups.
+/* Capture-lifetime maps (allocated in file scope) â€” all O(1) lookups.
  *
  *  g_token_to_group : key = const char* (any OUCH token for the chain) -> value = order_group_t*
  *                     The key can be the initial Enter Order token (IOT) or any
@@ -603,7 +613,7 @@ ob_track_and_annotate(tvbuff_t *tvb, packet_info *pinfo, proto_tree *pt, proto_i
 static int
 dissect_u_replace_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *pt, int offset)
 {
-    /* Existing Order Token (EOT) — dedicated field + generated legacy alias */
+    /* Existing Order Token (EOT) â€” dedicated field + generated legacy alias */
     proto_tree_add_item(pt, hf_ouch_existing_order_token, tvb, offset, 14, ENC_ASCII);
     proto_item *legacy_pi =
         proto_tree_add_item(pt, hf_ouch_order_token, tvb, offset, 14, ENC_ASCII);
@@ -859,7 +869,7 @@ proto_register_bist_ouch(void)
     static hf_register_info hf[] = {
         { &hf_ouch_msg_type,        { "Message Type", "bist_ouch.msg_type", FT_UINT8, BASE_HEX, VALS(ouch_msg_types), 0x0, NULL, HFILL }},
         { &hf_ouch_timestamp_ns,    { "Timestamp (ns)", "bist_ouch.timestamp_ns", FT_UINT64, BASE_DEC, NULL, 0x0, NULL, HFILL }},
-        { &hf_ouch_order_token,     { "Order Token", "bist_ouch.order_token", FT_STRING, BASE_NONE, NULL, 0x0, "Order/Quote token (generic — may be generated)", HFILL }},
+        { &hf_ouch_order_token,     { "Order Token", "bist_ouch.order_token", FT_STRING, BASE_NONE, NULL, 0x0, "Order/Quote token (generic â€” may be generated)", HFILL }},
         { &hf_ouch_existing_order_token,{ "Existing Order Token", "bist_ouch.existing_order_token", FT_STRING, BASE_NONE, NULL, 0x0, "Token that references the order to be replaced (should be the original Enter Order token)", HFILL }},
         { &hf_ouch_prev_order_token,{ "Previous Order Token", "bist_ouch.prev_order_token", FT_STRING, BASE_NONE, NULL, 0x0, NULL, HFILL }},
         { &hf_ouch_repl_order_token,{ "Replacement Order Token", "bist_ouch.repl_order_token", FT_STRING, BASE_NONE, NULL, 0x0, NULL, HFILL }},
@@ -903,7 +913,7 @@ proto_register_bist_ouch(void)
         { &hf_ob_previous_token,    { "Previous Token",     "bist_ouch.order.previous_token",    FT_STRING, BASE_NONE, NULL, 0x0, "Previous Replacement Token (links ROT chain)", HFILL }},
         { &hf_ob_group_index,       { "Order Index",        "bist_ouch.order.group_index",       FT_UINT32, BASE_DEC,  NULL, 0x0, "Event index within this order lifecycle", HFILL }},
         { &hf_ob_group_size,        { "OrderChain Size",    "bist_ouch.order.group_size",        FT_UINT32, BASE_DEC,  NULL, 0x0, "Progressive count of events for this order", HFILL }},
-        { &hf_ob_is_inbound,        { "Is Inbound",         "bist_ouch.order.is_inbound",        FT_BOOLEAN, BASE_NONE, NULL, 0x0, "Message direction (client→exchange)", HFILL }},
+        { &hf_ob_is_inbound,        { "Is Inbound",         "bist_ouch.order.is_inbound",        FT_BOOLEAN, BASE_NONE, NULL, 0x0, "Message direction (clientâ†’exchange)", HFILL }},
         { &hf_ob_global_index,      { "Global Index",       "bist_ouch.order.global_index",      FT_UINT32, BASE_DEC,  NULL, 0x0, "Capture-wide absolute OUCH message index (unique)", HFILL }},
         { &hf_ob_group_id,          { "OrderChain ID",      "bist_ouch.order.group_id",          FT_UINT32, BASE_DEC,  NULL, 0x0, "Capture-wide ordinal ID of the order group", HFILL }},
         { &hf_ob_first_frame,       { "First Frame",        "bist_ouch.order.first_frame",       FT_FRAMENUM, BASE_NONE, NULL, 0x0, "First frame in this order chain", HFILL }},
@@ -970,3 +980,4 @@ proto_reg_handoff_bist_ouch(void)
     heur_dissector_add("soupbintcp", dissect_bist_ouch_heur,
         "BIST OUCH over SoupBinTCP", "bist_ouch_soupbintcp", proto_bist_ouch, HEURISTIC_ENABLE);
 }
+

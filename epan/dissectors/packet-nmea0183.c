@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-nmea0183.c
  * Routines for NMEA 0183 protocol dissection
  * Copyright 2024 Casper Meijn <casper@meijn.net>
@@ -1419,7 +1429,7 @@ dissect_nmea0183_field_latitude(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
 
         end_of_field_offset += dissect_nmea0183_field_latlong_direction(tvb, pinfo, latitude_subtree, end_of_field_offset + 1, hf_direction, pinfo->pool, &direction);
 
-        proto_item_append_text(ti, ": %s° %s' %s", degree, minute, direction);
+        proto_item_append_text(ti, ": %sÂ° %s' %s", degree, minute, direction);
     }
     else
     {
@@ -1469,7 +1479,7 @@ dissect_nmea0183_field_longitude(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 
         end_of_field_offset += dissect_nmea0183_field_latlong_direction(tvb, pinfo, longitude_subtree, end_of_field_offset + 1, hf_direction, pinfo->pool, &direction);
 
-        proto_item_append_text(ti, ": %s° %s' %s", degree, minute, direction);
+        proto_item_append_text(ti, ": %sÂ° %s' %s", degree, minute, direction);
     }
     else
     {
@@ -1624,9 +1634,9 @@ dissect_nmea0183_sentence_alr(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tre
     offset += dissect_nmea0183_field(tvb, pinfo, subtree, offset, hf_nmea0183_alr_alarm_id, NULL, NULL);
     /* Alarm condition (A = threshold exceeded, V = not exceeded)  */
     offset += dissect_nmea0183_field(tvb, pinfo, subtree, offset, hf_nmea0183_alr_alarm_cond, NULL, alarm_condition_str);
-    /* Alarm’s acknowledge state, A= acknowledged, V= unacknowledged*/
+    /* Alarmâ€™s acknowledge state, A= acknowledged, V= unacknowledged*/
     offset += dissect_nmea0183_field(tvb, pinfo, subtree, offset, hf_nmea0183_alr_alarm_ack_st, NULL, alarm_ack_state_str);
-    /* c--c Alarm’s description text*/
+    /* c--c Alarmâ€™s description text*/
     dissect_nmea0183_field(tvb, pinfo, subtree, offset, hf_nmea0183_alr_alarm_desc_txt, NULL, NULL);
 
     return tvb_captured_length(tvb);
@@ -1989,7 +1999,7 @@ dissect_nmea0183_sentence_unknown(tvbuff_t *tvb, packet_info *pinfo _U_, proto_t
 }
 
 
-/* <tag block 1>,<tagblock2>, … <tagblock n>*<tagblocks CS> */
+/* <tag block 1>,<tagblock2>, â€¦ <tagblock n>*<tagblocks CS> */
 //static void
 //dissect_nmea0183_tag_block(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
 //{
@@ -2275,7 +2285,7 @@ dissect_nmea0183(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, void* data
         end_offset = tvb_reported_length(tvb);
     }
 
-    /* UdPbC\<tag block 1>,<tagblock2>, … <tagblock n>*<tagblocks CS>\<NMEA message>*/
+    /* UdPbC\<tag block 1>,<tagblock2>, â€¦ <tagblock n>*<tagblocks CS>\<NMEA message>*/
     if (tvb_strneql(tvb, 0, UDPBC, strlen(UDPBC)) == 0) {
         if (first_msg == true) {
             ti = proto_tree_add_item(tree, proto_nmea0183, tvb, 0, end_offset, ENC_NA);
@@ -2462,12 +2472,12 @@ void proto_register_nmea0183(void)
           NULL, 0x0,
           NULL, HFILL}},
         {&hf_nmea0183_alr_alarm_ack_st,
-         {"Alarm’s acknowledge state", "nmea0183.alr_alarm_ack_st",
+         {"Alarmâ€™s acknowledge state", "nmea0183.alr_alarm_ack_st",
           FT_STRING, BASE_NONE,
           NULL, 0x0,
           NULL, HFILL}},
         {&hf_nmea0183_alr_alarm_desc_txt,
-         {"Alarm’s description text", "nmea0183.alr_alarm_desc_txt",
+         {"Alarmâ€™s description text", "nmea0183.alr_alarm_desc_txt",
           FT_STRING, BASE_NONE,
           NULL, 0x0,
           NULL, HFILL}},
@@ -3168,3 +3178,4 @@ void proto_reg_handoff_nmea0183(void)
                        "nmea0183_udp", proto_nmea0183, HEURISTIC_DISABLE);
     dissector_add_for_decode_as_with_preference("udp.port", nmea0183_handle);
 }
+

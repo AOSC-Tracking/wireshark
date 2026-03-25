@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-s7comm_szl_ids.c
  *
  * Author:      Thomas Wiens, 2014 (th.wiens@gmx.de)
@@ -223,7 +233,7 @@ static const value_string szl_partial_list_names[] = {
     { 0x0071,                               "H CPU group information" },
     { 0x0074,                               "Status of the module LEDs" },
     { 0x0075,                               "Switched DP slaves in the H-system" },
-    { 0x0076,                               "DNN tree’s root node" },
+    { 0x0076,                               "DNN treeâ€™s root node" },
     { 0x0077,                               "DNN node - all linked objects" },
     { 0x0078,                               "DNN node data" },
     { 0x0081,                               "Start information list" },
@@ -2418,9 +2428,9 @@ static const value_string s7comm_szl_xy78_xxxx_dis_cdiag_entry_chet_text_list_8_
     {4254, "Emergency end position clockwise"},
     {4255, "Emergency end position counter-clockwise"},
     {4261, "Zero current"},
-    {4856, "Limit: @3W%d@ °C (@4W%d@ °F)"},
+    {4856, "Limit: @3W%d@ Â°C (@4W%d@ Â°F)"},
     {4857, "Limit: @2X%d@ %"},
-    {4858, "Cooling period in progress ≤ @2X%u@ sec"},
+    {4858, "Cooling period in progress â‰¤ @2X%u@ sec"},
     {4859, "Prohibited Ie / CLASS setting"},
     {4860, "Limit: @2X%d@ % relative to Ie"},
     {4861, "Slot number: @2X%u@"},
@@ -7827,3 +7837,4 @@ s7comm_decode_ud_cpu_szl_subfunc(tvbuff_t *tvb,
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

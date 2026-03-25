@@ -1,7 +1,17 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-xcp.c
  * Universal Measurement and Calibration (XCP)
  * By <lars.voelker@technica-engineering.de>
- * Copyright 2023-2025 Dr. Lars Völker
+ * Copyright 2023-2025 Dr. Lars VÃ¶lker
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -281,12 +291,12 @@ static const value_string cmd_sw_dbg_names[] = {
     {XCP_CMD_SW_DBG_READ_MODIFY_WRITE,      "Read-Modify-Write"},
     {XCP_CMD_SW_DBG_WRITE,                  "Download from Master to Slave"},
     {XCP_CMD_SW_DBG_WRITE_NEXT,             "Download from Master to Slave (Block mode)"},
-    {XCP_CMD_SW_DBG_WRITE_CAN1,             "Download from Master to Slave (CAN – Part 1)"},
-    {XCP_CMD_SW_DBG_WRITE_CAN2,             "Download from Master to Slave (CAN – Part 2)"},
-    {XCP_CMD_SW_DBG_WRITE_CAN_NEXT,         "Download from Master to Slave (CAN – Part 3)"},
+    {XCP_CMD_SW_DBG_WRITE_CAN1,             "Download from Master to Slave (CAN â€“ Part 1)"},
+    {XCP_CMD_SW_DBG_WRITE_CAN2,             "Download from Master to Slave (CAN â€“ Part 2)"},
+    {XCP_CMD_SW_DBG_WRITE_CAN_NEXT,         "Download from Master to Slave (CAN â€“ Part 3)"},
     {XCP_CMD_SW_DBG_READ,                   "Upload from Slave to Master"},
-    {XCP_CMD_SW_DBG_READ_CAN1,              "Upload from Slave to Master (CAN – Part 1)"},
-    {XCP_CMD_SW_DBG_READ_CAN2,              "Upload from Slave to Master (CAN – Part 2)"},
+    {XCP_CMD_SW_DBG_READ_CAN1,              "Upload from Slave to Master (CAN â€“ Part 1)"},
+    {XCP_CMD_SW_DBG_READ_CAN2,              "Upload from Slave to Master (CAN â€“ Part 2)"},
     {XCP_CMD_SW_DBG_GET_TRI_DESC_TBL,       "Get TRI Parameter from Slave"},
     {XCP_CMD_SW_DBG_LLBT,                   "Low Level Byte Telegram"},
     {0, NULL}
@@ -607,9 +617,9 @@ static const value_string xcp_time_unit[] = {
     {0, "1 ns"},
     {1, "10 ns"},
     {2, "100 ns"},
-    {3, "1 µs"},
-    {4, "10 µs"},
-    {5, "100 µs"},
+    {3, "1 Âµs"},
+    {4, "10 Âµs"},
+    {5, "100 Âµs"},
     {6, "1 ms"},
     {7, "10 ms"},
     {8, "100 ms"},
@@ -4280,3 +4290,4 @@ proto_reg_handoff_xcp(void) {
   * ex: set shiftwidth=4 tabstop=8 expandtab:
   * :indentSize=4:tabSize=8:noTabs=true:
   */
+

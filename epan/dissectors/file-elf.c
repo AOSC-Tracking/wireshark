@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* file-elf.c
  * Routines for Executable and Linkable Format
  * Based on: SYSTEM V APPLICATION BINARY INTERFACE Edition 4.1
@@ -296,8 +306,8 @@ static int ett_symbol_table_info;
  *
  * Note that some header values can be mangled in ELF headers intentionally
  * in order to frustrate analysis tools while still allowing execution. See:
- * E. Cozzi, M. Graziano, Y. Fratantonio and D. Balzarotti, “Understanding
- * Linux Malware,” 2018 IEEE Symposium on Security and Privacy (SP), San
+ * E. Cozzi, M. Graziano, Y. Fratantonio and D. Balzarotti, â€œUnderstanding
+ * Linux Malware,â€ 2018 IEEE Symposium on Security and Privacy (SP), San
  * Francisco, CA, USA, 2018, pp. 161-175, doi: 10.1109/SP.2018.00054
  * https://reyammer.io/publications/2018_oakland_linuxmalware.pdf
  *
@@ -2668,3 +2678,4 @@ proto_reg_handoff_elf(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

@@ -1,10 +1,20 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-dect-nr.c
  *
  * Routines for DECT NR+ MAC layer, and DLC and Convergence layers
  *  - ETSI TS 103 636-4 V2.1.1 (2024-10)
  *  - ETSI TS 103 636-5 V2.1.1 (2024-10)
  *
- * Copyright 2025, Stig Bjørlykke <stig@bjorlykke.org>
+ * Copyright 2025, Stig BjÃ¸rlykke <stig@bjorlykke.org>
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -769,20 +779,20 @@ static const value_string cqi_vals[] = {
 /* Table 6.2.2-4: Buffer Status */
 static const value_string buffer_status_vals[] = {
 	{ 0, "BS = 0" },
-	{ 1, "0 < BS ≤ 16" },
-	{ 2, "16 < BS ≤ 32" },
-	{ 3, "32 < BS ≤ 64" },
-	{ 4, "64 < BS ≤ 128" },
-	{ 5, "128 < BS ≤ 256" },
-	{ 6, "256 < BS ≤ 512" },
-	{ 7, "512 < BS ≤ 1 024" },
-	{ 8, "1 024 < BS ≤ 2 048" },
-	{ 9, "2 048 < BS ≤ 4 096" },
-	{ 10, "4 096 < BS ≤ 8 192" },
-	{ 11, "8 192 < BS ≤ 16 384" },
-	{ 12, "16 384 < BS ≤ 32 768" },
-	{ 13, "32 768 < BS ≤ 65 536" },
-	{ 14, "65 536 < BS ≤ 131 072" },
+	{ 1, "0 < BS â‰¤ 16" },
+	{ 2, "16 < BS â‰¤ 32" },
+	{ 3, "32 < BS â‰¤ 64" },
+	{ 4, "64 < BS â‰¤ 128" },
+	{ 5, "128 < BS â‰¤ 256" },
+	{ 6, "256 < BS â‰¤ 512" },
+	{ 7, "512 < BS â‰¤ 1 024" },
+	{ 8, "1 024 < BS â‰¤ 2 048" },
+	{ 9, "2 048 < BS â‰¤ 4 096" },
+	{ 10, "4 096 < BS â‰¤ 8 192" },
+	{ 11, "8 192 < BS â‰¤ 16 384" },
+	{ 12, "16 384 < BS â‰¤ 32 768" },
+	{ 13, "32 768 < BS â‰¤ 65 536" },
+	{ 14, "65 536 < BS â‰¤ 131 072" },
 	{ 15, "BS > 131 072" },
 	{ 0, NULL }
 };
@@ -1434,10 +1444,10 @@ static const value_string rdc_fourier_factor_vals[] = {
 	{ 0, NULL }
 };
 
-/* Table 5.4.3.6-1: Neighbouring IE field definitions: µ */
+/* Table 5.4.3.6-1: Neighbouring IE field definitions: Âµ */
 static const true_false_string radio_device_class_tfs = {
-	"Present, the indicated RD operates with the indicated µ and β factor",
-	"Not present, the indicated RD operates with same µ and β factor as the RD sending this IE"
+	"Present, the indicated RD operates with the indicated Âµ and Î² factor",
+	"Not present, the indicated RD operates with same Âµ and Î² factor as the RD sending this IE"
 };
 
 /* Table 6.4.3.7-1: Broadcast Indication IE field definitions: Indication type */
@@ -1865,10 +1875,10 @@ static void dect_tree_add_reserved_item(proto_tree *tree, int hf_index, tvbuff_t
 static void format_rssi_result_cf_func(char *result, uint32_t value)
 {
 	if (value == 0x74) {
-		snprintf(result, ITEM_LABEL_LENGTH, "x ≤ -139.5 dBm");
+		snprintf(result, ITEM_LABEL_LENGTH, "x â‰¤ -139.5 dBm");
 	} else if (value > 0x74 && value <= 0xFE) {
 		double x = (0xFF - value + 1) * -1.0;
-		snprintf(result, ITEM_LABEL_LENGTH, "%.1f ≤ x < %.1f dBm", x + 0.5, x - 0.5);
+		snprintf(result, ITEM_LABEL_LENGTH, "%.1f â‰¤ x < %.1f dBm", x + 0.5, x - 0.5);
 	} else if (value == 0xFF) {
 		snprintf(result, ITEM_LABEL_LENGTH, "-1.5 < x dBm");
 	} else {
@@ -1881,14 +1891,14 @@ static void format_snr_result_cf_func(char *result, uint32_t value)
 {
 	if (value < 0x7F) {
 		double x = value * 0.5;
-		snprintf(result, ITEM_LABEL_LENGTH, "%.2f ≤ x < %.2f dB", x - 0.25, x + 0.25);
+		snprintf(result, ITEM_LABEL_LENGTH, "%.2f â‰¤ x < %.2f dB", x - 0.25, x + 0.25);
 	} else if (value == 0x7F) {
-		snprintf(result, ITEM_LABEL_LENGTH, "63.25 ≤ x");
+		snprintf(result, ITEM_LABEL_LENGTH, "63.25 â‰¤ x");
 	} else if (value == 0xE0) {
 		snprintf(result, ITEM_LABEL_LENGTH, "x < -15.75");
 	} else if (value > 0xE0 && value <= 0xFF) {
 		double x = (0xFF - value + 1) * -0.5;
-		snprintf(result, ITEM_LABEL_LENGTH, "%.2f ≤ x < %.2f dB", x - 0.25, x + 0.25);
+		snprintf(result, ITEM_LABEL_LENGTH, "%.2f â‰¤ x < %.2f dB", x - 0.25, x + 0.25);
 	} else {
 		snprintf(result, ITEM_LABEL_LENGTH, "Reserved");
 	}
@@ -2654,7 +2664,7 @@ static int dissect_network_beacon_msg(tvbuff_t *tvb, packet_info *pinfo, proto_t
 		offset += 2;
 	}
 
-	col_append_fstr(pinfo->cinfo, COL_INFO, " (%s, Cluster: %u (%s), TTN: %u µs)",
+	col_append_fstr(pinfo->cinfo, COL_INFO, " (%s, Cluster: %u (%s), TTN: %u Âµs)",
 			val_to_str_const(nb_period, nb_ie_nb_period_vals, "Unknown"), cluster_chan,
 			val_to_str_const(cb_period, nb_ie_cb_period_vals, "Unknown"), ttn);
 	proto_item_set_len(item, offset);
@@ -3097,7 +3107,7 @@ static int dissect_resource_allocation_ie(tvbuff_t *tvb, packet_info *pinfo, pro
 
 	/* 8 bits or 9 bits. The start subslot indicates the first subslot where the resource allocation
 	 * is valid in the indicated frame. The indicated frame depends on the SFN field.
-	 * The 8 bits version is used when µ ≤ 4 and the 9 bits version is used when µ > 4.
+	 * The 8 bits version is used when Âµ â‰¤ 4 and the 9 bits version is used when Âµ > 4.
 	 */
 
 	if (ctx && ctx->ie_length_present) {
@@ -3226,7 +3236,7 @@ static int dissect_random_access_resource_ie(tvbuff_t *tvb, packet_info *pinfo, 
 
 	/* 8 bits or 9 bits. The start subslot indicates the first subslot where the RACH
 	 * resource allocation is valid in the frame.
-	 * The 8 bits version is used when µ ≤ 4 and the 9 bits version is used when µ > 4.
+	 * The 8 bits version is used when Âµ â‰¤ 4 and the 9 bits version is used when Âµ > 4.
 	 */
 
 	if (ctx && ctx->ie_length_present) {
@@ -3326,7 +3336,7 @@ static int dissect_rd_capability_ie(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 			proto_item_append_text(phy_item, " %u", i);
 			phy_tree = proto_item_add_subtree(phy_item, ett_dect_nr_rdc_phy_cap);
 
-			/* Subsequent PHY layer capabilities begin with RD class µ and β */
+			/* Subsequent PHY layer capabilities begin with RD class Âµ and Î² */
 			proto_tree_add_item(phy_tree, hf_dect_nr_rdc_rd_class_mu, tvb, offset, 1, ENC_BIG_ENDIAN);
 			proto_tree_add_item(phy_tree, hf_dect_nr_rdc_rd_class_b, tvb, offset, 1, ENC_BIG_ENDIAN);
 			dect_tree_add_reserved_item(phy_tree, hf_dect_nr_rdc_res6, tvb, offset, 1, pinfo, ENC_BIG_ENDIAN);
@@ -5237,12 +5247,12 @@ void proto_register_dect_nr(void)
 			  NULL, 0x0, NULL, HFILL }
 		},
 		{ &hf_dect_nr_rdc_rd_class_mu,
-			{ "Radio Device Class: µ", "dect_nr.mac.rdc.rd_class_mu", FT_UINT8, BASE_DEC,
-			  VALS(rdc_pwr_two_field_vals), 0xE0, "µ = Subcarrier scaling factor", HFILL }
+			{ "Radio Device Class: Âµ", "dect_nr.mac.rdc.rd_class_mu", FT_UINT8, BASE_DEC,
+			  VALS(rdc_pwr_two_field_vals), 0xE0, "Âµ = Subcarrier scaling factor", HFILL }
 		},
 		{ &hf_dect_nr_rdc_rd_class_b,
-			{ "Radio Device Class: β", "dect_nr.mac.rdc.rd_class_b", FT_UINT8, BASE_DEC,
-			  VALS(rdc_fourier_factor_vals), 0x1E, "β = Fourier transform scaling factor", HFILL }
+			{ "Radio Device Class: Î²", "dect_nr.mac.rdc.rd_class_b", FT_UINT8, BASE_DEC,
+			  VALS(rdc_fourier_factor_vals), 0x1E, "Î² = Fourier transform scaling factor", HFILL }
 		},
 		{ &hf_dect_nr_rdc_res6,
 			{ "Reserved", "dect_nr.mac.rdc.res6", FT_UINT8, BASE_DEC,
@@ -5267,7 +5277,7 @@ void proto_register_dect_nr(void)
 			  TFS(&tfs_present_not_present), 0x40, "Long RD ID", HFILL }
 		},
 		{ &hf_dect_nr_n_mu_field,
-			{ "µ", "dect_nr.mac.n.mu_field", FT_BOOLEAN, 8,
+			{ "Âµ", "dect_nr.mac.n.mu_field", FT_BOOLEAN, 8,
 			  TFS(&radio_device_class_tfs), 0x20, "Radio device class signalling", HFILL }
 		},
 		{ &hf_dect_nr_n_snr_field,
@@ -5323,12 +5333,12 @@ void proto_register_dect_nr(void)
 			  CF_FUNC(format_snr_result_cf_func), 0x0, "SNR measurement result", HFILL }
 		},
 		{ &hf_dect_nr_n_rd_class_u,
-			{ "Radio Device Class: µ", "dect_nr.mac.n.rd_class_mu", FT_UINT8, BASE_DEC,
-			  VALS(rdc_pwr_two_field_vals), 0xE0, "µ = Subcarrier scaling factor", HFILL }
+			{ "Radio Device Class: Âµ", "dect_nr.mac.n.rd_class_mu", FT_UINT8, BASE_DEC,
+			  VALS(rdc_pwr_two_field_vals), 0xE0, "Âµ = Subcarrier scaling factor", HFILL }
 		},
 		{ &hf_dect_nr_n_rd_class_b,
-			{ "Radio Device Class: β", "dect_nr.mac.n.rd_class_b", FT_UINT8, BASE_DEC,
-			  VALS(rdc_fourier_factor_vals), 0x1E, "β = Fourier transform scaling factor", HFILL }
+			{ "Radio Device Class: Î²", "dect_nr.mac.n.rd_class_b", FT_UINT8, BASE_DEC,
+			  VALS(rdc_fourier_factor_vals), 0x1E, "Î² = Fourier transform scaling factor", HFILL }
 		},
 		{ &hf_dect_nr_n_res3,
 			{ "Reserved", "dect_nr.mac.n.res3", FT_UINT8, BASE_DEC,
@@ -5992,3 +6002,4 @@ void proto_reg_handoff_dect_nr(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

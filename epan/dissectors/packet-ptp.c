@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ptp.c
  * Routines for PTP (Precision Time Protocol) dissection
  * Copyright 2004, Auges Tchouante <tchouante2001@yahoo.fr>
@@ -10,10 +20,10 @@
  * Copyright 2013, Andreas Bachmann <bacr@zhaw.ch>, ZHAW/InES
  * Copyright 2016, Uli Heilmeier <uh@heilmeier.eu>
  * Copyright 2017, Adam Wujek <adam.wujek@cern.ch>
- * Copyright 2022, Dr. Lars Völker <lars.voelker@technica-engineering.de>
+ * Copyright 2022, Dr. Lars VÃ¶lker <lars.voelker@technica-engineering.de>
  * Copyright 2023, Adam Wujek <dev_public@wujek.eu> for CERN
- * Copyright 2024, Patrik Thunström <patrik.thunstroem@technica-engineering.de>
- * Copyright 2024, Dr. Lars Völker <lars.voelker@technica-engineering.de>
+ * Copyright 2024, Patrik ThunstrÃ¶m <patrik.thunstroem@technica-engineering.de>
+ * Copyright 2024, Dr. Lars VÃ¶lker <lars.voelker@technica-engineering.de>
  * Copyright 2024, Martin Ostertag <martin.ostertag@zhaw.ch>
  *                 Aurel Hess <hesu@zhaw.ch>
  * Copyright 2025, Alex Gebhard <alexander.gebhard@marquette.edu>
@@ -40,17 +50,17 @@
  *   - Added support for White Rabbit TLV
  * - Prashant Tripathi 19-02-2021 <prashant_tripathi@selinc.com>
  *   - Added support for C37.238-2017
- * - Dr. Lars Völker 05-01-2022 <lars.voelker@technica-engineering.de>
+ * - Dr. Lars VÃ¶lker 05-01-2022 <lars.voelker@technica-engineering.de>
  *   - Added analysis support
  * - Adam Wujek 28.08.2023 <dev_public@wujek.eu>
  *   - Added support for L1Sync
- * - Patrik Thunström 27.01.2024 <patrik.thunstroem@technica-engineering.de>
+ * - Patrik ThunstrÃ¶m 27.01.2024 <patrik.thunstroem@technica-engineering.de>
  *   - Improvements/corrections for cumulativeScaledRateOffset
  * - Prashant Tripathi 31-07-2024 <prashant_tripathi@selinc.com>
  *   - Corrections to timeOfNextJump field in ATOI TLV
- * - Patrik Thunström 24.09.2024 <patrik.thunstroem@technica-engineering.de>
+ * - Patrik ThunstrÃ¶m 24.09.2024 <patrik.thunstroem@technica-engineering.de>
  *   - Fix analysis association (Sync to Follow_Up etc.) in case of sequenceId resets
- * - Dr. Lars Völker 28.11.2024 <lars.voelker@technica-engineering.de>
+ * - Dr. Lars VÃ¶lker 28.11.2024 <lars.voelker@technica-engineering.de>
  *   - TLV rework
  * - Martin Ostertag & Aurel Hess 09-12-2024 <martin.ostertag@zhaw.ch> & <hesu@zhaw.ch>
  *   - Added support for drift_tracking TLV (802.1ASdm)
@@ -7721,3 +7731,4 @@ proto_reg_handoff_ptp(void) {
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

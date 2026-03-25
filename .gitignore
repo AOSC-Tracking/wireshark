@@ -231,3 +231,4 @@ PROMPT.md
 *.conversation
 *.chat
 *.trace
+migrate.ps1

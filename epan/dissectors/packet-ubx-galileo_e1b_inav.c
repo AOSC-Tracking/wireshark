@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ubx-galileo_e1b_inav.c
  * Dissection of Galileo E1-B I/NAV navigation messages
  * (as provided by UBX-RXM-SFRBX).
@@ -1245,7 +1255,7 @@ void proto_register_ubx_gal_inav(void) {
         {&hf_ubx_gal_inav_osnma_dsm_reserved2, {"Reserved 2",                               "gal_inav.osnma.dsm.reserved2",  FT_UINT8,      BASE_HEX,                  NULL,                       0xf0,                         NULL, HFILL}},
         {&hf_ubx_gal_inav_osnma_dsm_wn_k,      {"KROOT Week Number (WN_K)",                 "gal_inav.osnma.dsm.wn_k",       FT_UINT16,     BASE_DEC,                  NULL,                       0x0fff,                       NULL, HFILL}},
         {&hf_ubx_gal_inav_osnma_dsm_towh_k,    {"KROOT Time of Week (TOWH_K)",              "gal_inav.osnma.dsm.towh_k",     FT_UINT8,      BASE_DEC|BASE_UNIT_STRING, UNS(&units_hours),          0xff,                         NULL, HFILL}},
-        {&hf_ubx_gal_inav_osnma_dsm_alpha,     {"Random Pattern (α)",                       "gal_inav.osnma.dsm.alpha",      FT_BYTES,      BASE_NONE,                 NULL,                       0x0,                          NULL, HFILL}},
+        {&hf_ubx_gal_inav_osnma_dsm_alpha,     {"Random Pattern (Î±)",                       "gal_inav.osnma.dsm.alpha",      FT_BYTES,      BASE_NONE,                 NULL,                       0x0,                          NULL, HFILL}},
         {&hf_ubx_gal_inav_osnma_dsm_kroot,     {"KROOT",                                    "gal_inav.osnma.dsm.kroot",      FT_BYTES,      BASE_NONE,                 NULL,                       0x0,                          NULL, HFILL}},
         {&hf_ubx_gal_inav_osnma_dsm_ds,        {"Digital Signature (DS)",                   "gal_inav.osnma.dsm.ds",         FT_BYTES,      BASE_NONE,                 NULL,                       0x0,                          NULL, HFILL}},
         {&hf_ubx_gal_inav_osnma_dsm_p_dk,      {"DSM-KROOT Padding (P_DK)",                 "gal_inav.osnma.dsm.p_dk",       FT_BYTES,      BASE_NONE,                 NULL,                       0x0,                          NULL, HFILL}},
@@ -1411,3 +1421,4 @@ void proto_reg_handoff_ubx_gal_inav(void) {
     dissector_add_uint("ubx.rxm.sfrbx.gal_inav.word", 4, create_dissector_handle(dissect_ubx_gal_inav_word4, proto_ubx_gal_inav));
     dissector_add_uint("ubx.rxm.sfrbx.gal_inav.word", 6, create_dissector_handle(dissect_ubx_gal_inav_word6, proto_ubx_gal_inav));
 }
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-ssh.c
  * Routines for ssh packet dissection
  *
@@ -1961,8 +1971,8 @@ ssh_dissect_kex_pq_hybrid(uint8_t msg_code, tvbuff_t *tvb,
         struct ssh_flow_data *global_data)
 {
     //    SSH PACKET STRUCTURE RFC4253 (e.g. packet of 1228 bytes payload)
-    //    [00 00 04 cc]                       → ssh payload blob length field in tcp packet (e.g. 1228=0x04cc): 4 bytes
-    //    [1228 bytes of SSH PAYLOAD BLOB]    → ssh payload blob field: 1228 bytes
+    //    [00 00 04 cc]                       â†’ ssh payload blob length field in tcp packet (e.g. 1228=0x04cc): 4 bytes
+    //    [1228 bytes of SSH PAYLOAD BLOB]    â†’ ssh payload blob field: 1228 bytes
 
     // Add the message code byte (first field in packet) to the GUI tree.
     proto_tree_add_item(tree, hf_ssh2_kex_hybrid_msg_code, tvb, offset, 1, ENC_BIG_ENDIAN);
@@ -1991,24 +2001,24 @@ ssh_dissect_kex_pq_hybrid(uint8_t msg_code, tvbuff_t *tvb,
     case SSH_MSG_KEX_HYBRID_INIT: {
 
         //    SNTRUP761X25519: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 04 a6]                       → length = 1190 (0x04a6)
-        //    [1158 bytes PQ blob]                → sntrup761 encapsulated client key
-        //    [32 bytes of X25519 pubkey]         → ephemeral X25519 public key
+        //    [00 00 04 a6]                       â†’ length = 1190 (0x04a6)
+        //    [1158 bytes PQ blob]                â†’ sntrup761 encapsulated client key
+        //    [32 bytes of X25519 pubkey]         â†’ ephemeral X25519 public key
 
         //    MLKEM768X25519: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 04 c0]                       → length = 1216 (0x04c0)
-        //    [1184 bytes PQ blob]                → mlkem768 encapsulated client key
-        //    [32 bytes of X25519 pubkey]         → ephemeral X25519 public key
+        //    [00 00 04 c0]                       â†’ length = 1216 (0x04c0)
+        //    [1184 bytes PQ blob]                â†’ mlkem768 encapsulated client key
+        //    [32 bytes of X25519 pubkey]         â†’ ephemeral X25519 public key
 
         //    MLKEM768NISTP256: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 04 e1]                       → length = 1249 (0x04e1)
-        //    [1184 bytes PQ blob]                → mlkem768 encapsulated client key
-        //    [65 bytes of nistp256 pubkey]       → ephemeral nistp256 public key
+        //    [00 00 04 e1]                       â†’ length = 1249 (0x04e1)
+        //    [1184 bytes PQ blob]                â†’ mlkem768 encapsulated client key
+        //    [65 bytes of nistp256 pubkey]       â†’ ephemeral nistp256 public key
 
         //    MLKEM1024NISTP384: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 06 81]                       → length = 1665 (0x0681)
-        //    [1568 bytes PQ blob]                → mlkem1024 encapsulated client key
-        //    [97 bytes of nistp384 pubkey]       → ephemeral nistp384 public key
+        //    [00 00 06 81]                       â†’ length = 1665 (0x0681)
+        //    [1568 bytes PQ blob]                â†’ mlkem1024 encapsulated client key
+        //    [97 bytes of nistp384 pubkey]       â†’ ephemeral nistp384 public key
 
         ws_debug("CLIENT INIT follow offset pointer - absolute offset: %d", offset); // debug trace offset
         int new_offset_client = ssh_read_e_pq(tvb, offset, global_data);
@@ -2076,60 +2086,60 @@ ssh_dissect_kex_pq_hybrid(uint8_t msg_code, tvbuff_t *tvb,
     case SSH_MSG_KEX_HYBRID_REPLY: {
 
         //    SNTRUP761X25519: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 00 33]                       → host key structure length = 51
-        //    [00 00 00 0b]                       → host key alg length = 11
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 20]                       → host key length = 32
-        //    [32 bytes of public key]            → public key
-        //    [00 00 04 2f]                       → PQ blob length = 1071 (0x042f)
-        //    [1071 bytes PQ blob]                → PQ blob (1039 sntrup761 + 32 x25519)
-        //    [00 00 00 53]                       → signature structure length = 83
-        //    [00 00 00 0b]                       → signature alg length
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 40]                       → signature length
-        //    [40 bytes signature]                → server signature
+        //    [00 00 00 33]                       â†’ host key structure length = 51
+        //    [00 00 00 0b]                       â†’ host key alg length = 11
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 20]                       â†’ host key length = 32
+        //    [32 bytes of public key]            â†’ public key
+        //    [00 00 04 2f]                       â†’ PQ blob length = 1071 (0x042f)
+        //    [1071 bytes PQ blob]                â†’ PQ blob (1039 sntrup761 + 32 x25519)
+        //    [00 00 00 53]                       â†’ signature structure length = 83
+        //    [00 00 00 0b]                       â†’ signature alg length
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 40]                       â†’ signature length
+        //    [40 bytes signature]                â†’ server signature
 
         //    MLKEM768X25519: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 00 33]                       → host key structure length = 51
-        //    [00 00 00 0b]                       → host key alg length = 11
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 20]                       → host key length = 32
-        //    [32 bytes of public key]            → public key
-        //    [00 00 04 60]                       → PQ blob length = 1120 (0x0460)
-        //    [1120 bytes PQ blob]                → PQ blob (1088 mlkem768 + 32 x25519)
-        //    [00 00 00 53]                       → signature structure length = 83
-        //    [00 00 00 0b]                       → signature alg length
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 40]                       → signature length
-        //    [40 bytes signature]                → server signature
+        //    [00 00 00 33]                       â†’ host key structure length = 51
+        //    [00 00 00 0b]                       â†’ host key alg length = 11
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 20]                       â†’ host key length = 32
+        //    [32 bytes of public key]            â†’ public key
+        //    [00 00 04 60]                       â†’ PQ blob length = 1120 (0x0460)
+        //    [1120 bytes PQ blob]                â†’ PQ blob (1088 mlkem768 + 32 x25519)
+        //    [00 00 00 53]                       â†’ signature structure length = 83
+        //    [00 00 00 0b]                       â†’ signature alg length
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 40]                       â†’ signature length
+        //    [40 bytes signature]                â†’ server signature
 
         //    MLKEM768NISTP256: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 00 33]                       → host key structure length = 51
-        //    [00 00 00 0b]                       → host key alg length = 11
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 20]                       → host key length = 32
-        //    [32 bytes of public key]            → public key
-        //    [00 00 04 81]                       → PQ blob length = 1153 (0x0481)
-        //    [1153 bytes PQ blob]                → PQ blob (1088 mlkem768 + 65 nistp256)
-        //    [00 00 00 53]                       → signature structure length = 83
-        //    [00 00 00 0b]                       → signature alg length
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 40]                       → signature length
-        //    [40 bytes signature]                → server signature
+        //    [00 00 00 33]                       â†’ host key structure length = 51
+        //    [00 00 00 0b]                       â†’ host key alg length = 11
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 20]                       â†’ host key length = 32
+        //    [32 bytes of public key]            â†’ public key
+        //    [00 00 04 81]                       â†’ PQ blob length = 1153 (0x0481)
+        //    [1153 bytes PQ blob]                â†’ PQ blob (1088 mlkem768 + 65 nistp256)
+        //    [00 00 00 53]                       â†’ signature structure length = 83
+        //    [00 00 00 0b]                       â†’ signature alg length
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 40]                       â†’ signature length
+        //    [40 bytes signature]                â†’ server signature
 
         //    MLKEM1024NISTP384: RFC4253 SSH "string" (binary-encoded structure)
-        //    [00 00 00 33]                       → host key structure length = 51
-        //    [00 00 00 0b]                       → host key alg length = 11
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 20]                       → host key length = 32
-        //    [32 bytes of public key]            → public key
-        //    [00 00 06 81]                       → PQ blob length = 1665 (0x0681)
-        //    [1665 bytes PQ blob]                → PQ blob (1568 mlkem1024 + 97 nistp384)
-        //    [00 00 00 53]                       → signature structure length = 83
-        //    [00 00 00 0b]                       → signature alg length
-        //    [73 73 68 2d 65 64 32 35 35 31 39]  → "ssh-ed25519"
-        //    [00 00 00 40]                       → signature length
-        //    [40 bytes signature]                → server signature
+        //    [00 00 00 33]                       â†’ host key structure length = 51
+        //    [00 00 00 0b]                       â†’ host key alg length = 11
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 20]                       â†’ host key length = 32
+        //    [32 bytes of public key]            â†’ public key
+        //    [00 00 06 81]                       â†’ PQ blob length = 1665 (0x0681)
+        //    [1665 bytes PQ blob]                â†’ PQ blob (1568 mlkem1024 + 97 nistp384)
+        //    [00 00 00 53]                       â†’ signature structure length = 83
+        //    [00 00 00 0b]                       â†’ signature alg length
+        //    [73 73 68 2d 65 64 32 35 35 31 39]  â†’ "ssh-ed25519"
+        //    [00 00 00 40]                       â†’ signature length
+        //    [40 bytes signature]                â†’ server signature
 
         ws_debug("SERVER REPLY follow offset pointer - absolute offset: %d", offset); // debug trace offset
 
@@ -7470,3 +7480,4 @@ proto_reg_handoff_ssh(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

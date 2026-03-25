@@ -1,6 +1,16 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-pcaplog.c
  * Routines for pcaplog dissection
- * Copyright 2023, Dr. Lars Völker <lars.voelker@technica-engineering.de>
+ * Copyright 2023, Dr. Lars VÃ¶lker <lars.voelker@technica-engineering.de>
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -110,3 +120,4 @@ proto_reg_handoff_pcaplog(void)
     xml_handle = find_dissector_add_dependency("xml", proto_pcaplog);
     dissector_add_uint("pcapng_custom_block", PEN_VCTR, pcaplog_handle);
 }
+

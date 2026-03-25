@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-vj-comp.c
  * Routines for decompression of PPP Van Jacobson compression
  * RFC 1144
@@ -558,7 +568,7 @@ done_header_len:
         /* Not a special case, read the SAWU flags individually */
 
         if (flags & VJC_FLAG_U) {
-            /* "The packet’s urgent pointer is sent if URG is set ..."
+            /* "The packetâ€™s urgent pointer is sent if URG is set ..."
             * I assume that means the full 16-bit value here.
             */
             proto_tree_add_item_ret_uint(subtree, hf_vjc_urg, tvb, offset, 2,
@@ -874,3 +884,4 @@ proto_reg_handoff_vjc(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

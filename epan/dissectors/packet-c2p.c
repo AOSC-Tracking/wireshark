@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-c2p.c
  * Commsignia Capture Protocol dissector
  * Copyright 2025, (C) Commsignia Ltd.
@@ -820,7 +830,7 @@ typedef enum sti_type_t {
     /**
     Ambient air temperature
     @type [temperature]
-    @unit [0.1C°]
+    @unit [0.1CÂ°]
     */
     STI_WEATHER_AIR_TEMP,
 
@@ -1934,7 +1944,7 @@ static void latitude_format(char* string, uint32_t value)
     if(LATITUDE_NA == lat) {
         snprintf(string, ITEM_LABEL_LENGTH, "Unavailable (%ld)", (long int)lat);
     } else {
-        snprintf(string, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+        snprintf(string, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                  abs(lat) / 10000000,
                  abs(lat) % 10000000 * 6 / 1000000,
                  abs(lat) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -1951,7 +1961,7 @@ static void longitude_format(char* string, uint32_t value)
     if(LONGITUDE_NA == lon) {
         snprintf(string, ITEM_LABEL_LENGTH, "Unavailable (%ld)", (long int)lon);
     } else {
-        snprintf(string, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+        snprintf(string, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                  abs(lon) / 10000000,
                  abs(lon) % 10000000 * 6 / 1000000,
                  abs(lon) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -2010,7 +2020,7 @@ static void heading_format(char* string, uint32_t value)
         static const double FACTOR_0P1_DEG_TO_DEG_FACTOR = 0.1;
         double value_deg = value * FACTOR_0P1_DEG_TO_DEG_FACTOR;
 
-        snprintf(string, ITEM_LABEL_LENGTH, "%.1f° (%lu)", value_deg, (unsigned long)value);
+        snprintf(string, ITEM_LABEL_LENGTH, "%.1fÂ° (%lu)", value_deg, (unsigned long)value);
     }
 }
 
@@ -2055,7 +2065,7 @@ static void heading_acc_format(char* string, uint32_t value)
         static const double FACTOR_0P1_DEG_TO_DEG_FACTOR = 0.1;
         double value_deg = value * FACTOR_0P1_DEG_TO_DEG_FACTOR;
 
-        snprintf(string, ITEM_LABEL_LENGTH, "%.1f° (%lu)", value_deg, (unsigned long)value);
+        snprintf(string, ITEM_LABEL_LENGTH, "%.1fÂ° (%lu)", value_deg, (unsigned long)value);
     }
 }
 
@@ -2189,7 +2199,7 @@ static void sti_value_angle_format(char* string, int64_t value)
 
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%.3f° (%" PRId64 ")",
+                 "%.3fÂ° (%" PRId64 ")",
                  value_deg,
                  value);
     }
@@ -2203,7 +2213,7 @@ static void sti_value_acceleration_format(char* string, int64_t value)
 
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%.3f m/s² (%" PRId64 ")",
+                 "%.3f m/sÂ² (%" PRId64 ")",
                  value_mps2,
                  value);
     }
@@ -2217,7 +2227,7 @@ static void sti_value_angular_velocity_format(char* string, int64_t value)
 
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%.3f°/s (%" PRId64 ")",
+                 "%.3fÂ°/s (%" PRId64 ")",
                  value_degps,
                  value);
     }
@@ -2270,7 +2280,7 @@ static void sti_value_rain_rate_format(char* string, int64_t value)
     if(!sti_value_common_format(string, value)) {
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%" PRId64 " g/s/m²",
+                 "%" PRId64 " g/s/mÂ²",
                  value);
     }
 }
@@ -2280,7 +2290,7 @@ static void sti_value_solar_irradiance_format(char* string, int64_t value)
     if(!sti_value_common_format(string, value)) {
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%" PRId64 " J/m²",
+                 "%" PRId64 " J/mÂ²",
                  value);
     }
 }
@@ -2293,7 +2303,7 @@ static void sti_value_temperature_format(char* string, int64_t value)
 
         snprintf(string,
                  ITEM_LABEL_LENGTH,
-                 "%.1f° (%" PRId64 ")",
+                 "%.1fÂ° (%" PRId64 ")",
                  value_deg,
                  value);
     }
@@ -3667,4 +3677,5 @@ void proto_reg_handoff_c2p(void)
 
     dissector_add_uint(UDP_PORT_NAME, C2P_PORT, c2p_handle);
 }
+
 

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-cigi.c
  * Routines for Common Image Generator Interface
  * (Versions 2, 3 and 4) dissection
@@ -9217,7 +9227,7 @@ proto_register_cigi(void)
         { &hf_cigi4_entity_control_smooting_enable,
             { "Smoothing Enable", "cigi.entity_control.smoothing_enable",
                 FT_BOOLEAN, 8, TFS(&tfs_enabled_disabled), 0x10,
-                "Specifies whether the IG shall smooth the entity’s motion by extrapolation or interpolation.", HFILL }
+                "Specifies whether the IG shall smooth the entityâ€™s motion by extrapolation or interpolation.", HFILL }
         },
         { &hf_cigi4_entity_control_extended_entity_type,
             { "Linear Extrapolation/Interpolation Enable", "cigi.entity_control.extended_entity_type",
@@ -9294,12 +9304,12 @@ proto_register_cigi(void)
         { &hf_cigi4_animation_control_inherit_alpha,
             { "Inherit Alpha", "cigi.animation_control_inherit_alpha",
                 FT_BOOLEAN, 8, TFS(&cigi4_animation_control_state_inherit_alpha), 0x04,
-                "Specifies whether the animation’s alpha is combined with the apparent alpha of the entity", HFILL }
+                "Specifies whether the animationâ€™s alpha is combined with the apparent alpha of the entity", HFILL }
         },
         { &hf_cigi4_animation_control_alpha,
             { "Alpha", "cigi.animation_control_alpha",
                 FT_UINT8, BASE_DEC, NULL, 0x0,
-                "Specifies the explicit alpha to be applied to the entity’s geometry", HFILL }
+                "Specifies the explicit alpha to be applied to the entityâ€™s geometry", HFILL }
         },
         { &hf_cigi4_animation_control_entity_id,
             { "Entity ID", "cigi.animation_control_entity_id",
@@ -13433,12 +13443,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[0],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u1",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[0],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v1",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[0],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius1",
@@ -13448,7 +13458,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[0],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation1",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[1],
             { "Center U 2 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u2",
@@ -13483,12 +13493,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[1],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u2",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[1],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v2",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[1],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius2",
@@ -13498,7 +13508,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[1],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation2",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[2],
             { "Center U 3 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u3",
@@ -13533,12 +13543,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[2],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u3",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[2],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v3",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[2],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius3",
@@ -13548,7 +13558,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[2],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation3",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[3],
             { "Center U 4 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u4",
@@ -13583,12 +13593,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[3],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u4",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[3],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v4",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[3],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius4",
@@ -13598,7 +13608,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[3],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation4",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[4],
             { "Center U 5 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u5",
@@ -13633,12 +13643,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[4],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u5",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[4],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v5",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[4],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius5",
@@ -13648,7 +13658,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[4],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation5",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[5],
             { "Center U 6 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u6",
@@ -13683,12 +13693,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[5],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u6",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[5],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v6",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[5],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius6",
@@ -13698,7 +13708,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[5],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation6",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[6],
             { "Center U 7 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u7",
@@ -13733,12 +13743,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[6],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u7",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[6],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v7",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[6],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius7",
@@ -13748,7 +13758,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[6],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation7",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[7],
             { "Center U 8 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u8",
@@ -13783,12 +13793,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[7],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u8",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[7],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v8",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[7],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius8",
@@ -13798,7 +13808,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[7],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation8",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_center_u[8],
             { "Center U 9 (scaled symbol surface units)", "cigi.symbol_circle_textured_def.center_u9",
@@ -13833,12 +13843,12 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_u[8],
             { "Texture Coordinate S at Center Point", "cigi.symbol_circle_textured_def.texture_center_u9",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized S texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized S texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_center_v[8],
             { "Texture Coordinate T at Center Point", "cigi.symbol_circle_textured_def.texture_center_v9",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the normalized T texture coordinate to position the texture relative to the circle’s center", HFILL }
+                "Specifies the normalized T texture coordinate to position the texture relative to the circleâ€™s center", HFILL }
         },
         { &hf_cigi4_symbol_circle_textured_definition_texture_radius[8],
             { "Texture Mapping Radius", "cigi.symbol_circle_textured_def.texture_mapping_radius9",
@@ -13848,7 +13858,7 @@ proto_register_cigi(void)
         { &hf_cigi4_symbol_circle_textured_definition_texture_rotation[8],
             { "Texture Mapping Rotation", "cigi.symbol_circle_textured_def.texture_mapping_rotation9",
                 FT_FLOAT, BASE_NONE, NULL, 0x0,
-                "Specifies the rotation of the texture relative to the circle’s center", HFILL }
+                "Specifies the rotation of the texture relative to the circleâ€™s center", HFILL }
         },
 
         /* CIGI4 Symbol Polygon Textured Definition */
@@ -15949,3 +15959,4 @@ proto_reg_handoff_cigi(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

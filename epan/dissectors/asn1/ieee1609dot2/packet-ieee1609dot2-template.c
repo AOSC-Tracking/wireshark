@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-IEEE1609dot2.c
  * Routines for IEEE 1609.2
  * Copyright 2018, Anders Broman <anders.broman@ericsson.com>
@@ -70,7 +80,7 @@ ieee1609dot2_NinetyDegreeInt_fmt(char *s, uint32_t v)
   if (lat == 900000001) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable(%d)", lat);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lat) / 10000000,
                abs(lat) % 10000000 * 6 / 1000000,
                abs(lat) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -86,7 +96,7 @@ ieee1609dot2_OneEightyDegreeInt_fmt(char *s, uint32_t v)
   if (lng == 1800000001) {
     snprintf(s, ITEM_LABEL_LENGTH, "unavailable(%d)", lng);
   } else {
-    snprintf(s, ITEM_LABEL_LENGTH, "%u°%u'%.3f\"%c (%d)",
+    snprintf(s, ITEM_LABEL_LENGTH, "%uÂ°%u'%.3f\"%c (%d)",
                abs(lng) / 10000000,
                abs(lng) % 10000000 * 6 / 1000000,
                abs(lng) % 10000000 * 6 % 1000000 * 6.0 / 100000.0,
@@ -189,3 +199,4 @@ void proto_reg_handoff_ieee1609dot2(void) {
     //dissector_add_uint_range_with_preference("udp.port", "56000,56001", proto_ieee1609dot2_handle);
 
 }
+

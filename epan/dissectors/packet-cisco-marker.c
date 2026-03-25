@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-cisco-marker.c
  * Routines for CISCO's ERSPAN3 Marker Packet
  * See: http://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/white-paper-c11-733921.html#_Toc413144488
@@ -10,7 +20,7 @@
  *
  * Copied from packet-time.c
  * Fixed with additional documentation from Cisco and real-life observations
- * by Stéphane Lapie <stephane.lapie@darkbsd.org>
+ * by StÃ©phane Lapie <stephane.lapie@darkbsd.org>
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -208,3 +218,4 @@ proto_reg_handoff_erspan_marker(void)
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

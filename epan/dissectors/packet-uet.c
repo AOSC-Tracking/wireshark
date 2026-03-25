@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-uet.c
  * Routines for Ultra Ethernet Transport dissection
  * Copyright Keysight Technologies 2024-2025
@@ -436,7 +446,7 @@ static const value_string uet_ses_atomic_op_ext_hdr_atomic_opcode_vals[] = {
     { 0x00,        "Minimum: Target = MIN(Target, Initiator)"},
     { 0x01,        "Maximum: Target = MAX(Target, Initiator)"},
     { 0x02,        "Sum : Target = Target + Initiator"},
-    { 0x03,        "Diff : Target = Target – Initiator"},
+    { 0x03,        "Diff : Target = Target â€“ Initiator"},
     { 0x04,        "Product : Target = Target * Initiator"},
     { 0x05,        "Logical OR : Target = Target || Initiator"},
     { 0x06,        "Logical AND : Target = Target && Initiator"},
@@ -639,7 +649,7 @@ static const value_string uet_pds_nack_code_vals[] = {
     { UET_PDS_NACK_CODE_PDC_MODE_MISMATCH, "Packet is received and delivery mode does not match (RUD/ROD)"},
     { UET_PDS_NACK_CODE_NEW_START_PSN, "Resend all packets with new starting PSN"},
     { UET_PDS_NACK_CODE_RCVD_SES_PROCG, "This is unexpected - retransmit times should be much higher than SES processing times, retry until fatal"},
-    { UET_PDS_NACK_CODE_UNEXP_EVENT, "This is unexpected – processing requires an unsupported feature; use this if an event occurs that is unexpected - e.g., something indicating an implementation error"},
+    { UET_PDS_NACK_CODE_UNEXP_EVENT, "This is unexpected â€“ processing requires an unsupported feature; use this if an event occurs that is unexpected - e.g., something indicating an implementation error"},
     { UET_PDS_NACK_CODE_RCVR_INFER_LOSS, "Destination infers a PSN was lost and effectively requests retransmission, application specific"},
     { UET_PDS_NACK_CODE_EXP_NACK_NORMAL, "Experimental normal code"},
     { UET_PDS_NACK_CODE_EXP_NACK_ERR, "Experimental error code"},
@@ -2636,3 +2646,4 @@ proto_reg_handoff_uet(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

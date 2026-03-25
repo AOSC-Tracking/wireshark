@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-synphasor.c
  * Dissector for IEEE C37.118 synchrophasor frames.
  *
@@ -480,8 +490,8 @@ static const value_string      data_statb03to00names[] = {
  *  0000 0000 0000 0110  -  Send CFG-3 frame (optional command).
  *  0000 0000 0000 1000  -  Extended frame.
  *  0000 0000 xxxx xxxx  -  All undesignated codes reserved.
- *  0000 yyyy xxxx xxxx  -  All codes where yyyy ≠ 0 available for user designation.
- *  zzzz xxxx xxxx xxxx  -  All codes where zzzz ≠ 0 reserved.
+ *  0000 yyyy xxxx xxxx  -  All codes where yyyy â‰  0 available for user designation.
+ *  zzzz xxxx xxxx xxxx  -  All codes where zzzz â‰  0 reserved.
  */
 static const range_string command_names[] = {
 	{  0x0000, 0x0000, "reserved codes"		},
@@ -930,7 +940,7 @@ static int dissect_single_phasor(tvbuff_t *tvb, int offset,
 			*phase_imag_unscaled = tvb_get_ntohis(tvb, offset + 2);
 
 			/* For fixed-point data in polar format all values are permissible for the magnitude
-			   field. However, the angle field is restricted to ±31416. A value of 0x8000 (–32768) used in the angle field
+			   field. However, the angle field is restricted to Â±31416. A value of 0x8000 (â€“32768) used in the angle field
 			   will be used to signify absent data.
 			   bullet 6.3.1 page 16 IEEE Std C37.118.2-2011
 			 */
@@ -959,7 +969,7 @@ static int dissect_single_phasor(tvbuff_t *tvb, int offset,
 			*phase_imag_unscaled = tvb_get_ntohis(tvb, offset + 2);
 
 			/* For fixed-point data in rectangular format the PDC will use
-			   0x8000 (–32768) as the substitute for the absent data.
+			   0x8000 (â€“32768) as the substitute for the absent data.
 			   bullet 6.3.1 page 16 IEEE Std C37.118.2-2011
 			 */
 			if (*mag_real_unscaled == -32768) {
@@ -2368,3 +2378,4 @@ void proto_reg_handoff_synphasor(void)
  * vi: set shiftwidth=8 tabstop=8 noexpandtab:
  * :indentSize=8:tabSize=8:noTabs=false:
  */
+

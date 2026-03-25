@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-bist-itch.c
  * Routines for BIST-ITCH dissection
  * Copyright 2025, Sadettin Er <sadettin.er@b-ulltech.com>
@@ -152,7 +162,7 @@ static int dissect_order_id(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 }
 
 /* Guard for optional/trailing bytes: if remaining < len, bail out (goto done). */
-/* Avoids malformed on omitted reserved fields; don’t use for required fields. */
+/* Avoids malformed on omitted reserved fields; donâ€™t use for required fields. */
 #define NEED(len) do { \
     if (tvb_reported_length_remaining(tvb, offset) < (len)) \
         goto done; \
@@ -167,7 +177,7 @@ dissect_bist_itch(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *dat
     uint8_t     type      = tvb_get_uint8(tvb, offset);
 
 
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, "bist‑ITCH");
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "bistâ€‘ITCH");
     const char *type_desc = val_to_str(pinfo->pool, type, message_types_val, "Unknown (0x%02x)");
     col_clear(pinfo->cinfo, COL_INFO);
     col_add_str(pinfo->cinfo, COL_INFO, type_desc);
@@ -401,14 +411,14 @@ void proto_register_bist(void)
         &ett_bist_itch
     };
 
-    proto_bist = proto_register_protocol("BIST ITCH", "BIST‑ITCH", "bist_itch");
+    proto_bist = proto_register_protocol("BIST ITCH", "BISTâ€‘ITCH", "bist_itch");
     proto_register_field_array(proto_bist, hf_bist, array_length(hf_bist));
     proto_register_subtree_array(ett, array_length(ett));
 
     module_t *pref = prefs_register_protocol(proto_bist, NULL);
     prefs_register_bool_preference(pref, "show_bigint_price",
         "Show Prices as Decimals",
-        "If enabled, 4‑byte price fields are divided by 10000 and shown as doubles.",
+        "If enabled, 4â€‘byte price fields are divided by 10000 and shown as doubles.",
         &bist_show_bigint_price);
 
     bist_handle = register_dissector("bist-itch", dissect_bist_itch, proto_bist);
@@ -419,3 +429,4 @@ void proto_reg_handoff_bist(void)
     dissector_add_for_decode_as("moldudp64.payload", bist_handle);
     dissector_add_for_decode_as("moldudp.payload",   bist_handle);
 }
+

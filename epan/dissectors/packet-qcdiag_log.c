@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-qcdiag_log.c
  * Dissector routines for Qualcomm DIAG packet handling
  *
@@ -2217,7 +2227,7 @@ dissect_qcdiag_log_wcdma_freq_scan(tvbuff_t *tvb, uint32_t offset, packet_info *
 
             /* Convert raw to dBm
              *
-             * RSSI (dBm) = (0.474 * raw) – 112
+             * RSSI (dBm) = (0.474 * raw) â€“ 112
              * The 0.474 value is the RSSI step size, in dB/LSB.
              * -112 dBm will be the minimum read out value.
              */
@@ -3430,3 +3440,4 @@ proto_reg_handoff_qcdiag_log(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

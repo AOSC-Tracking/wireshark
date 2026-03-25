@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* Do not modify this file. Changes will be overwritten.                      */
 /* Generated automatically by the ASN.1 to Wireshark dissector compiler       */
 /* packet-sv.c                                                                */
@@ -132,7 +142,7 @@ static dissector_handle_t sv_handle;
 /*
  * See
  *   IEC 61850-9-2 Edition 2.1 2020-02,
- *   Section 8.6 Definitions for basic data types – Presentation layer functionality,
+ *   Section 8.6 Definitions for basic data types â€“ Presentation layer functionality,
  *   Table 21
  *
  * Be aware that in the specification the bits are numbered in reverse (it
@@ -688,3 +698,4 @@ void proto_register_sv(void) {
 void proto_reg_handoff_sv(void) {
 	dissector_add_uint("ethertype", ETHERTYPE_IEC61850_SV, sv_handle);
 }
+

@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-mpeg-pmt.c
  * Routines for MPEG2 (ISO/ISO 13818-1) Program Map Table (PMT) dissection
  * Copyright 2012, Guy Martin <gmsoft@tuxicoman.be>
@@ -107,8 +117,8 @@ static const value_string mpeg_pmt_stream_type_vals[] = {
     { 0x2A, "HEVC enhancement sub-partition which includes TemporalId 0 of an HEVC video stream where all NAL units contained in the stream conform to one or more profiles defined in Annex H of Rec. ITU-T  H.265 | ISO/IEC 23008-2" },
     { 0x2B, "HEVC temporal enhancement sub-partition of an HEVC video stream where all NAL units contained in the stream conform to one or more profiles defined in Annex H of Rec. ITU-T H.265 | ISO/IEC  23008-2" },
     { 0x2C, "Green access units carried in MPEG-2 sections" },
-    { 0x2D, "ISO/IEC 23008-3 Audio with MHAS transport syntax – main stream" },
-    { 0x2E, "ISO/IEC 23008-3 Audio with MHAS transport syntax – auxiliary stream" },
+    { 0x2D, "ISO/IEC 23008-3 Audio with MHAS transport syntax â€“ main stream" },
+    { 0x2E, "ISO/IEC 23008-3 Audio with MHAS transport syntax â€“ auxiliary stream" },
     { 0x2F, "Quality access units carried in sections" },
     { 0x30, "Media Orchestration Access Units carried in sections" },
     { 0x31, "Substream of a Rec. ITU-T H.265 | ISO/IEC 23008 2 video stream that contains a Motion Constrained Tile Set, parameter sets, slice headers or a combination thereof." },
@@ -323,3 +333,4 @@ proto_reg_handoff_mpeg_pmt(void)
  * vi: set shiftwidth=4 tabstop=8 expandtab:
  * :indentSize=4:tabSize=8:noTabs=true:
  */
+

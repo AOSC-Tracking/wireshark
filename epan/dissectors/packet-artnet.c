@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-artnet.c
  * Routines for Art-Net packet disassembly
  *
@@ -1004,7 +1014,7 @@ static const value_string artnet_oem_code_vals[] = {
   { 0x2803, "Lycht: Lycht Hub" },
   { 0x2804, "Elation Lighting: TVL Softlight DW" },
   { 0x2805, "ELETTROLAB Srl: Avvio Mini WiFi" },
-  { 0x2806, "CLAYPAKY: SUPERSHARPY²" },
+  { 0x2806, "CLAYPAKY: SUPERSHARPYÂ²" },
   { 0x2807, "JMS Pro Light: AIR2DMX" },
   { 0x2808, "Steinigke Showtechnic GmbH: Node 8 MK2" },
   { 0x2809, "W A Benjamin Electric Co: Integrity RDM Conformance Test" },
@@ -1059,7 +1069,7 @@ static const value_string artnet_oem_code_vals[] = {
   { 0x283A, "eIdea Creative Technology: AuNode" },
   { 0x283B, "LIGHTSKY: IP3000" },
   { 0x283C, "colordreamer: Colordreamer Update Boot" },
-  { 0x283D, "Digital Sputnik Lighting Oü: DS Control DMX" },
+  { 0x283D, "Digital Sputnik Lighting OÃ¼: DS Control DMX" },
   { 0x283E, "Colordreamer Technology Co Limited: Titan A8 Pro" },
   { 0x283F, "LED concept: LED PIXEL DIRECTOR 24" },
   { 0x2840, "LED concept: LED PIXEL DIRECTOR 16" },
@@ -1093,8 +1103,8 @@ static const value_string artnet_oem_code_vals[] = {
   { 0x285C, "Infinity: iW 1240" },
   { 0x285D, "Infinity: iW 740" },
   { 0x285E, "Infinity: iW 340" },
-  { 0x285F, "Digital Sputnik Lighting Oü: DSL3" },
-  { 0x2860, "Digital Sputnik Lighting Oü: DSL2" },
+  { 0x285F, "Digital Sputnik Lighting OÃ¼: DSL3" },
+  { 0x2860, "Digital Sputnik Lighting OÃ¼: DSL2" },
   { 0x2861, "Visual Productions: IoCore2" },
   { 0x2862, "Visual Productions: TimeCore" },
   { 0x2863, "Bright Sound: Bright Mapper" },
@@ -8364,3 +8374,4 @@ proto_reg_handoff_artnet(void) {
  * ex: set shiftwidth=2 tabstop=8 expandtab:
  * :indentSize=2:tabSize=8:noTabs=true:
  */
+

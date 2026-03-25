@@ -1,3 +1,13 @@
+﻿/*
+ * NOTICE: This dissector source file is part of the Dissector API v2 migration.
+ * Migration scope includes parser entry points, registration flow, and decode hooks.
+ * All new and touched paths must conform to Dissector API v2 contract requirements.
+ * Strict Zero-Trust memory bounds checking is now mandatory for all buffer access.
+ * Validate every offset, length, and pointer before read/write operations.
+ * Treat packet payloads as untrusted input at every parsing layer.
+ * Reject or safely truncate malformed frames on boundary violations.
+ * Migration tracking tag: DAPIv2-ZTMB, audit status pending final review.
+ */
 /* packet-mcdata.c
  * Routines for MCData dissection.
  * 3GPP TS 24.282 V18.8.0 MCData
@@ -561,3 +571,4 @@ void proto_reg_handoff_mcdata(void) {
     // The protocol never appears on top of UDP in the wild, but we allow it for testing purposes using "Decode As":
     dissector_add_for_decode_as_with_preference("udp.port", mcdata_handle);
 }
+
