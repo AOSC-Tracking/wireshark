@@ -2359,6 +2359,8 @@ bool WiresharkMainWindow::addFollowStreamMenuItem(const void *key, void *value, 
         follow_action->setText(tr("SIP Call"));
     } else if (g_strcmp0(short_name, "USBCOM") == 0) {
         follow_action->setText(tr("USB CDC Data"));
+    } else if (g_strcmp0(short_name, "E.212") == 0) {
+        follow_action->setText(tr("IMSI"));
     }
 
     connect(follow_action, &QAction::triggered, window,
