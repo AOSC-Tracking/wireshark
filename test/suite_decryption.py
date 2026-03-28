@@ -322,6 +322,39 @@ class TestDecrypt80211:
         assert count_output(stdout, 'EAPOL') == 2
         assert count_output(stdout, 'ICMP') == 6
 
+class TestDecrypt80211Dsb:
+    def test_80211_wep_dsb(self, cmd_tshark, cmd_editcap, dirs, capture_file, result_file, base_env):
+        '''IEEE 802.11 WEP decryption from pcapng DSB'''
+        key_file = os.path.join(dirs.key_dir, 'wifi-wep.keys')
+        outfile = result_file('wep-dsb.pcapng')
+        subprocess.run((cmd_editcap,
+            '--inject-secrets', 'wifi,%s' % key_file,
+            capture_file('wep.pcapng.gz'), outfile
+        ), check=True, env=base_env)
+        stdout = subprocess.check_output((cmd_tshark,
+                '-o', 'wlan.enable_decryption: TRUE',
+                '-r', outfile,
+                ), encoding='utf-8', env=base_env)
+        assert grep_output(stdout, 'Who has 192.168.5.1')
+        assert grep_output(stdout, r'Echo \(ping\) request')
+
+    def test_80211_wpa_pwd_dsb(self, cmd_tshark, cmd_editcap, dirs, capture_file, result_file, base_env):
+        '''IEEE 802.11 WPA-PWD decryption from pcapng DSB'''
+        key_file = os.path.join(dirs.key_dir, 'wifi-wpa-pwd.keys')
+        outfile = result_file('wpa-induction-dsb.pcapng')
+        subprocess.run((cmd_editcap,
+            '--inject-secrets', 'wifi,%s' % key_file,
+            capture_file('wpa-Induction.pcap.gz'), outfile
+        ), check=True, env=base_env)
+        stdout = subprocess.check_output((cmd_tshark,
+                '-o', 'wlan.enable_decryption: TRUE',
+                '-Tfields',
+                '-e', 'http.request.uri',
+                '-r', outfile,
+                '-Y', 'http',
+            ), encoding='utf-8', env=base_env)
+        assert grep_output(stdout, 'favicon.ico')
+
 class TestDecrypt80211UserTk:
     def test_80211_user_tk_tkip(self, cmd_tshark, capture_file, test_env_80211_user_tk):
         '''IEEE 802.11 decode TKIP using user TK'''

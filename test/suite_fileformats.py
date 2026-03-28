@@ -251,6 +251,20 @@ class TestFileFormatsPcapngDsb:
         assert dsb1_contents == dsb1_out
         assert dsb2_contents == dsb2_out
 
+    def test_pcapng_dsb_wifi(self, cmd_editcap, dirs, capture_file, result_file, check_pcapng_dsb_fields, base_env):
+        '''Insert a WiFi (802.11) DSB into a pcapng file.'''
+        key_file = os.path.join(dirs.key_dir, 'wifi-wpa-pwd.keys')
+        outfile = result_file('wep-dsb.pcapng')
+        subprocess.run((cmd_editcap,
+            '--inject-secrets', 'wifi,%s' % key_file,
+            capture_file('wep.pcapng.gz'), outfile
+        ), check=True, env=base_env)
+        with open(key_file, 'rb') as f:
+            keylog_contents = f.read()
+        check_pcapng_dsb_fields(outfile, (
+            (0x57694669, len(keylog_contents), keylog_contents),
+        ), env=base_env)
+
 class TestFileFormatMime:
     def test_mime_pcapng_gz(self, cmd_tshark, capture_file, test_env):
         '''Test that the full uncompressed contents is shown.'''
