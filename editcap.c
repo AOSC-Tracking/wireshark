@@ -180,6 +180,7 @@ static const struct {
     { "wg",     SECRETS_TYPE_WIREGUARD },
     { "opcua",  SECRETS_TYPE_OPCUA },
     { "esp",    SECRETS_TYPE_ESP },
+    { "wifi",   SECRETS_TYPE_IEEE_80211 },
 };
 
 static unsigned find_dct2000_real_data(const uint8_t *buf);
