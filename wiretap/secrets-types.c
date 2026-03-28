@@ -46,6 +46,8 @@ const char* secrets_type_description(uint32_t type)
             return "OPC UA Key Log";
         case SECRETS_TYPE_ESP:
             return "ESP SA Key";
+        case SECRETS_TYPE_IEEE_80211:
+            return "802.11 Key Log";
         default:
             return "Unknown";
     }
