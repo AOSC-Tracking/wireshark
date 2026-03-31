@@ -14,7 +14,11 @@
 
 #include <stdlib.h>
 
+#include <epan/addr_resolv.h>
+#include <epan/epan_dissect.h>
+#include <epan/follow.h>
 #include <epan/packet.h>
+#include <epan/tap.h>
 
 #include <wsutil/strtoi.h>
 #include <wsutil/array.h>
@@ -23,6 +27,8 @@
 #include "expert.h"
 
 void proto_register_e212(void);
+
+static int e212_imsi_follow_tap = -1;
 
 /*
  * Annexes to ITU Operational Bulletin
@@ -4439,10 +4445,17 @@ is_imsi_string_valid(const char *imsi_str)
 }
 
 void
-add_assoc_imsi_item(tvbuff_t *tvb _U_, proto_tree *tree, const char* imsi_str) {
+add_assoc_imsi_item(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, const char* imsi_str) {
     proto_item *item;
     item = proto_tree_add_string(tree, hf_e212_assoc_imsi, tvb, 0, 0, imsi_str);
     proto_item_set_generated(item);
+
+    if (have_tap_listener(e212_imsi_follow_tap)) {
+        WS_DEBUG_HERE("follow tap \n");
+        tap_queue_packet(e212_imsi_follow_tap, pinfo, tvb);
+    } else  {
+        WS_DEBUG_HERE("follow tap NOT \n");
+    }
 }
 
 
@@ -4513,6 +4526,44 @@ dissect_e212_utf8_imsi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int 
     dissect_e212_mcc_mnc_in_utf8_address(tvb, pinfo, subtree, offset);
 
     return imsi_str;
+}
+
+static char *e212_imsi_follow_conv_filter(epan_dissect_t *edt _U_, packet_info *pinfo _U_, unsigned *stream _U_, unsigned *sub_stream _U_)
+{
+    char *filter = NULL;
+
+    WS_DEBUG_HERE("e212 imsi follow conv \n");
+    filter = ws_strdup_printf("e212.assoc.imsi");
+
+    /* Extract e212.assoc.imsi from decoded tree in edt */
+/*
+    if (edt != NULL) {
+        int hfid = proto_registrar_get_id_byname("e212.assoc.imsi");
+        GPtrArray *gp = proto_find_first_finfo(edt->tree, hfid);
+        if (gp != NULL && gp->len != 0) {
+            filter = ws_strdup_printf("e212.assoc.imsi == \"%s\"", fvalue_get_string(((field_info *)gp->pdata[0])->value));
+        }
+        g_ptr_array_free(gp, true);
+    } else {
+        filter = ws_strdup_printf("e212.assoc.imsi");
+    }
+*/
+    return filter;
+}
+
+static char *e212_imsi_follow_index_filter(unsigned stream _U_, unsigned sub_stream _U_)
+{
+    return NULL;
+}
+
+static char *e212_imsi_follow_address_filter(address *src_addr _U_, address *dst_addr _U_, int src_port _U_, int dst_port _U_)
+{
+    return NULL;
+}
+
+static char *e212_port_to_display(wmem_allocator_t *allocator _U_, unsigned port _U_)
+{
+    return NULL;
 }
 
 /*
@@ -4695,6 +4746,16 @@ proto_register_e212(void)
     expert_e212 = expert_register_protocol(proto_e212);
     expert_register_field_array(expert_e212, ei, array_length(ei));
 
+    e212_imsi_follow_tap = register_tap("e212_imsi_follow");
+    register_follow_stream(proto_e212,
+                            "e212_imsi_follow",
+                            e212_imsi_follow_conv_filter,
+                            e212_imsi_follow_index_filter,
+                            e212_imsi_follow_address_filter,
+                            e212_port_to_display,
+                            follow_tvb_tap_listener,
+                            NULL,
+                            NULL);
 }
 
 /*
