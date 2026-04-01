@@ -910,7 +910,7 @@ void InfoBannerWidget::mouseMoveEvent(QMouseEvent *event)
     if ((btn.isValid() && btn.contains(event->pos())) || dotHitTest(event->pos()) >= 0) {
         setCursor(Qt::PointingHandCursor);
     } else {
-        setCursor(Qt::PointingHandCursor);
+        setCursor(Qt::ArrowCursor);
     }
     QFrame::mouseMoveEvent(event);
 }
