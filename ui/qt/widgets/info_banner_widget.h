@@ -27,6 +27,7 @@ class QJsonObject;
             BannerTips,
             BannerSeasonal,
     };
+    Q_DECLARE_METATYPE(BannerSlideType)
 
     struct BannerSlide {
             BannerSlideType type;
