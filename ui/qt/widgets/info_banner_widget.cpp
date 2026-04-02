@@ -29,7 +29,6 @@
 #ifdef Q_OS_MAC
 #include <QOperatingSystemVersion>
 #endif
-#include <QDebug>
 
 #include <ui/recent.h>
 #include <app/application_flavor.h>
@@ -116,7 +115,6 @@ InfoBannerWidget::InfoBannerWidget(QWidget *parent) :
 
 void InfoBannerWidget::startRotation()
 {
-    qDebug() << "Starting banner rotation with interval" << auto_advance_ms_ << "ms";
     if (!auto_advance_timer_->isActive())
         auto_advance_timer_->start(auto_advance_ms_);
 }
@@ -555,7 +553,7 @@ BannerSlide InfoBannerWidget::birthdaySlide()
 void InfoBannerWidget::advanceSlide()
 {
     if (slides_.isEmpty()) return;
-    qDebug() << "Advancing slide from" << current_slide_ + 1 << "of" << slides_.size();
+    
     int next = current_slide_ + 1;
     if (next >= static_cast<int>(slides_.size())) {
         // Cycle complete — advance per-type offsets and rebuild
