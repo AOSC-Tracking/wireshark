@@ -41,11 +41,11 @@ protected:
     virtual bool event(QEvent *event);
     virtual void resizeEvent(QResizeEvent *event);
     virtual void changeEvent(QEvent* event);
+    virtual QString getReleaseLabel();
 
 protected slots:
-    void on_recentLabel_clicked();
-    void on_captureLabel_clicked();
-    void on_helpLabel_clicked();
+    void on_openFileSectionLabel_clicked();
+    void on_captureSectionLabel_clicked();
 
 private:
     Ui::WelcomePage *welcome_ui_;
@@ -53,6 +53,9 @@ private:
     QString show_in_str_;
 
     SplashOverlay *splash_overlay_;
+
+    void updateSidebarLayout();
+
     // QListWidget doesn't activate items when the return or enter keys are pressed on macOS.
     // We may want to subclass it at some point.
     QListWidget *recent_files_;
@@ -79,9 +82,10 @@ private slots:
     void copyRecentPath();
     void removeRecentPath();
 
-    void on_interfaceFrame_showExtcapOptions(QString device_name, bool startCaptureOnClose);
-    void on_interfaceFrame_startCapture(QStringList);
+    void on_captureSectionInterfaceFrame_showExtcapOptions(QString device_name, bool startCaptureOnClose);
+    void on_captureSectionInterfaceFrame_startCapture(QStringList);
     void captureStarting();
+    void applySidebarPreferences();
 };
 
 #endif // WELCOME_PAGE_H
