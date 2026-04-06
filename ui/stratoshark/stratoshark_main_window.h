@@ -72,7 +72,6 @@ class PrintDialog;
 class FileSetDialog;
 class FilterDialog;
 class FunnelStatistics;
-class StratosharkWelcomePage;
 class PacketCommentDialog;
 class PacketList;
 class ProtoTree;
