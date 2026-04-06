@@ -12,6 +12,7 @@
 #include <epan/prefs.h>
 
 #include "ui/capture_globals.h"
+#include "ui/recent.h"
 #include "ui/urls.h"
 
 #include <wsutil/application_flavor.h>
@@ -54,13 +55,19 @@ WelcomePage::WelcomePage(QWidget *parent) :
 {
     welcome_ui_->setupUi(this);
 
+    setAccessibleName(tr("Welcome page"));
+    setAccessibleDescription(tr("The %1 welcome page provides access to recent files, capture interfaces, and learning resources.").arg(mainApp->applicationName()));
+
+    welcome_ui_->tipsSectionCard->setVisible(true);
+
     recent_files_ = welcome_ui_->recentList;
 
-    welcome_ui_->captureFilterComboBox->setEnabled(false);
+    welcome_ui_->captureSectionFilterComboBox->setEnabled(false);
 
-    welcome_ui_->mainWelcomeBanner->setText(tr("Welcome to %1").arg(mainApp->applicationName()));
+    welcome_ui_->titleSectionBannerLabel->setText(tr("Welcome to %1").arg(mainApp->applicationName()));
 
     updateStyleSheets();
+    applySidebarPreferences();
 
 
 #ifdef Q_OS_MAC
@@ -76,21 +83,29 @@ WelcomePage::WelcomePage(QWidget *parent) :
     connect(mainApp, &MainApplication::updateRecentCaptureStatus, this, &WelcomePage::updateRecentCaptures);
     connect(mainApp, &MainApplication::preferencesChanged, this, &WelcomePage::updateRecentCaptures);
     connect(mainApp, &MainApplication::appInitialized, this, &WelcomePage::appInitialized);
+    connect(mainApp, &MainApplication::preferencesChanged, this, &WelcomePage::applySidebarPreferences);
     connect(mainApp, &MainApplication::localInterfaceListChanged, this, &WelcomePage::interfaceListChanged);
 #ifdef HAVE_LIBPCAP
     connect(mainApp, &MainApplication::scanLocalInterfaces,
-            welcome_ui_->interfaceFrame, &InterfaceFrame::scanLocalInterfaces);
+            welcome_ui_->captureSectionInterfaceFrame, &InterfaceFrame::scanLocalInterfaces);
 #endif
-    connect(welcome_ui_->interfaceFrame, &InterfaceFrame::itemSelectionChanged,
-            welcome_ui_->captureFilterComboBox, &CaptureFilterCombo::interfacesChanged);
-    connect(welcome_ui_->interfaceFrame, &InterfaceFrame::typeSelectionChanged,
+    welcome_ui_->captureSectionInterfaceTypeButton->setAccessibleName(tr("Interface type filter"));
+    welcome_ui_->captureSectionInterfaceTypeButton->setAccessibleDescription(tr("Filters the capture source list by type. Shows how many sources are currently visible and how many are hidden by the active filter."));
+    welcome_ui_->captureSectionInterfaceFrame->setAccessibleName(tr("Capture sources"));
+    welcome_ui_->captureSectionInterfaceFrame->setAccessibleDescription(tr("Lists available capture sources. Select one or more to capture from."));
+    welcome_ui_->captureSectionFilterComboBox->setAccessibleName(tr("Capture filter"));
+    welcome_ui_->captureSectionFilterComboBox->setAccessibleDescription(tr("Enter a capture filter expression to limit which data is recorded during live capture."));
+
+    connect(welcome_ui_->captureSectionInterfaceFrame, &InterfaceFrame::itemSelectionChanged,
+            welcome_ui_->captureSectionFilterComboBox, &CaptureFilterCombo::interfacesChanged);
+    connect(welcome_ui_->captureSectionInterfaceFrame, &InterfaceFrame::typeSelectionChanged,
                     this, &WelcomePage::interfaceListChanged);
-    connect(welcome_ui_->interfaceFrame, &InterfaceFrame::itemSelectionChanged, this, &WelcomePage::interfaceSelected);
-    connect(welcome_ui_->captureFilterComboBox->lineEdit(), &QLineEdit::textEdited,
+    connect(welcome_ui_->captureSectionInterfaceFrame, &InterfaceFrame::itemSelectionChanged, this, &WelcomePage::interfaceSelected);
+    connect(welcome_ui_->captureSectionFilterComboBox->lineEdit(), &QLineEdit::textEdited,
             this, &WelcomePage::captureFilterTextEdited);
-    connect(welcome_ui_->captureFilterComboBox, &CaptureFilterCombo::captureFilterSyntaxChanged,
+    connect(welcome_ui_->captureSectionFilterComboBox, &CaptureFilterCombo::captureFilterSyntaxChanged,
             this, &WelcomePage::captureFilterSyntaxChanged);
-    connect(welcome_ui_->captureFilterComboBox, &CaptureFilterCombo::startCapture,
+    connect(welcome_ui_->captureSectionFilterComboBox, &CaptureFilterCombo::startCapture,
             this, &WelcomePage::captureStarting);
     connect(recent_files_, &QListWidget::itemActivated, this, &WelcomePage::openRecentItem);
     updateRecentCaptures();
@@ -105,12 +120,12 @@ WelcomePage::~WelcomePage()
 
 InterfaceFrame *WelcomePage::getInterfaceFrame()
 {
-    return welcome_ui_->interfaceFrame;
+    return welcome_ui_->captureSectionInterfaceFrame;
 }
 
 const QString WelcomePage::captureFilter()
 {
-    return welcome_ui_->captureFilterComboBox->currentText();
+    return welcome_ui_->captureSectionFilterComboBox->currentText();
 }
 
 void WelcomePage::setCaptureFilter(const QString capture_filter)
@@ -118,40 +133,32 @@ void WelcomePage::setCaptureFilter(const QString capture_filter)
     // capture_filter comes from the current filter in
     // CaptureInterfacesDialog. We need to find a good way to handle
     // multiple filters.
-    welcome_ui_->captureFilterComboBox->lineEdit()->setText(capture_filter);
+    welcome_ui_->captureSectionFilterComboBox->lineEdit()->setText(capture_filter);
 }
 
 void WelcomePage::interfaceListChanged()
 {
     QString btnText = tr("All interfaces shown");
-    if (welcome_ui_->interfaceFrame->interfacesHidden() > 0) {
+    if (welcome_ui_->captureSectionInterfaceFrame->interfacesHidden() > 0) {
         btnText = tr("%n interface(s) shown, %1 hidden", "",
-                     welcome_ui_->interfaceFrame->interfacesPresent())
-                .arg(welcome_ui_->interfaceFrame->interfacesHidden());
+                     welcome_ui_->captureSectionInterfaceFrame->interfacesPresent())
+                .arg(welcome_ui_->captureSectionInterfaceFrame->interfacesHidden());
     }
-    welcome_ui_->btnInterfaceType->setText(btnText);
-    welcome_ui_->btnInterfaceType->setMenu(welcome_ui_->interfaceFrame->getSelectionMenu());
+    welcome_ui_->captureSectionInterfaceTypeButton->setText(btnText);
+    welcome_ui_->captureSectionInterfaceTypeButton->setMenu(welcome_ui_->captureSectionInterfaceFrame->getSelectionMenu());
+}
+
+QString WelcomePage::getReleaseLabel()
+{
+    return tr("You are running Wireshark ");
 }
 
 void WelcomePage::setReleaseLabel()
 {
     // XXX Add a "check for updates" link?
     QString full_release;
-    QDate today = QDate::currentDate();
-    if ((today.month() == 4 && today.day() == 1) || (today.month() == 7 && today.day() == 14)) {
-        if (application_flavor_is_wireshark()) {
-            full_release = tr("You are sniffing the glue that holds the Internet together using Wireshark ");
-        } else {
-            full_release = tr("You are sniffing the glue that holds your system together using Stratoshark ");
-        }
-    } else {
-        if (application_flavor_is_wireshark()) {
-            full_release = tr("You are running Wireshark ");
-        } else {
-            full_release = tr("You are running Stratoshark ");
-        }
-    }
-    full_release += application_flavor_is_wireshark() ? get_ws_vcs_version_info() : get_ss_vcs_version_info();
+    full_release = getReleaseLabel();
+    full_release += application_flavor_is_stratoshark() ? get_ss_vcs_version_info() : get_ws_vcs_version_info();
     full_release += ".";
 #ifdef HAVE_SOFTWARE_UPDATE
     if (prefs.gui_update_enabled) {
@@ -164,25 +171,44 @@ void WelcomePage::setReleaseLabel()
     // external package manager? If so we could say so here. We could
     // also add a link to the download page.
 #endif
-    welcome_ui_->fullReleaseLabel->setText(full_release);
+    welcome_ui_->titleSectionVersionLabel->setText(full_release);
 }
 
 void WelcomePage::appInitialized()
 {
     setReleaseLabel();
+    applySidebarPreferences();
 
 #ifdef HAVE_LIBPCAP
-    welcome_ui_->captureFilterComboBox->lineEdit()->setText(global_capture_opts.default_options.cfilter);
+    welcome_ui_->captureSectionFilterComboBox->lineEdit()->setText(global_capture_opts.default_options.cfilter);
 #endif // HAVE_LIBPCAP
 
-    welcome_ui_->captureFilterComboBox->setEnabled(true);
+    welcome_ui_->captureSectionFilterComboBox->setEnabled(true);
 
     interfaceListChanged();
 
-    welcome_ui_->interfaceFrame->ensureSelectedInterface();
+    welcome_ui_->captureSectionInterfaceFrame->ensureSelectedInterface();
 
     delete splash_overlay_;
     splash_overlay_ = NULL;
+    welcome_ui_->tipsSectionCard->startRotation();
+}
+
+void WelcomePage::applySidebarPreferences()
+{
+    welcome_ui_->tipsSectionCard->setSlideTypeVisible(BannerEvents, recent.gui_welcome_page_sidebar_tips_events);
+    welcome_ui_->tipsSectionCard->setSlideTypeVisible(BannerSponsorship, recent.gui_welcome_page_sidebar_tips_sponsorship);
+    welcome_ui_->tipsSectionCard->setSlideTypeVisible(BannerTips, recent.gui_welcome_page_sidebar_tips_tips);
+    welcome_ui_->tipsSectionCard->setAutoAdvanceInterval(recent.gui_welcome_page_sidebar_tips_interval);
+    welcome_ui_->tipsSectionCard->setVisible(recent.gui_welcome_page_sidebar_tips_visible);
+
+    welcome_ui_->learnSectionCard->setVisible(recent.gui_welcome_page_sidebar_learn_visible);
+
+    // Hide the entire sidebar container when all sidebar widgets are disabled,
+    // so the main content area can expand to fill the full window width.
+    bool sidebar_visible = recent.gui_welcome_page_sidebar_tips_visible ||
+                           recent.gui_welcome_page_sidebar_learn_visible;
+    welcome_ui_->sidebarContainer->setVisible(sidebar_visible);
 }
 
 #ifdef HAVE_LIBPCAP
@@ -233,10 +259,10 @@ void WelcomePage::interfaceSelected()
     bool conflict = sf_pair.second;
 
     if (conflict) {
-        welcome_ui_->captureFilterComboBox->lineEdit()->clear();
-        welcome_ui_->captureFilterComboBox->setConflict(true);
+        welcome_ui_->captureSectionFilterComboBox->lineEdit()->clear();
+        welcome_ui_->captureSectionFilterComboBox->setConflict(true);
     } else {
-        welcome_ui_->captureFilterComboBox->lineEdit()->setText(user_filter);
+        welcome_ui_->captureSectionFilterComboBox->lineEdit()->setText(user_filter);
     }
 
     // Notify others (capture options dialog) that the selection has changed.
@@ -256,19 +282,19 @@ bool WelcomePage::event(QEvent *event)
     return QFrame::event(event);
 }
 
-void WelcomePage::on_interfaceFrame_showExtcapOptions(QString device_name, bool startCaptureOnClose)
+void WelcomePage::on_captureSectionInterfaceFrame_showExtcapOptions(QString device_name, bool startCaptureOnClose)
 {
     emit showExtcapOptions(device_name, startCaptureOnClose);
 }
 
-void WelcomePage::on_interfaceFrame_startCapture(QStringList ifaces)
+void WelcomePage::on_captureSectionInterfaceFrame_startCapture(QStringList ifaces)
 {
     emit startCapture(ifaces);
 }
 
 void WelcomePage::captureStarting()
 {
-    welcome_ui_->interfaceFrame->ensureSelectedInterface();
+    welcome_ui_->captureSectionInterfaceFrame->ensureSelectedInterface();
     emit startCapture(QStringList());
 }
 
@@ -334,9 +360,9 @@ void WelcomePage::updateRecentCaptures() {
         delete recent_files_->item(row);
     }
     if (recent_files_->count() > 0) {
-        welcome_ui_->openFrame->animatedShow();
+        welcome_ui_->openFrame->show();
     } else {
-        welcome_ui_->openFrame->animatedHide();
+        welcome_ui_->openFrame->hide();
     }
 }
 
@@ -349,14 +375,39 @@ void WelcomePage::resizeEvent(QResizeEvent *event)
 {
     if (splash_overlay_)
         splash_overlay_->resize(event->size());
-//    event->accept();
 
     QFrame::resizeEvent(event);
+
+    updateSidebarLayout();
+}
+
+void WelcomePage::updateSidebarLayout()
+{
+    int available = welcome_ui_->sidebarContainer->height();
+    if (available <= 0)
+        return;
+
+    // Sidebar content: InfoBanner + spacing(16) + LearnCard (expands to fill)
+    // Full:   360 + 16 + 240 = 616
+    // Medium: 360 + 16 + 112 = 488
+    const int kFullNeeded = 616;
+    const int kMediumNeeded = 488;
+
+    if (available >= kFullNeeded) {
+        welcome_ui_->learnSectionCard->setLinksCollapsed(false);
+        welcome_ui_->tipsSectionCard->setCompactMode(false);
+    } else if (available >= kMediumNeeded) {
+        welcome_ui_->learnSectionCard->setLinksCollapsed(true);
+        welcome_ui_->tipsSectionCard->setCompactMode(false);
+    } else {
+        welcome_ui_->learnSectionCard->setLinksCollapsed(true);
+        welcome_ui_->tipsSectionCard->setCompactMode(true);
+    }
 }
 
 void WelcomePage::setCaptureFilterText(const QString capture_filter)
 {
-    welcome_ui_->captureFilterComboBox->lineEdit()->setText(capture_filter);
+    welcome_ui_->captureSectionFilterComboBox->lineEdit()->setText(capture_filter);
     captureFilterTextEdited(capture_filter);
 }
 
@@ -368,7 +419,7 @@ void WelcomePage::changeEvent(QEvent* event)
         {
         case QEvent::LanguageChange:
             welcome_ui_->retranslateUi(this);
-            welcome_ui_->flavorBanner->setText(flavor_);
+            welcome_ui_->titleSectionFlavorLabel->setText(flavor_);
             interfaceListChanged();
             setReleaseLabel();
             break;
@@ -439,15 +490,11 @@ void WelcomePage::removeRecentPath()
     mainApp->removeRecentItem(cf_path);
 }
 
-void WelcomePage::on_captureLabel_clicked()
+void WelcomePage::on_captureSectionLabel_clicked()
 {
     mainApp->doTriggerMenuItem(MainApplication::CaptureOptionsDialog);
 }
 
-void WelcomePage::on_helpLabel_clicked()
-{
-    QDesktopServices::openUrl(QUrl(WS_DOCS_URL));
-}
 
 void WelcomePage::updateStyleSheets()
 {
@@ -484,7 +531,7 @@ void WelcomePage::updateStyleSheets()
                 )
             .arg(QColor(tango_aluminium_6).name())   // Text color
             .arg(QColor(tango_sky_blue_2).name());   // Background color
-    welcome_ui_->mainWelcomeBanner->setStyleSheet(banner_ss);
+    welcome_ui_->titleSectionBannerLabel->setStyleSheet(banner_ss);
 
     QString title_button_ss = QStringLiteral(
             "QLabel {"
@@ -502,7 +549,7 @@ void WelcomePage::updateStyleSheets()
     // Typical use cases are automated builds from wireshark.org and private,
     // not-for-redistribution packages.
     if (flavor_.isEmpty()) {
-        welcome_ui_->flavorBanner->hide();
+        welcome_ui_->titleSectionFlavorLabel->hide();
     } else {
         // If needed there are a couple of ways we can make this customizable.
         // - Add one or more classes, e.g. "note" or "warning" similar to
@@ -520,12 +567,11 @@ void WelcomePage::updateStyleSheets()
                 .arg("#2c4bc4"); // Background color. Matches capture start button.
         //            .arg(QColor(tango_butter_5).name());      // "Warning" background
 
-        welcome_ui_->flavorBanner->setText(flavor_);
-        welcome_ui_->flavorBanner->setStyleSheet(flavor_ss);
+        welcome_ui_->titleSectionFlavorLabel->setText(flavor_);
+        welcome_ui_->titleSectionFlavorLabel->setStyleSheet(flavor_ss);
     }
-    welcome_ui_->captureLabel->setStyleSheet(title_button_ss);
-    welcome_ui_->recentLabel->setStyleSheet(title_button_ss);
-    welcome_ui_->helpLabel->setStyleSheet(title_button_ss);
+    welcome_ui_->captureSectionLabel->setStyleSheet(title_button_ss);
+    welcome_ui_->openFileSectionLabel->setStyleSheet(title_button_ss);
 
     recent_files_->setStyleSheet(
             "QListWidget::item {"
@@ -540,15 +586,13 @@ void WelcomePage::updateStyleSheets()
             "}"
             );
 
-    // The helpLinks markup includes its own <style>...</style> section.
-    // Replacing it with a stylesheet and reapplying it like we do above
-    // doesn't work, but this does.
-    QString hl_text = welcome_ui_->helpLinks->text();
-    welcome_ui_->helpLinks->clear();
-    welcome_ui_->helpLinks->setText(hl_text);
+    welcome_ui_->tipsSectionCard->updateStyleSheets();
+
+    welcome_ui_->learnSectionCard->updateStyleSheets(
+            QColor(tango_aluminium_4), QColor(tango_sky_blue_4));
 }
 
-void WelcomePage::on_recentLabel_clicked()
+void WelcomePage::on_openFileSectionLabel_clicked()
 {
     mainApp->doTriggerMenuItem(MainApplication::FileOpenDialog);
 }
