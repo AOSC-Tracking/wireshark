@@ -32,6 +32,56 @@ if( NOT USE_REPOSITORY)
   pkg_check_modules(SINSP libsinsp)
 endif()
 
+function(_sinsp_find_link_library _output_var)
+  cmake_parse_arguments(SINSP_LIB "" "" "NAMES;DEBUG_NAMES;HINTS;DEBUG_HINTS;PATHS" ${ARGN})
+
+  find_library(_sinsp_release_library NO_CACHE
+    NAMES ${SINSP_LIB_NAMES}
+    HINTS ${SINSP_LIB_HINTS}
+    PATHS ${SINSP_LIB_PATHS}
+  )
+
+  if(_sinsp_release_library)
+    set(_sinsp_link_libraries ${${_output_var}})
+    if(WIN32)
+      set(_sinsp_debug_names ${SINSP_LIB_DEBUG_NAMES})
+      if(NOT _sinsp_debug_names)
+        set(_sinsp_debug_names ${SINSP_LIB_NAMES})
+      endif()
+
+      set(_sinsp_debug_hints ${SINSP_LIB_DEBUG_HINTS})
+      if(NOT _sinsp_debug_hints)
+        set(_sinsp_debug_hints ${SINSP_LIB_HINTS})
+      endif()
+
+      find_library(_sinsp_debug_library NO_CACHE
+        NAMES ${_sinsp_debug_names}
+        HINTS ${_sinsp_debug_hints}
+        PATHS ${SINSP_LIB_PATHS}
+      )
+
+      if(_sinsp_debug_library)
+        list(APPEND _sinsp_link_libraries
+          debug ${_sinsp_debug_library}
+          optimized ${_sinsp_release_library}
+        )
+      else()
+        list(APPEND _sinsp_link_libraries ${_sinsp_release_library})
+      endif()
+
+      unset(_sinsp_debug_names)
+      unset(_sinsp_debug_hints)
+      unset(_sinsp_debug_library)
+    else()
+      list(APPEND _sinsp_link_libraries ${_sinsp_release_library})
+    endif()
+
+    set(${_output_var} ${_sinsp_link_libraries} PARENT_SCOPE)
+    unset(_sinsp_link_libraries)
+    unset(_sinsp_release_library)
+  endif()
+endfunction()
+
 # Include both legacy (#include <sinsp.h>) and current (#include <libsinsp/sinsp.h>) paths for now.
 if(NOT SINSP_FOUND)
   # We're likely building on Windows since libsinsp and libscap ship with .pc modules.
@@ -61,20 +111,12 @@ if(NOT SINSP_FOUND)
   endif()
   unset(_scap_include_dir)
 
-  find_library(_sinsp_link_libs NO_CACHE
+  _sinsp_find_link_library(_sinsp_link_libs
     NAMES sinsp
-    HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib"
-    PATHS falcosecurity
-    /usr/lib
-    /usr/local/lib
+    HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
+    DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+    PATHS /usr/lib /usr/local/lib
   )
-
-if(WIN32)
-  find_library(_sinsp_debug_link_libs NO_CACHE
-    NAMES sinsp
-    HINTS "${SINSP_HINTS}/debug/lib"
-  )
-endif()
 
   if (NOT SINSP_VERSION)
     find_file(_sinsp_pkgconfig NO_CACHE
@@ -103,33 +145,13 @@ endif()
   )
 
   foreach(_scap_lib ${_scap_libs})
-    find_library(_lib NO_CACHE
+    _sinsp_find_link_library(_sinsp_link_libs
       NAMES ${_scap_lib}
-      HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib"
-      PATHS falcosecurity
-      /usr/lib
-      /usr/local/lib
+      HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
+      DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+      PATHS /usr/lib /usr/local/lib
     )
-    if (_lib)
-      list(APPEND _sinsp_link_libs ${_lib})
-      unset(_lib)
-    endif()
   endforeach()
-
-  if(WIN32)
-    set(_dep_debug_libs jsoncpp re2 tbb12_debug zlibstaticd)
-    foreach(_scap_lib ${_scap_libs} ${_dep_debug_libs})
-      find_library(_lib NO_CACHE
-        NAMES ${_scap_lib}
-        HINTS "${SINSP_HINTS}/debug/lib"
-        PATH_SUFFIXES falcosecurity
-      )
-      if (_lib)
-        list(APPEND _sinsp_debug_link_libs ${_lib})
-        unset(_lib)
-      endif()
-    endforeach()
-  endif()
 
   unset(_scap_libs)
   unset(_scap_lib)
@@ -147,29 +169,19 @@ endif()
     unset(_jsoncpp_include_dir)
   endif()
 
-  find_library(_jsoncpp_lib NO_CACHE
+  _sinsp_find_link_library(_sinsp_link_libs
     NAMES jsoncpp
     HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
-    PATHS
-    /usr/lib
-    /usr/local/lib
+    DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+    PATHS /usr/lib /usr/local/lib
   )
-  if (_jsoncpp_lib)
-    list(APPEND _sinsp_link_libs ${_jsoncpp_lib})
-    unset(_jsoncpp_lib)
-  endif()
 
-  find_library(_re2_lib NO_CACHE
+  _sinsp_find_link_library(_sinsp_link_libs
     NAMES re2
     HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
-    PATHS
-    /usr/lib
-    /usr/local/lib
+    DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+    PATHS /usr/lib /usr/local/lib
   )
-  if (_re2_lib)
-    list(APPEND _sinsp_link_libs ${_re2_lib})
-    unset(_re2_lib)
-  endif()
 
   find_path(_tbb_include_dir NO_CACHE
     NAMES tbb/tbb.h
@@ -183,17 +195,13 @@ endif()
     unset(_tbb_include_dir)
   endif()
 
-  find_library(_tbb_lib NO_CACHE
+  _sinsp_find_link_library(_sinsp_link_libs
     NAMES tbb tbb12
+    DEBUG_NAMES tbb12_debug
     HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
-    PATHS
-    /usr/lib
-    /usr/local/lib
+    DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+    PATHS /usr/lib /usr/local/lib
   )
-  if (_tbb_lib)
-    list(APPEND _sinsp_link_libs ${_tbb_lib})
-    unset(_tbb_lib)
-  endif()
 
   # This is terrible, but libsinsp/libscap doesn't support dynamic linking on Windows (yet).
   find_path(_zlib_include_dir NO_CACHE
@@ -208,32 +216,24 @@ endif()
     unset(_zlib_include_dir)
   endif()
 
-  find_library(_zlib_lib NO_CACHE
+  _sinsp_find_link_library(_sinsp_link_libs
     NAMES zlibstatic
+    DEBUG_NAMES zlibstaticd
     HINTS "${SINSP_LIBDIR}" "${SINSP_HINTS}/lib" "${SINSP_HINTS}/lib/falcosecurity"
-    PATHS
-    /usr/lib
-    /usr/local/lib
+    DEBUG_HINTS "${SINSP_HINTS}/debug/lib" "${SINSP_HINTS}/debug/lib/falcosecurity"
+    PATHS /usr/lib /usr/local/lib
   )
-  if (_zlib_lib)
-    list(APPEND _sinsp_link_libs ${_zlib_lib})
-    unset(_zlib_lib)
-  endif()
 
   if(_sinsp_include_dirs AND _sinsp_link_libs)
     list(REMOVE_DUPLICATES _sinsp_include_dirs)
     set(SINSP_INCLUDE_DIRS ${_sinsp_include_dirs} CACHE PATH "Paths to libsinsp and libscap headers")
-    # The Debug libraries link to MSVCRTD.lib on Windows, and so we need to
-    # track them separately there. We don't need to do that elsewhere.
-    if(WIN32)
-      set(SINSP_LINK_LIBRARIES $<IF:$<CONFIG:Debug>,${_sinsp_debug_link_libs},${_sinsp_link_libs}> CACHE PATH "Paths to libsinsp, libscap, etc.")
-    else()
-      set(SINSP_LINK_LIBRARIES ${_sinsp_link_libs} CACHE PATH "Paths to libsinsp, libscap, etc.")
-    endif()
+    # Use debug/optimized library pairs on Windows so multi-config generators
+    # pick the correct Falco libraries without expanding semicolon lists inside
+    # a generator expression.
+    set(SINSP_LINK_LIBRARIES ${_sinsp_link_libs} CACHE PATH "Paths to libsinsp, libscap, etc.")
     set(SINSP_FOUND 1)
     unset(_sinsp_include_dirs)
     unset(_sinsp_link_libs)
-    unset(_sinsp_debug_link_libs)
   endif()
 
 endif()
