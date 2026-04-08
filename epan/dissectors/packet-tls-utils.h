@@ -645,9 +645,10 @@ SslDecryptSession *ssl_get_session_by_cid(tvbuff_t *tvb, uint32_t offset);
 /** Retrieve a SslSession, creating it if it did not already exist.
  * @param conversation The SSL conversation.
  * @param tls_handle The dissector handle for SSL or DTLS.
+ * @param curr_layer_num The current protocol layer number (for nested TLS support).
  */
 extern SslDecryptSession *
-ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle);
+ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uint8_t curr_layer_num);
 
 /** Resets the decryption parameters for the next decoder. */
 extern void
