@@ -489,14 +489,14 @@ dissect_dtls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
           // update conversation - get or create the hash table
           void *conv_data = conversation_get_proto_data(conversation, dissector_handle_get_protocol_index(dtls_handle));
           GHashTable *session_hash;
-          
+
           if (conv_data == NULL) {
               session_hash = g_hash_table_new(g_direct_hash, g_direct_equal);
               conversation_add_proto_data(conversation, dissector_handle_get_protocol_index(dtls_handle), session_hash);
           } else {
               session_hash = (GHashTable *)conv_data;
           }
-          
+
           g_hash_table_insert(session_hash, GUINT_TO_POINTER((unsigned)curr_layer_num_ssl), ssl_session);
       }
   }

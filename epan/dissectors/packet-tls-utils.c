@@ -6074,7 +6074,7 @@ ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uin
      * tls13_handshake handle used by QUIC. */
     proto_ssl = dissector_handle_get_protocol_index(tls_handle);
     conv_data = conversation_get_proto_data(conversation, proto_ssl);
-    
+
     /* For nested TLS support, we store a hash table of sessions indexed by layer number */
     if (conv_data != NULL) {
         session_hash = (GHashTable *)conv_data;
@@ -6142,7 +6142,7 @@ ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uin
 
     /* Store the session in the hash table indexed by layer number */
     g_hash_table_insert(session_hash, GUINT_TO_POINTER((unsigned)curr_layer_num), ssl_session);
-    
+
     return ssl_session;
 }
 
