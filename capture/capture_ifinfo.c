@@ -305,6 +305,10 @@ deserialize_interface_list(char *data, int *err, char **err_str)
              */
             if_info->extcap = val_s ? g_strdup(val_s) : "";
 
+            if (json_get_double(data, if_tok, "pcap_flags", &val_d)) {
+                if_info->pcap_flags = (uint32_t)val_d;
+            }
+
             cur_tok = json_get_object(data, if_tok, "caps");
             if (cur_tok) {
                 if_info->caps = deserialize_if_capability(data, cur_tok);

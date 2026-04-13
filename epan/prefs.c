@@ -3811,6 +3811,12 @@ prefs_register_modules(void)
                                    "Show all interfaces, including interfaces marked as hidden",
                                    &prefs.gui_interfaces_show_hidden);
 
+    prefs_register_uint_preference(gui_module, "interfaces_status_to_show",
+                                   "Show interfaces with selected status",
+                                   "Show interfaces, which apply to the selected status.",
+                                   10,
+                                   &prefs.gui_interfaces_status_to_show);
+
     prefs_register_bool_preference(gui_module, "interfaces_remote_display",
                                    "Show Remote interfaces",
                                    "Show remote interfaces in the interface selection",
@@ -4505,6 +4511,7 @@ prefs_set_global_defaults(wmem_allocator_t* pref_scope, const char** col_fmt, in
     wmem_free(pref_scope, prefs.gui_interfaces_hide_types);
     prefs.gui_interfaces_hide_types = wmem_strdup(pref_scope, "");
     prefs.gui_interfaces_show_hidden = false;
+    prefs.gui_interfaces_status_to_show = 0x30; /* show interfaces that are up or down */
     prefs.gui_interfaces_remote_display = true;
     prefs.gui_packet_list_separator = false;
     prefs.gui_packet_header_column_definition = true;

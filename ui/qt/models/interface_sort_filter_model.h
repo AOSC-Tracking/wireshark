@@ -32,6 +32,8 @@ public:
     int interfacesHidden();
     void toggleFilterHidden();
 
+    void setStatusVisible(InterfaceTreeModel::InterfaceStatusFlags status, bool invertLogic = false);
+
     void setSortByActivity(bool sort);
     bool sortByActivity() const;
 
@@ -69,6 +71,9 @@ private:
     bool _invertTypeFilter;
     bool _storeOnChange;
     bool _sortByActivity;
+
+    InterfaceTreeModel::InterfaceStatusFlags _statusVisible;
+    bool _invertStatusLogic;
 
 #ifdef HAVE_PCAP_REMOTE
     bool _remoteDisplay;

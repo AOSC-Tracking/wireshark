@@ -366,6 +366,7 @@ if_info_get(const char *name)
 {
 	char *description = NULL;
 	if_info_t *if_info;
+	int pcap_flags = 0;
 #ifdef SIOCGIFDESCR
 	/*
 	 * Try to fetch the description of this interface.
@@ -490,6 +491,7 @@ if_info_get(const char *name)
 #endif /* __FreeBSD__ */
 #endif /* SIOCGIFDESCR */
 	if_info = if_info_new(name, description, false);
+	if_info->pcap_flags = pcap_flags;
 	g_free(description);
 	return if_info;
 }
@@ -588,6 +590,7 @@ if_info_copy(const if_info_t *if_info)
 	new_if_info->type = if_info->type;
 	new_if_info->loopback = if_info->loopback;
 	new_if_info->extcap = g_strdup(if_info->extcap);
+	new_if_info->pcap_flags = if_info->pcap_flags;
 	new_if_info->caps = if_capabilities_copy(if_info->caps);
 
 	return new_if_info;
@@ -672,12 +675,13 @@ if_info_new(const char *name, const char *description, bool loopback)
 	GUID guid;
 #endif
 
-	if_info = g_new(if_info_t, 1);
+	if_info = g_new0(if_info_t, 1);
 	if_info->name = g_strdup(name);
 	if_info->friendly_name = NULL;	/* default - unknown */
 	if_info->vendor_description = NULL;
 	if_info->type = IF_WIRED;	/* default */
 	if_info->extcap = g_strdup("");
+	if_info->pcap_flags = 0;
 #ifdef _WIN32
 	/*
 	 * Get the interface type.
@@ -782,6 +786,7 @@ if_info_new(const char *name, const char *description, bool loopback)
 			if_info->type = IF_LOOPBACK;
 			if (if_info->friendly_name == NULL)
 				if_info->friendly_name = g_strdup("Loopback");
+			if_info->pcap_flags |= PCAP_IF_CONNECTION_STATUS_CONNECTED;
 		} else if (flags != -1 && (flags & IFF_POINTOPOINT)) {
 			if_info->type = IF_TUNNEL;
 			if (if_info->friendly_name == NULL) {
@@ -1006,6 +1011,7 @@ get_remote_interface_list_common(const char *hostname, const char *port,
 	for (dev = alldevs; dev != NULL; dev = dev->next) {
 		if_info = if_info_new(dev->name, dev->description,
 		    (dev->flags & PCAP_IF_LOOPBACK) ? true : false);
+		if_info->pcap_flags = dev->flags;
 		il = g_list_append(il, if_info);
 		if_info_ip(if_info, dev);
 	}
@@ -1045,6 +1051,7 @@ get_local_interface_list(int *err, char **err_str)
 	for (dev = alldevs; dev != NULL; dev = dev->next) {
 		if_info = if_info_new(dev->name, dev->description,
 		    (dev->flags & PCAP_IF_LOOPBACK) ? true : false);
+		if_info->pcap_flags = dev->flags;
 		il = g_list_append(il, if_info);
 		if_info_ip(if_info, dev);
 	}

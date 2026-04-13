@@ -865,6 +865,9 @@ print_machine_readable_interfaces(GList *if_list, int caps_queries, bool print_s
         json_dumper_set_member_name(&dumper, "extcap");
         json_dumper_value_string(&dumper, if_info->extcap);
 
+        json_dumper_set_member_name(&dumper, "pcap_flags");
+        json_dumper_value_anyf(&dumper, "%u", if_info->pcap_flags);
+
         if (if_info->caps && caps_queries) {
             json_dumper_set_member_name(&dumper, "caps");
             json_dumper_begin_object(&dumper);

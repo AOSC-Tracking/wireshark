@@ -752,6 +752,10 @@ append_extcap_interface_list(GList *list)
 
         if_info->type = IF_EXTCAP;
 
+        /* As the interface has been found and accepted as a valid extcap interface, set the
+         * pcap_flags to CONNECTED | UP | RUNNING */
+        if_info->pcap_flags = PCAP_IF_CONNECTION_STATUS_CONNECTED | PCAP_IF_UP | PCAP_IF_RUNNING;
+
         if_info->extcap = g_strdup(data->extcap_path);
 
         list = g_list_append(list, if_info);
