@@ -486,18 +486,19 @@ dissect_dtls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
       ssl_session = ssl_get_session_by_cid(tvb, offset+11);
 
       if (ssl_session) {
-          // update conversation - get or create the hash table
+          /* Update conversation - get or create the wmem map.
+           * Using wmem_file_scope ensures the map is freed on capture reload. */
           void *conv_data = conversation_get_proto_data(conversation, dissector_handle_get_protocol_index(dtls_handle));
-          GHashTable *session_hash;
+          wmem_map_t *session_map;
 
           if (conv_data == NULL) {
-              session_hash = g_hash_table_new(g_direct_hash, g_direct_equal);
-              conversation_add_proto_data(conversation, dissector_handle_get_protocol_index(dtls_handle), session_hash);
+              session_map = wmem_map_new(wmem_file_scope(), g_direct_hash, g_direct_equal);
+              conversation_add_proto_data(conversation, dissector_handle_get_protocol_index(dtls_handle), session_map);
           } else {
-              session_hash = (GHashTable *)conv_data;
+              session_map = (wmem_map_t *)conv_data;
           }
 
-          g_hash_table_insert(session_hash, GUINT_TO_POINTER((unsigned)curr_layer_num_ssl), ssl_session);
+          wmem_map_insert(session_map, GUINT_TO_POINTER((unsigned)curr_layer_num_ssl), ssl_session);
       }
   }
 

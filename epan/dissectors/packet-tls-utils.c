@@ -6068,24 +6068,26 @@ ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uin
     void               *conv_data;
     SslDecryptSession  *ssl_session;
     int                 proto_ssl;
-    GHashTable         *session_hash;
+    wmem_map_t         *session_map;
 
     /* Note proto_ssl is tls for either the main tls_handle or the
      * tls13_handshake handle used by QUIC. */
     proto_ssl = dissector_handle_get_protocol_index(tls_handle);
     conv_data = conversation_get_proto_data(conversation, proto_ssl);
 
-    /* For nested TLS support, we store a hash table of sessions indexed by layer number */
+    /* For nested TLS support, we store a wmem map of sessions indexed by layer number.
+     * Using wmem_file_scope ensures the map is freed when the capture file is closed,
+     * preventing memory leaks on capture reload. */
     if (conv_data != NULL) {
-        session_hash = (GHashTable *)conv_data;
-        ssl_session = (SslDecryptSession *)g_hash_table_lookup(session_hash, GUINT_TO_POINTER((unsigned)curr_layer_num));
+        session_map = (wmem_map_t *)conv_data;
+        ssl_session = (SslDecryptSession *)wmem_map_lookup(session_map, GUINT_TO_POINTER((unsigned)curr_layer_num));
         if (ssl_session != NULL) {
             return ssl_session;
         }
     } else {
-        /* Create a new hash table to store sessions by layer number */
-        session_hash = g_hash_table_new(g_direct_hash, g_direct_equal);
-        conversation_add_proto_data(conversation, proto_ssl, session_hash);
+        /* Create a new wmem map to store sessions by layer number */
+        session_map = wmem_map_new(wmem_file_scope(), g_direct_hash, g_direct_equal);
+        conversation_add_proto_data(conversation, proto_ssl, session_map);
     }
 
     /* no previous SSL conversation info for this layer, initialize it. */
@@ -6140,8 +6142,8 @@ ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uin
         ssl_session->session.stream = dtls_increment_stream_count();
     }
 
-    /* Store the session in the hash table indexed by layer number */
-    g_hash_table_insert(session_hash, GUINT_TO_POINTER((unsigned)curr_layer_num), ssl_session);
+    /* Store the session in the wmem map indexed by layer number */
+    wmem_map_insert(session_map, GUINT_TO_POINTER((unsigned)curr_layer_num), ssl_session);
 
     return ssl_session;
 }
