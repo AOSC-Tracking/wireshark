@@ -6061,6 +6061,39 @@ proto_reg_handoff_tls_utils(void)
     dtls_handle = find_dissector("dtls");
 }
 
+/* Look up an existing SslDecryptSession without creating one. Returns NULL if
+ * no session exists.  Pass curr_layer_num=0 to return any session in the map
+ * (useful for callers that are not layer-aware). */
+SslDecryptSession *
+tls_get_session(conversation_t *conversation, int proto_ssl, uint8_t curr_layer_num)
+{
+    void       *conv_data;
+    wmem_map_t *session_map;
+
+    if (!conversation)
+        return NULL;
+
+    conv_data = conversation_get_proto_data(conversation, proto_ssl);
+    if (conv_data == NULL)
+        return NULL;
+
+    session_map = (wmem_map_t *)conv_data;
+
+    if (curr_layer_num != 0) {
+        return (SslDecryptSession *)wmem_map_lookup(session_map,
+                    GUINT_TO_POINTER((unsigned)curr_layer_num));
+    }
+
+    /* Layer-unaware callers: scan for the first available session in the map. */
+    for (unsigned key = 1; key <= 255; key++) {
+        SslDecryptSession *s = (SslDecryptSession *)wmem_map_lookup(
+                session_map, GUINT_TO_POINTER(key));
+        if (s)
+            return s;
+    }
+    return NULL;
+}
+
 /* get ssl data for this session. if no ssl data is found allocate a new one*/
 SslDecryptSession *
 ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uint8_t curr_layer_num)

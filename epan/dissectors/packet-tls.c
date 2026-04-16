@@ -600,12 +600,11 @@ tls_follow_conv_filter(epan_dissect_t *edt _U_, packet_info *pinfo, unsigned *st
     if (!conv) {
         return NULL;
     }
-    void *conv_data = conversation_get_proto_data(conv, proto_tls);
-    if (conv_data == NULL) {
+    SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
+    if (ssl_session == NULL) {
         return NULL;
     }
 
-    SslDecryptSession *ssl_session = (SslDecryptSession *)conv_data;
     SslSession *session = &ssl_session->session;
 
     *stream = session->stream;
@@ -4330,12 +4329,11 @@ tls_get_cipher_info(packet_info *pinfo, uint16_t cipher_suite, int *cipher_algo,
             return false;
         }
 
-        void *conv_data = conversation_get_proto_data(conv, proto_tls);
-        if (conv_data == NULL) {
+        SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
+        if (ssl_session == NULL) {
             return false;
         }
 
-        SslDecryptSession *ssl_session = (SslDecryptSession *)conv_data;
         cipher_suite = ssl_session->session.cipher;
     }
     const SslCipherSuite *suite = ssl_find_cipher(cipher_suite);
@@ -4394,7 +4392,7 @@ tls13_get_quic_secret(packet_info *pinfo, bool is_from_server, int type, unsigne
         return 0;
     }
 
-    SslDecryptSession *ssl = (SslDecryptSession *)conversation_get_proto_data(conv, proto_tls);
+    SslDecryptSession *ssl = tls_get_session(conv, proto_tls, 0);
     if (ssl == NULL) {
         return 0;
     }
@@ -4465,7 +4463,7 @@ tls_get_alpn(packet_info *pinfo)
         return NULL;
     }
 
-    SslDecryptSession *session = (SslDecryptSession *)conversation_get_proto_data(conv, proto_tls);
+    SslDecryptSession *session = tls_get_session(conv, proto_tls, 0);
     if (session == NULL) {
         return NULL;
     }
@@ -4481,7 +4479,7 @@ tls_get_client_alpn(packet_info *pinfo)
         return NULL;
     }
 
-    SslDecryptSession *session = (SslDecryptSession *)conversation_get_proto_data(conv, proto_tls);
+    SslDecryptSession *session = tls_get_session(conv, proto_tls, 0);
     if (session == NULL) {
         return NULL;
     }
@@ -4563,12 +4561,11 @@ tls13_exporter(packet_info *pinfo, bool is_early,
         return false;
     }
 
-    void *conv_data = conversation_get_proto_data(conv, proto_tls);
-    if (conv_data == NULL) {
+    SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
+    if (ssl_session == NULL) {
         return false;
     }
 
-    SslDecryptSession *ssl_session = (SslDecryptSession *)conv_data;
     ssl_load_keyfile(ssl_options.keylog_filename, &ssl_keylog_file, &ssl_master_key_map);
     key_map = is_early ? ssl_master_key_map.tls13_early_exporter
                        : ssl_master_key_map.tls13_exporter;
