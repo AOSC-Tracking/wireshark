@@ -484,6 +484,11 @@ void wslua_register_classinstance_meta(lua_State *L, const wslua_class *cls_def)
     if (cls_def->instance_methods) {
         lua_newtable(L);
         wslua_setfuncs(L, cls_def->instance_methods, 0);
+#ifdef WSLUA_WITH_INTROSPECTION
+        /* Expose for the Lua debugger (enumerate instance methods). */
+        lua_pushvalue(L, -1);
+        lua_setfield(L, -3, "__methods");
+#endif
     } else {
         lua_pushnil(L);
     }

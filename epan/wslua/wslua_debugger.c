@@ -965,6 +965,21 @@ static bool wslua_debugger_push_function_for_ar(lua_State *L, lua_Debug *ar)
     return true;
 }
 
+/** Lua/C API: args (parent, field name string); result is one value from __index. */
+static int wslua_debugger_l_getfield(lua_State *L)
+{
+    lua_getfield(L, 1, luaL_checkstring(L, 2));
+    return 1;
+}
+
+/** Lua/C API: args (parent, key); result from __index / gettable. */
+static int wslua_debugger_l_getindexed(lua_State *L)
+{
+    lua_pushvalue(L, 2);
+    lua_gettable(L, 1);
+    return 1;
+}
+
 /**
  * @brief Lookup a variable path in Lua state.
  * @param L The Lua state.
@@ -1056,6 +1071,20 @@ static bool wslua_debugger_lookup_path(lua_State *L, const char *path,
                 lua_getfield(L, -1, key);
                 lua_remove(L, -2); /* Remove parent */
             }
+            else if (lua_isuserdata(L, -1) && !lua_islightuserdata(L, -1))
+            {
+                lua_pushcfunction(L, wslua_debugger_l_getfield);
+                lua_pushvalue(L, -2);
+                lua_pushstring(L, key);
+                lua_remove(L, -4);
+                if (lua_pcall(L, 2, 1, 0) != LUA_OK)
+                {
+                    g_free(key);
+                    lua_pop(L, 1);
+                    return false;
+                }
+                lua_remove(L, -2); /* Remove parent under result */
+            }
             else
             {
                 g_free(key);
@@ -1097,6 +1126,29 @@ static bool wslua_debugger_lookup_path(lua_State *L, const char *path,
                     lua_gettable(L, -2);
                 }
                 lua_remove(L, -2); /* Remove parent */
+            }
+            else if (lua_isuserdata(L, -1) && !lua_islightuserdata(L, -1))
+            {
+                char *endptr_conversion;
+                int64_t idx = g_ascii_strtoll(key_str, &endptr_conversion, 10);
+                lua_pushcfunction(L, wslua_debugger_l_getindexed);
+                lua_pushvalue(L, -2);
+                if (*endptr_conversion == '\0')
+                {
+                    lua_pushinteger(L, idx);
+                }
+                else
+                {
+                    lua_pushstring(L, key_str);
+                }
+                lua_remove(L, -4);
+                if (lua_pcall(L, 2, 1, 0) != LUA_OK)
+                {
+                    g_free(key_str);
+                    lua_pop(L, 1);
+                    return false;
+                }
+                lua_remove(L, -2);
             }
             else
             {
@@ -1141,6 +1193,20 @@ static int64_t wslua_debugger_count_table_entries(lua_State *L, int idx)
     return count;
 }
 
+/**
+ * Type string for the variables UI: Wireshark class name from userdata/table
+ * @c __typeof when set, otherwise the Lua type name.
+ */
+static char *wslua_debugger_variable_type_string(lua_State *L, int idx)
+{
+    const char *wname = wslua_typeof(L, idx);
+    if (wname && g_strcmp0(wname, wslua_typeof_unknown) != 0)
+    {
+        return g_strdup(wname);
+    }
+    return g_strdup(lua_typename(L, lua_type(L, idx)));
+}
+
 static char *wslua_debugger_describe_value(lua_State *L, int idx)
 {
     const int valueType = lua_type(L, idx);
@@ -1159,14 +1225,239 @@ static char *wslua_debugger_describe_value(lua_State *L, int idx)
     return result;
 }
 
-static bool wslua_debugger_value_can_expand(lua_State *L, int idx)
+static int64_t wslua_debugger_count_metatable_named_entries(lua_State *L, int mt_idx,
+                                                            const char *field)
+{
+    int64_t count = 0;
+    lua_getfield(L, mt_idx, field);
+    if (!lua_istable(L, -1))
+    {
+        lua_pop(L, 1);
+        return 0;
+    }
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0)
+    {
+        if (lua_type(L, -2) == LUA_TSTRING)
+        {
+            const char *k = lua_tostring(L, -2);
+            if (k && k[0] != '_')
+            {
+                ++count;
+            }
+        }
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+    return count;
+}
+
+static int64_t wslua_debugger_count_class_table_callables(lua_State *L,
+                                                          const char *classname)
+{
+    int64_t count = 0;
+    if (!classname || g_strcmp0(classname, wslua_typeof_unknown) == 0)
+    {
+        return 0;
+    }
+    lua_getglobal(L, classname);
+    if (!lua_istable(L, -1))
+    {
+        lua_pop(L, 1);
+        return 0;
+    }
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0)
+    {
+        if (lua_type(L, -2) == LUA_TSTRING && lua_isfunction(L, -1))
+        {
+            const char *k = lua_tostring(L, -2);
+            if (k && k[0] != '_')
+            {
+                ++count;
+            }
+        }
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+    return count;
+}
+
+static bool wslua_debugger_userdata_has_expandable_members(lua_State *L, int idx)
 {
     const int absIndex = wslua_debugger_abs_index(L, idx);
-    if (lua_type(L, absIndex) != LUA_TTABLE)
+    if (lua_type(L, absIndex) != LUA_TUSERDATA || lua_islightuserdata(L, absIndex))
     {
         return false;
     }
-    return wslua_debugger_count_table_entries(L, absIndex) > 0;
+    if (!lua_getmetatable(L, absIndex))
+    {
+        return false;
+    }
+    const int mt = lua_gettop(L);
+    bool has = false;
+    if (wslua_debugger_count_metatable_named_entries(L, mt, "__getters") > 0)
+    {
+        has = true;
+    }
+    if (!has &&
+        wslua_debugger_count_metatable_named_entries(L, mt, "__methods") > 0)
+    {
+        has = true;
+    }
+    lua_pop(L, 1);
+    if (has)
+    {
+        return true;
+    }
+    const char *cn = wslua_typeof(L, absIndex);
+    return wslua_debugger_count_class_table_callables(L, cn) > 0;
+}
+
+static bool wslua_debugger_value_can_expand(lua_State *L, int idx)
+{
+    const int absIndex = wslua_debugger_abs_index(L, idx);
+    if (lua_type(L, absIndex) == LUA_TTABLE)
+    {
+        return wslua_debugger_count_table_entries(L, absIndex) > 0;
+    }
+    if (lua_type(L, absIndex) == LUA_TUSERDATA && !lua_islightuserdata(L, absIndex))
+    {
+        return wslua_debugger_userdata_has_expandable_members(L, absIndex);
+    }
+    return false;
+}
+
+/**
+ * Append Wireshark userdata members (attributes, instance methods, class
+ * methods) for the variables tree.
+ * @param L Lua state; @a ud_idx must point at full userdata.
+ * @param variables_array Output array (wslua_variable_t).
+ */
+static void wslua_debugger_append_userdata_members(lua_State *L, int ud_idx,
+                                                  GArray *variables_array)
+{
+    const int ud_abs = wslua_debugger_abs_index(L, ud_idx);
+    if (lua_type(L, ud_abs) != LUA_TUSERDATA || lua_islightuserdata(L, ud_abs))
+    {
+        return;
+    }
+    if (!lua_getmetatable(L, ud_abs))
+    {
+        return;
+    }
+    const int mt = lua_gettop(L);
+
+    /* --- Attributes (__getters): invoke each getter via __index --- */
+    lua_getfield(L, mt, "__getters");
+    GPtrArray *getter_names = g_ptr_array_new_with_free_func(g_free);
+    if (lua_istable(L, -1))
+    {
+        lua_pushnil(L);
+        while (lua_next(L, -2) != 0)
+        {
+            if (lua_type(L, -2) == LUA_TSTRING)
+            {
+                const char *k = lua_tostring(L, -2);
+                if (k && k[0] != '_')
+                {
+                    g_ptr_array_add(getter_names, g_strdup(k));
+                }
+            }
+            lua_pop(L, 1);
+        }
+    }
+    lua_pop(L, 1); /* __getters or nil */
+
+    for (unsigned getter_i = 0; getter_i < getter_names->len; getter_i++)
+    {
+        const char *attr_name = (const char *)g_ptr_array_index(getter_names, getter_i);
+        lua_pushcfunction(L, wslua_debugger_l_getfield);
+        lua_pushvalue(L, ud_abs);
+        lua_pushstring(L, attr_name);
+        wslua_variable_t variable;
+        variable.name = g_strdup(attr_name);
+        if (lua_pcall(L, 2, 1, 0) == LUA_OK)
+        {
+            variable.type = wslua_debugger_variable_type_string(L, -1);
+            variable.value = wslua_debugger_describe_value(L, -1);
+            variable.can_expand = wslua_debugger_value_can_expand(L, -1);
+            lua_pop(L, 1);
+        }
+        else
+        {
+            const char *err = lua_tostring(L, -1);
+            variable.type = g_strdup("error");
+            variable.value = g_strdup(err ? err : "(error)");
+            variable.can_expand = false;
+            lua_pop(L, 1);
+        }
+        g_array_append_val(variables_array, variable);
+    }
+    g_ptr_array_free(getter_names, TRUE);
+
+    /* --- Instance methods (__methods table on instance metatable) --- */
+    lua_getfield(L, mt, "__methods");
+    if (lua_istable(L, -1))
+    {
+        lua_pushnil(L);
+        while (lua_next(L, -2) != 0)
+        {
+            if (lua_type(L, -2) == LUA_TSTRING && lua_isfunction(L, -1))
+            {
+                const char *mname = lua_tostring(L, -2);
+                if (mname && mname[0] != '_')
+                {
+                    wslua_variable_t variable;
+                    variable.name = g_strdup(mname);
+                    variable.type = g_strdup("method");
+                    variable.value = g_strdup("");
+                    variable.can_expand = false;
+                    g_array_append_val(variables_array, variable);
+                }
+            }
+            lua_pop(L, 1);
+        }
+        lua_pop(L, 1);
+    }
+    else
+    {
+        lua_pop(L, 1);
+    }
+
+    lua_pop(L, 1); /* metatable */
+
+    /* --- Class (static) methods on the global class table --- */
+    const char *classname = wslua_typeof(L, ud_abs);
+    if (!classname || g_strcmp0(classname, wslua_typeof_unknown) == 0)
+    {
+        return;
+    }
+    lua_getglobal(L, classname);
+    if (!lua_istable(L, -1))
+    {
+        lua_pop(L, 1);
+        return;
+    }
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0)
+    {
+        if (lua_type(L, -2) == LUA_TSTRING && lua_isfunction(L, -1))
+        {
+            const char *mname = lua_tostring(L, -2);
+            if (mname && mname[0] != '_')
+            {
+                wslua_variable_t variable;
+                variable.name = g_strdup_printf("%s (class)", mname);
+                variable.type = g_strdup("class method");
+                variable.value = g_strdup("");
+                variable.can_expand = false;
+                g_array_append_val(variables_array, variable);
+            }
+        }
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
 }
 
 /**
@@ -1234,7 +1525,7 @@ wslua_variable_t *wslua_debugger_get_variables(const char *path,
                 wslua_variable_t variable;
                 variable.name = g_strdup(name);
                 variable.type =
-                    g_strdup(lua_typename(target_L, lua_type(target_L, -1)));
+                    wslua_debugger_variable_type_string(target_L, -1);
                 variable.value = wslua_debugger_describe_value(target_L, -1);
                 variable.can_expand =
                     wslua_debugger_value_can_expand(target_L, -1);
@@ -1269,7 +1560,7 @@ wslua_variable_t *wslua_debugger_get_variables(const char *path,
                     variable.name = g_strdup(name);
                 }
                 variable.type =
-                    g_strdup(lua_typename(target_L, lua_type(target_L, -1)));
+                    wslua_debugger_variable_type_string(target_L, -1);
                 variable.value = wslua_debugger_describe_value(target_L, -1);
                 variable.can_expand =
                     wslua_debugger_value_can_expand(target_L, -1);
@@ -1320,7 +1611,7 @@ wslua_variable_t *wslua_debugger_get_variables(const char *path,
             }
 
             variable.type =
-                g_strdup(lua_typename(target_L, lua_type(target_L, -1)));
+                wslua_debugger_variable_type_string(target_L, -1);
             variable.value = wslua_debugger_describe_value(target_L, -1);
             variable.can_expand = wslua_debugger_value_can_expand(target_L, -1);
 
@@ -1374,8 +1665,8 @@ wslua_variable_t *wslua_debugger_get_variables(const char *path,
                     }
 
                     /* Value */
-                    variable.type = g_strdup(
-                        lua_typename(target_L, lua_type(target_L, -1)));
+                    variable.type =
+                        wslua_debugger_variable_type_string(target_L, -1);
                     variable.value =
                         wslua_debugger_describe_value(target_L, -1);
                     variable.can_expand =
@@ -1384,6 +1675,12 @@ wslua_variable_t *wslua_debugger_get_variables(const char *path,
                     g_array_append_val(variables_array, variable);
                     lua_pop(target_L, 1);
                 }
+            }
+            else if (lua_isuserdata(target_L, -1) &&
+                     !lua_islightuserdata(target_L, -1))
+            {
+                wslua_debugger_append_userdata_members(target_L, -1,
+                                                       variables_array);
             }
             lua_pop(target_L, 1); /* Pop result */
         }
