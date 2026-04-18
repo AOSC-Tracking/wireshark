@@ -425,6 +425,11 @@ typedef struct _SslDecoder {
 #define DIG_SM3         0x44
 #define DIG_NA          0x45 /* Not Applicable */
 
+#define PINFO_SRC(pi)		((pi)->use_conv_addr_port_endpoints ? &((pi)->conv_addr_port_endpoints->addr1) : &((pi)->src))
+#define PINFO_DST(pi)		((pi)->use_conv_addr_port_endpoints ? &((pi)->conv_addr_port_endpoints->addr2) : &((pi)->dst))
+#define PINFO_SRCPORT(pi)	((pi)->use_conv_addr_port_endpoints ? (pi)->conv_addr_port_endpoints->port1 : (pi)->srcport)
+#define PINFO_DESTPORT(pi)	((pi)->use_conv_addr_port_endpoints ? (pi)->conv_addr_port_endpoints->port2 : (pi)->destport)
+
 typedef struct {
     const char *name;
     unsigned len;

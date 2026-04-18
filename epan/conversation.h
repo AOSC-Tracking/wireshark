@@ -323,8 +323,18 @@ typedef struct conversation {
  * elements, with the appropriate addresses and ports, instead of this
  * structure?  It would at least simplify find_conversation_pinfo() and
  * find_or_create_conversation().
+ *
+ * We could use an element list here, but this is effectively a parameter list
+ * for find_conversation and is more compact.
  */
-struct conversation_addr_port_endpoints;
+struct conversation_addr_port_endpoints {
+    address addr1;
+    address addr2;
+    uint32_t port1;
+    uint32_t port2;
+    conversation_type ctype;
+};
+
 typedef struct conversation_addr_port_endpoints* conversation_addr_port_endpoints_t;
 
 /**
