@@ -267,6 +267,8 @@ void ext_toolbar_unregister_toolbar(ext_toolbar_t * toolbar)
             g_hash_table_insert( dataSet, g_strdup("toolbar_name"), g_strdup(et->name) );
             plugin_if_call_gui_cb(PLUGIN_IF_REMOVE_TOOLBAR, dataSet);
 
+            g_hash_table_destroy(dataSet);
+
             g_free(et->name);
             g_free(et->tooltip);
             g_free(et->defvalue);
@@ -517,6 +519,8 @@ extern void plugin_if_apply_filter(const char * filter_string, bool force)
     g_hash_table_insert( dataSet, g_strdup("force"), (void *) &force );
 
     plugin_if_call_gui_cb(actionType, dataSet);
+
+    g_hash_table_destroy(dataSet);
 }
 
 extern void plugin_if_goto_frame(uint32_t framenr)
@@ -528,6 +532,8 @@ extern void plugin_if_goto_frame(uint32_t framenr)
     g_hash_table_insert( dataSet, g_strdup("frame_nr"), GUINT_TO_POINTER(framenr) );
 
     plugin_if_call_gui_cb(PLUGIN_IF_GOTO_FRAME, dataSet);
+
+    g_hash_table_destroy(dataSet);
 }
 
 extern void plugin_if_save_preference(const char * pref_module, const char * pref_key, const char * pref_value)
@@ -541,6 +547,8 @@ extern void plugin_if_save_preference(const char * pref_module, const char * pre
     g_hash_table_insert( dataSet, g_strdup("pref_value"), g_strdup(pref_value) );
 
     plugin_if_call_gui_cb(PLUGIN_IF_PREFERENCE_SAVE, dataSet);
+
+    g_hash_table_destroy(dataSet);
 }
 
 extern void plugin_if_get_ws_info(ws_info_t **ws_info_ptr)
