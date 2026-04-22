@@ -2919,7 +2919,6 @@ set_target_properties(copy_data_files PROPERTIES FOLDER "Copy Tasks")
 
 # sources common for wireshark, tshark, rawshark and sharkd
 add_library(shark_common OBJECT
-	cfile.c
 	extcap_parser.c
 	file_packet_provider.c
 	sync_pipe_write.c
