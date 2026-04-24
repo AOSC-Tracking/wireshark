@@ -77,7 +77,6 @@
 #include "ui/capture_globals.h"
 #include "ui/preference_utils.h"
 #include "ui/taps.h"
-#include "ui/profile.h"
 #include "ui/plugins/include/uiqt_plugin.h"
 
 #include "ui/qt/conversation_dialog.h"

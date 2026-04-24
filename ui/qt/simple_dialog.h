@@ -51,6 +51,7 @@ public:
     /**
      * @brief Destroys the SimpleDialog and the underlying QMessageBox if one was created.
      */
+    explicit SimpleDialog(QWidget* parent, ESD_TYPE_E type, int btn_mask, QString msg);
     ~SimpleDialog();
 
     /**
@@ -100,10 +101,12 @@ public:
     void show();
 
 private:
+    void init(QWidget* parent, ESD_TYPE_E type, int btn_mask, QString msg, QString secondary_msg = QString());
+
     QString     informative_text_; /**< Secondary informative text displayed below the main message. */
     QString     detailed_text_;    /**< Expandable detailed text shown in the details area. */
-    QCheckBox  *check_box_;        /**< Optional check box embedded in the dialog (e.g. "Don't show again"). */
-    QMessageBox *message_box_;     /**< Underlying QMessageBox; @c nullptr if Qt was not yet initialised. */
+    QCheckBox *check_box_ = Q_NULLPTR;        /**< Optional check box embedded in the dialog (e.g. "Don't show again"). */
+    QMessageBox *message_box_ = Q_NULLPTR;     /**< Underlying QMessageBox; @c nullptr if Qt was not yet initialised. */
 };
 
 #endif // SIMPLE_DIALOG_H
