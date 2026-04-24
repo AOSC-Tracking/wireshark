@@ -1278,7 +1278,10 @@ dissect_frame(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void* 
 		matches = (wmem_list_t *)p_get_proto_data(wmem_file_scope(), pinfo, proto_frame, 0);
 		if (matches && !has_color_info) {
 			/* All filters are paused, but we still want to show them so user can resume */
-			has_color_info = true;
+			if (wmem_list_head(matches)) {
+				color_filter = (const color_filter_t *)wmem_list_frame_data(wmem_list_head(matches));
+				has_color_info = true;
+			}
 		}
 		/* If proto_data was cleared (e.g., after rescan_packets() without color priming)
 		 * but we have a known primary color filter, re-run colorization now. The full
