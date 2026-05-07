@@ -149,10 +149,7 @@ frame_rel_start_time(const struct epan_session *epan, const frame_data *fdata,
   const nstime_t *start_ts = epan_get_start_ts(epan);
 
   if (start_ts == NULL || nstime_is_unset(start_ts)) {
-    /* There isn't an explicit start time.  Set the delta
-       time to zero, and return false. */
-    nstime_set_zero(delta);
-    return false;
+    return frame_delta_abs_time(epan, fdata, 1, delta);
   }
 
   /* This frame has a time stamp and the start time stamp exists;
