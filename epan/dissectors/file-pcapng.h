@@ -60,6 +60,7 @@ struct info {
     uint32_t       block_number;
     uint32_t       section_number;
     uint32_t       interface_number;
+    uint32_t       name_res_number;
     uint32_t       darwin_process_event_number;
     uint32_t       frame_number;
     unsigned       encoding;
