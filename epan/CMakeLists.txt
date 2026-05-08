@@ -241,6 +241,8 @@ set(LIBWIRESHARK_NONGENERATED_FILES
 	wmem_scopes.c
 	protobuf-helper.c
 	protobuf_lang_tree.c
+	gob_decode.c
+	gob_data.c
 	${CMAKE_CURRENT_BINARY_DIR}/ps.c
 )
 
