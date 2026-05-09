@@ -655,7 +655,7 @@ ssl_get_session(conversation_t *conversation, dissector_handle_t tls_handle, uin
  * but must not create a new session as a side effect.
  * @param conversation The SSL conversation (may be NULL, returns NULL in that case).
  * @param proto_ssl The protocol index for TLS/DTLS.
- * @param curr_layer_num Layer number hint; pass 0 to return any session in the map.
+ * @param curr_layer_num [D]TLS layer nesting number.
  * @return The existing SslDecryptSession, or NULL if none is found.
  */
 extern SslDecryptSession *

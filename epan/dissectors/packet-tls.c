@@ -829,7 +829,7 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
      * To support the second case, 'curr_layer_num_ssl' is used as identifier
      * for the current TLS layer.
      */
-    uint8_t            curr_layer_num_ssl = pinfo->curr_proto_layer_num;
+    uint8_t            curr_layer_num_ssl = p_get_proto_depth(pinfo, proto_tls);
 
     ti = NULL;
     ssl_tree   = NULL;
@@ -875,7 +875,6 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
      */
     conversation = find_or_create_conversation_strat(pinfo);
 
-
     ssl_session_save = ssl_session = ssl_get_session(conversation, tls_handle, curr_layer_num_ssl);
     session = &ssl_session->session;
     is_from_server = ssl_packet_from_server(session, ssl_associations, pinfo);
@@ -893,6 +892,11 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
          ssl_session = NULL;
 
     ssl_debug_printf("  conversation = %p, ssl_session = %p\n", (void *)conversation, (void *)ssl_session);
+
+    /* Increment the proto depth, so any nested TLS gets the new depth.
+     * Make sure to decrement this when leaving the function.
+     * (XXX - Do we need a TRY...FINALLY or CLEANUP_CB_PUSH?) */
+    p_set_proto_depth(pinfo, proto_tls, curr_layer_num_ssl + 1);
 
     /* Initialize the protocol column; we'll override it later when we
      * detect a different version or flavor of TLS (assuming we don't
@@ -1038,11 +1042,12 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
 
         /* Desegmentation return check */
         if (need_desegmentation) {
-          ssl_debug_printf("  need_desegmentation: offset = %d, reported_length_remaining = %d\n",
+            ssl_debug_printf("  need_desegmentation: offset = %d, reported_length_remaining = %d\n",
                            offset, tvb_reported_length_remaining(tvb, offset));
-          /* Make data available to ssl_follow_tap_listener */
-          tap_queue_packet(tls_follow_tap, pinfo, p_get_proto_data(wmem_file_scope(), pinfo, proto_tls, curr_layer_num_ssl));
-          return tvb_captured_length(tvb);
+            /* Make data available to ssl_follow_tap_listener */
+            tap_queue_packet(tls_follow_tap, pinfo, p_get_proto_data(wmem_file_scope(), pinfo, proto_tls, curr_layer_num_ssl));
+            p_set_proto_depth(pinfo, proto_tls, curr_layer_num_ssl);
+            return tvb_captured_length(tvb);
         }
     }
 
@@ -1165,6 +1170,7 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
     /* Make data available to ssl_follow_tap_listener */
     tap_queue_packet(tls_follow_tap, pinfo, p_get_proto_data(wmem_file_scope(), pinfo, proto_tls, curr_layer_num_ssl));
 
+    p_set_proto_depth(pinfo, proto_tls, curr_layer_num_ssl);
     return ret;
 }
 
@@ -1198,10 +1204,12 @@ dissect_tls13_handshake(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, voi
      */
     unsigned           record_id = GPOINTER_TO_UINT(data);
 
+    uint8_t curr_layer_num_ssl = p_get_proto_depth(pinfo, proto_tls);
+
     ssl_debug_printf("\n%s enter frame #%u (%s)\n", G_STRFUNC, pinfo->num, (pinfo->fd->visited)?"already visited":"first time");
 
     conversation = find_or_create_conversation(pinfo);
-    ssl_session = ssl_get_session(conversation, tls13_handshake_handle, pinfo->curr_proto_layer_num);
+    ssl_session = ssl_get_session(conversation, tls13_handshake_handle, curr_layer_num_ssl);
     session = &ssl_session->session;
     is_from_server = ssl_packet_from_server(session, ssl_associations, pinfo);
     if (session->version == SSL_VER_UNKNOWN) {
@@ -4056,6 +4064,9 @@ void ssl_set_master_secret(uint32_t frame_num, address *addr_srv, address *addr_
         conversation = conversation_new(frame_num, addr_srv, addr_cli, conversation_pt_to_conversation_type(ptype), port_srv, port_cli, 0);
         ssl_debug_printf("  new conversation = %p created\n", (void *)conversation);
     }
+    /* XXX - This need to be updated to handle tunneling. This API call was
+     * only ever used by external dissectors and plugins. For now just support
+     * the outer TLS layer. */
     ssl = ssl_get_session(conversation, tls_handle, 0);
 
     ssl_debug_printf("  conversation = %p, ssl_session = %p\n", (void *)conversation, (void *)ssl);
@@ -4329,7 +4340,7 @@ tls_get_cipher_info(packet_info *pinfo, uint16_t cipher_suite, int *cipher_algo,
             return false;
         }
 
-        SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
+        SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, p_get_proto_depth(pinfo, proto_tls));
         if (ssl_session == NULL) {
             return false;
         }
@@ -4392,7 +4403,7 @@ tls13_get_quic_secret(packet_info *pinfo, bool is_from_server, int type, unsigne
         return 0;
     }
 
-    SslDecryptSession *ssl = tls_get_session(conv, proto_tls, 0);
+    SslDecryptSession *ssl = tls_get_session(conv, proto_tls, p_get_proto_depth(pinfo, proto_tls));
     if (ssl == NULL) {
         return 0;
     }
@@ -4463,7 +4474,7 @@ tls_get_alpn(packet_info *pinfo)
         return NULL;
     }
 
-    SslDecryptSession *session = tls_get_session(conv, proto_tls, 0);
+    SslDecryptSession *session = tls_get_session(conv, proto_tls, p_get_proto_depth(pinfo, proto_tls));
     if (session == NULL) {
         return NULL;
     }
@@ -4479,7 +4490,7 @@ tls_get_client_alpn(packet_info *pinfo)
         return NULL;
     }
 
-    SslDecryptSession *session = tls_get_session(conv, proto_tls, 0);
+    SslDecryptSession *session = tls_get_session(conv, proto_tls, p_get_proto_depth(pinfo, proto_tls));
     if (session == NULL) {
         return NULL;
     }
@@ -4561,7 +4572,7 @@ tls13_exporter(packet_info *pinfo, bool is_early,
         return false;
     }
 
-    SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
+    SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, p_get_proto_depth(pinfo, proto_tls));
     if (ssl_session == NULL) {
         return false;
     }

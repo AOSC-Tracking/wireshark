@@ -419,12 +419,11 @@ dtls_follow_conv_filter(epan_dissect_t *edt _U_, packet_info *pinfo, unsigned *s
     if (!conv) {
         return NULL;
     }
-    void *conv_data = conversation_get_proto_data(conv, proto_dtls);
-    if (conv_data == NULL) {
+    SslDecryptSession *ssl_session = tls_get_session(conv, proto_dtls, 0);
+    if (ssl_session == NULL) {
         return NULL;
     }
 
-    SslDecryptSession *ssl_session = (SslDecryptSession *)conv_data;
     SslSession *session = &ssl_session->session;
 
     *stream = session->stream;
@@ -456,7 +455,7 @@ dissect_dtls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
   SslDecryptSession *ssl_session = NULL;
   SslSession        *session = NULL;
   int                is_from_server;
-  uint8_t            curr_layer_num_ssl = pinfo->curr_layer_num;
+  uint8_t            curr_layer_num_ssl = p_get_proto_depth(pinfo, proto_dtls);
 
   ti                    = NULL;
   dtls_tree             = NULL;
@@ -529,6 +528,11 @@ dissect_dtls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
   if (pinfo->fd->visited)
     ssl_session = NULL;
 
+  /* Increment the proto depth, so any nested DTLS gets the new depth.
+   * Make sure to decrement when leaving the function.
+   * (XXX - Do we need a TRY...FINALLY or CLEANUP_CB_PUSH?) */
+  p_set_proto_depth(pinfo, proto_dtls, curr_layer_num_ssl + 1);
+
   /* Initialize the protocol column; we'll set it later when we
    * figure out what flavor of DTLS it is */
   col_set_str(pinfo->cinfo, COL_PROTOCOL, "DTLS");
@@ -576,6 +580,7 @@ dissect_dtls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
   // XXX Is this tap needed?
   tap_queue_packet(dtls_tap, pinfo, NULL);
   tap_queue_packet(dtls_follow_tap, pinfo, p_get_proto_data(wmem_file_scope(), pinfo, proto_dtls, curr_layer_num_ssl));
+  p_set_proto_depth(pinfo, proto_dtls, curr_layer_num_ssl);
   return tvb_captured_length(tvb);
 }
 
