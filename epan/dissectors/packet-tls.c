@@ -596,19 +596,32 @@ ssl_reset_uat(void)
 static char *
 tls_follow_conv_filter(epan_dissect_t *edt _U_, packet_info *pinfo, unsigned *stream, unsigned *sub_stream _U_)
 {
-    conversation_t *conv = find_conversation_pinfo_strat(pinfo, 0);
-    if (!conv) {
-        return NULL;
-    }
-    SslDecryptSession *ssl_session = tls_get_session(conv, proto_tls, 0);
-    if (ssl_session == NULL) {
-        return NULL;
+    /* This function wants to return "the" TLS stream for the frame.
+     * If there are multiple, we prefer the inner one. While edt should
+     * be non-NULL, because the pinfo lifetime is tied to the epan_dissect_t,
+     * edt->tree can be NULL (e.g., when called by sharkd), which makes
+     * it impossible to use anything in the tree as opposed to pinfo. */
+
+    char *filter = NULL;
+    const SslPacketInfo *pi = NULL;
+    uint8_t max_layer_num = proto_get_layer_num(pinfo, proto_tls);
+
+    /* The result from proto_get_layer_num is 1-indexed, and
+     * includes times that the TLS dissector is called for times
+     * that represent multiple PDUs in a frame (e.g., due to TCP
+     * segmentation) in addition to times that represent nesting.
+     */
+    for (uint8_t curr_layer_num = max_layer_num; curr_layer_num; --curr_layer_num) {
+        /* The (nesting) layer number in p_get_proto_data is 0-indexed. */
+        pi = p_get_proto_data(wmem_file_scope(), pinfo, proto_tls, curr_layer_num - 1);
+        if (pi) {
+            *stream = pi->stream;
+            filter = ws_strdup_printf("tls.stream eq %u", *stream);
+            break;
+        }
     }
 
-    SslSession *session = &ssl_session->session;
-
-    *stream = session->stream;
-    return ws_strdup_printf("tls.stream eq %u", session->stream);
+    return filter;
 }
 
 static char *
@@ -628,6 +641,8 @@ ssl_follow_tap_listener(void *tapdata, packet_info *pinfo, epan_dissect_t *edt _
 
     /* Skip packets without decrypted payload data. */
     if (!pi || !pi->records) return TAP_PACKET_DONT_REDRAW;
+
+    if (follow_info->stream_id != pi->stream) return TAP_PACKET_DONT_REDRAW;
 
     /* Compute the packet's sender. */
     if (follow_info->client_port == 0) {
@@ -820,6 +835,7 @@ dissect_ssl(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
     int                is_from_server;
     struct tcpinfo    *tcpinfo;
     struct tlsinfo     tlsinfo;
+
     /*
      * A single packet may contain multiple TLS records. Two possible scenarios:
      *

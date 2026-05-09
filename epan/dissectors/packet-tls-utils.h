@@ -466,6 +466,7 @@ typedef struct {
     TlsHsFragment *hs_fragments;    /**< Handshake records that are part of a reassembly. */
     uint32_t srcport;        /**< Used for Decode As */
     uint32_t destport;
+    uint32_t stream;       /**< Used for Follow Stream */
     int cipher;            /**< Cipher at time of Key Exchange handshake message.
                                  Session cipher can change in renegotiation. */
 } SslPacketInfo;

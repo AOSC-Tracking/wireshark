@@ -415,25 +415,27 @@ static int   looks_like_dtls(tvbuff_t *tvb, uint32_t offset);
 static char *
 dtls_follow_conv_filter(epan_dissect_t *edt _U_, packet_info *pinfo, unsigned *stream, unsigned *sub_stream _U_)
 {
-    conversation_t *conv = find_conversation_pinfo(pinfo, 0);
-    if (!conv) {
-        return NULL;
-    }
-    SslDecryptSession *ssl_session = tls_get_session(conv, proto_dtls, 0);
-    if (ssl_session == NULL) {
-        return NULL;
-    }
+  char *filter = NULL;
+  const SslPacketInfo *pi = NULL;
+  uint8_t max_layer_num = proto_get_layer_num(pinfo, proto_dtls);
 
-    SslSession *session = &ssl_session->session;
+  for (uint8_t curr_layer_num = max_layer_num; curr_layer_num; --curr_layer_num) {
+    /* The (nesting) layer number in p_get_proto_data is 0-indexed. */
+    pi = p_get_proto_data(wmem_file_scope(), pinfo, proto_dtls, curr_layer_num - 1);
+    if (pi) {
+      *stream = pi->stream;
+      filter = ws_strdup_printf("dtls.stream eq %u", *stream);
+      break;
+    }
+  }
 
-    *stream = session->stream;
-    return ws_strdup_printf("dtls.stream eq %u", session->stream);
+  return filter;
 }
 
 static char *
 dtls_follow_index_filter(unsigned stream, unsigned sub_stream _U_)
 {
-    return ws_strdup_printf("dtls.stream eq %u", stream);
+  return ws_strdup_printf("dtls.stream eq %u", stream);
 }
 
 /*********************************************************************

@@ -6415,6 +6415,14 @@ tls_add_packet_info(int proto, packet_info *pinfo, uint8_t curr_layer_num_ssl)
         pi = wmem_new0(wmem_file_scope(), SslPacketInfo);
         pi->srcport = pinfo->srcport;
         pi->destport = pinfo->destport;
+        conversation_t *conv = find_or_create_conversation_strat(pinfo);
+        SslDecryptSession *ssl_session = tls_get_session(conv, proto, curr_layer_num_ssl);
+        if (ssl_session) {
+            /* This can also be called by the QUIC TLS1.3 handshake only
+             * dissector. That is not associated with a session, or a stream,
+             * and doesn't need the information for Follow or Decode As. */
+            pi->stream = ssl_session->session.stream;
+        }
         p_add_proto_data(wmem_file_scope(), pinfo, proto, curr_layer_num_ssl, pi);
     }
 
