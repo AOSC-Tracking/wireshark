@@ -51,6 +51,7 @@ typedef struct {
  */
 /* Use the same list for Global and personal dissabled protocols */
 static GList *disabled_protos;
+static GHashTable* disabled_proto_names;
 /*
  * List of enabled protocols (that are disabled by default)
  * Use the same list for Global and personal files
@@ -142,6 +143,16 @@ set_protos_list(GList *protos_list, bool enable)
   }
 }
 
+bool
+check_if_in_dissabled_proto_list(const char* name)
+{
+  DISSECTOR_ASSERT_HINT(name, "No name present");
+
+  if (g_hash_table_lookup(disabled_proto_names, name) != NULL) {
+    return true;
+  }
+  return false;
+}
 /*
  * Write out a list of protocols based on condition
  *
@@ -885,6 +896,16 @@ disabled_protos_free(void *p, void *user_data _U_)
   g_free(p);
 }
 
+static void
+create_disabled_protos_hash_table(void* p, void* user_data _U_)
+{
+  protocol_def* pd = (protocol_def*)p;
+  protocol_def *prot = g_new(protocol_def, 1);
+  prot->name = g_strdup(pd->name);
+  g_hash_table_insert(disabled_proto_names, prot->name, prot);
+
+}
+
 /*
  * Read the files that enable and disable protocols and heuristic
  * dissectors.  Report errors through the UI.
@@ -990,6 +1011,19 @@ read_enabled_and_disabled_lists(const char* app_env_var_prefix)
     path = NULL;
   }
 
+  disabled_proto_names = g_hash_table_new_full(wmem_str_hash, g_str_equal, g_free, g_free);
+  g_list_foreach(disabled_protos, create_disabled_protos_hash_table, NULL);
+
+}
+
+/*
+ * Read the files that enable and disable protocols and heuristic
+ * dissectors.  Report errors through the UI.
+ */
+void
+enabled_and_disabled_protos(void)
+{
+
   /*
    * Enable/disable protocols and heuristic dissectors as per the
    * contents of the files we just read.
@@ -1060,6 +1094,7 @@ cleanup_enabled_and_disabled_lists(void)
   g_list_free(disabled_heuristics);
   g_list_foreach(disabled_protos, disabled_protos_free, NULL);
   g_list_free(disabled_protos);
+  g_hash_table_destroy(disabled_proto_names);
 }
 
 /*
