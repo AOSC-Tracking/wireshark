@@ -970,6 +970,7 @@ target_include_directories(qtui
 		# would be found due to GCRYPT_INCLUDE_DIRS=/usr/local/include
 		${QT5_INCLUDE_DIRS}
 		${GCRYPT_INCLUDE_DIRS}
+		${LUA_INCLUDE_DIRS}
 		${MINIZIP_INCLUDE_DIRS}
 		${MINIZIPNG_INCLUDE_DIRS}
 		${PCAP_INCLUDE_DIRS}
