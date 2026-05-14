@@ -44,6 +44,9 @@
 #include <epan/column.h>
 #include <epan/disabled_protos.h>
 #include <epan/prefs.h>
+#ifdef HAVE_LUA
+#include <epan/wslua/init_wslua.h>
+#endif
 
 #ifdef HAVE_KERBEROS
 #include <epan/packet.h>
@@ -82,6 +85,7 @@
 #include "ui/qt/coloring_rules_dialog.h"
 #include "ui/qt/endpoint_dialog.h"
 #include "ui/qt/glib_mainloop_on_qeventloop.h"
+#include "ui/qt/capture_file.h"
 #include "ui/stratoshark/stratoshark_main_window.h"
 #include "ui/qt/simple_dialog.h"
 #include "ui/qt/simple_statistics_dialog.h"
@@ -110,6 +114,14 @@
 #include <ui/qt/utils/qt_ui_utils.h>
 
 //#define DEBUG_STARTUP_TIME 1
+
+#ifdef HAVE_LUA
+static capture_file *
+stratoshark_get_capture_file(void)
+{
+    return CaptureFile::globalCapFile();
+}
+#endif
 
 /* update the main window */
 void main_window_update(void)
@@ -682,6 +694,9 @@ int main(int argc, char *qt_argv[])
     app_data.register_func = register_all_event_dissectors;
     app_data.handoff_func = register_all_event_dissectors_handoffs;
     app_data.tap_reg_listeners = tap_reg_listener;
+#ifdef HAVE_LUA
+    wslua_set_capture_file_callback(stratoshark_get_capture_file);
+#endif
     if (!epan_init(splash_update, NULL, true, &app_data)) {
         SimpleDialog::displayQueuedMessages(main_w);
         ret_val = WS_EXIT_INIT_FAILED;

@@ -69,6 +69,9 @@
 #include <epan/column.h>
 #include <epan/print.h>
 #include <epan/addr_resolv.h>
+#ifdef HAVE_LUA
+#include <epan/wslua/init_wslua.h>
+#endif
 #ifdef HAVE_LIBPCAP
 #include "ui/capture_ui_utils.h"
 #endif
@@ -111,6 +114,14 @@ static const char decode_as_arg_template[] = "<layer_type>==<selector>,<decode_a
 #define FORMAT_ERROR    2
 
 capture_file cfile;
+
+#ifdef HAVE_LUA
+static capture_file *
+rawshark_get_capture_file(void)
+{
+    return &cfile;
+}
+#endif
 
 static uint32_t cum_bytes;
 static frame_data ref_frame;
@@ -523,6 +534,9 @@ main(int argc, char *argv[])
     app_data.num_cols = application_num_columns();
     app_data.register_func = register_all_protocols;
     app_data.handoff_func = register_all_protocol_handoffs;
+#ifdef HAVE_LUA
+    wslua_set_capture_file_callback(rawshark_get_capture_file);
+#endif
     if (!epan_init(NULL, NULL, true, &app_data)) {
         ret = WS_EXIT_INIT_FAILED;
         goto clean_exit;

@@ -42,6 +42,9 @@
 #include <epan/column.h>
 #include <epan/print.h>
 #include <epan/addr_resolv.h>
+#ifdef HAVE_LUA
+#include <epan/wslua/init_wslua.h>
+#endif
 #include <ui/util.h>
 #include <ui/ws_ui_util.h>
 #include <ui/decode_as_utils.h>
@@ -70,6 +73,14 @@
 #define SHARKD_EPAN_INIT_FAIL 2
 
 capture_file cfile;
+
+#ifdef HAVE_LUA
+static capture_file *
+sharkd_get_capture_file(void)
+{
+    return &cfile;
+}
+#endif
 
 static frame_data ref_frame;
 
@@ -216,6 +227,9 @@ main(int argc, char *argv[])
     app_data.num_cols = application_num_columns();
     app_data.register_func = register_all_protocols;
     app_data.handoff_func = register_all_protocol_handoffs;
+#ifdef HAVE_LUA
+    wslua_set_capture_file_callback(sharkd_get_capture_file);
+#endif
     if (!epan_init(NULL, NULL, true, &app_data)) {
         ret = SHARKD_EPAN_INIT_FAIL;
         goto clean_exit;
