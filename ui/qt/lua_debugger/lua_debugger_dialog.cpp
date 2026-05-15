@@ -52,6 +52,7 @@
 #endif
 #include <QKeyEvent>
 #include <QKeySequence>
+#include <QLabel>
 #include <QList>
 #include <QMenu>
 #include <QMessageBox>
@@ -109,6 +110,8 @@
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/utils/qt_ui_utils.h>
 #include <ui/qt/widgets/wireshark_file_dialog.h>
+
+#include "lua.h"
 
 using namespace LuaDebuggerItems;
 
@@ -435,7 +438,7 @@ LuaDebuggerDialog::LuaDebuggerDialog(QWidget *parent)
       codeTabsController_(this), pauseController_(this), reloadCoordinator_(this), keyRouter_(this),
       enabledCheckBox(nullptr), debuggerPaused(false), variablesSection(nullptr),
       watchSection(nullptr), stackSection(nullptr), breakpointsSection(nullptr), filesSection(nullptr),
-      evalSection(nullptr), settingsSection(nullptr), variablesTree(nullptr), variablesModel(nullptr),
+      evalSection(nullptr), settingsSection(nullptr), aboutSection(nullptr), variablesTree(nullptr), variablesModel(nullptr),
       watchTree(nullptr), watchModel(nullptr), stackTree(nullptr), stackModel(nullptr), fileTree(nullptr),
       fileModel(nullptr), breakpointsTree(nullptr), breakpointsModel(nullptr), evalInputEdit(nullptr),
       evalOutputEdit(nullptr), evalButton(nullptr), evalClearButton(nullptr), themeComboBox(nullptr),
@@ -2093,6 +2096,21 @@ void LuaDebuggerDialog::createCollapsibleSections()
     settingsSection->setExpanded(false);
     splitter->addWidget(settingsSection);
 
+    /* About panel  */
+    aboutSection = new CollapsibleSection(tr("About"), this);
+    QWidget *aboutWidget = new QWidget();
+    QVBoxLayout *aboutVBox = new QVBoxLayout(aboutWidget);
+#ifdef HAVE_LUA_UNICODE
+    QLabel *aboutLabel = new QLabel(tr("%1 (UfW patched)").arg(LUA_RELEASE));
+#else /* HAVE_LUA_UNICODE */
+    QLabel *aboutLabel = new QLabel(tr("%1").arg(LUA_RELEASE));
+#endif /* HAVE_LUA_UNICODE */
+    aboutVBox->addWidget(aboutLabel, 0, Qt::AlignTop);
+
+    aboutSection->setContentWidget(aboutWidget);
+    aboutSection->setExpanded(false);
+    splitter->addWidget(aboutSection);
+
     QList<int> sizes;
     int headerH = variablesSection->headerHeight();
     sizes << 120 << 70 << 100 << headerH << 80 << headerH << headerH;
@@ -2115,8 +2133,8 @@ void LuaDebuggerDialog::createCollapsibleSections()
      * the splitter takes all extra height. */
     ui->leftPanelLayout->addStretch(0);
 
-    const QList<CollapsibleSection *> allSections = {variablesSection, watchSection, stackSection,   breakpointsSection,
-                                                     filesSection,     evalSection,  settingsSection};
+    const QList<CollapsibleSection *> allSections = {variablesSection, watchSection, stackSection,    breakpointsSection,
+                                                     filesSection,     evalSection,  settingsSection, aboutSection};
     for (CollapsibleSection *s : allSections)
         connect(s, &CollapsibleSection::toggled, this, &LuaDebuggerDialog::updateLeftPanelStretch);
     updateLeftPanelStretch();
@@ -2127,8 +2145,8 @@ void LuaDebuggerDialog::updateLeftPanelStretch()
     if (!ui || !ui->leftSplitter || !ui->leftPanelLayout)
         return;
 
-    const QList<CollapsibleSection *> sections = {variablesSection, watchSection, stackSection,   breakpointsSection,
-                                                  filesSection,     evalSection,  settingsSection};
+    const QList<CollapsibleSection *> sections = {variablesSection, watchSection, stackSection,    breakpointsSection,
+                                                  filesSection,     evalSection,  settingsSection, aboutSection};
 
     bool anyExpanded = false;
     int contentH = 0;

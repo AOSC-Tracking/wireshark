@@ -509,6 +509,7 @@ class LuaDebuggerDialog : public GeometryStateDialog
     CollapsibleSection *filesSection;
     CollapsibleSection *evalSection;
     CollapsibleSection *settingsSection;
+    CollapsibleSection *aboutSection;
 
     // Tree views and item models (created programmatically)
     QTreeView *variablesTree;
