@@ -477,6 +477,7 @@ private slots:
     RtpAnalysisDialog *openTelephonyRtpAnalysisDialog();
     void statCommandLteMacStatistics(const char *arg, void *);
     void statCommandLteRlcStatistics(const char *arg, void *);
+    void openRadioBearersDialog();
     void openRtpStreamAnalysisDialog();
     void openRtpPlayerDialog();
 

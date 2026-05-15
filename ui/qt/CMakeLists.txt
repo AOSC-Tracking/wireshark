@@ -222,6 +222,7 @@ set(WIRESHARK_QT_HEADERS
 	lbm_lbtru_transport_dialog.h
 	lbm_stream_dialog.h
 	lte_mac_statistics_dialog.h
+	radio_bearers_dialog.h
 	lte_rlc_graph_dialog.h
 	lte_rlc_statistics_dialog.h
 	main_application.h
@@ -507,6 +508,7 @@ set(WIRESHARK_QT_SRC
 	lbm_lbtru_transport_dialog.cpp
 	lbm_stream_dialog.cpp
 	lte_mac_statistics_dialog.cpp
+	radio_bearers_dialog.cpp
 	lte_rlc_graph_dialog.cpp
 	lte_rlc_statistics_dialog.cpp
 	main_application.cpp
@@ -672,6 +674,7 @@ set(WIRESHARK_QT_UI
 	lbm_lbtrm_transport_dialog.ui
 	lbm_lbtru_transport_dialog.ui
 	lbm_stream_dialog.ui
+	radio_bearers_dialog.ui
 	lte_rlc_graph_dialog.ui
 	main_window_preferences_frame.ui
 	manage_interfaces_dialog.ui

@@ -146,6 +146,7 @@ DIAG_ON(frame-larger-than=)
 #include "profile_dialog.h"
 #include "protocol_hierarchy_dialog.h"
 #include <ui/qt/utils/qt_ui_utils.h>
+#include "radio_bearers_dialog.h"
 #include "resolved_addresses_dialog.h"
 #include "rpc_service_response_time_dialog.h"
 #include "rtp_stream_dialog.h"
@@ -3822,6 +3823,7 @@ void WiresharkMainWindow::connectTelephonyMenuActions()
         launchRLCGraph(false, RLC_RAT_LTE, 0, 0, 0, 0, 0);
     });
     connect(main_ui_->actionTelephonyLteRlcStatistics, &QAction::triggered, this, [=]() { statCommandLteRlcStatistics(NULL, NULL); });
+    connect(main_ui_->actionTelephonyRadioBearers, &QAction::triggered, this, [=]() { openRadioBearersDialog(); });
 
     connect(main_ui_->actionTelephonyMtp3Summary, &QAction::triggered, this, [=]() {
         Mtp3SummaryDialog *mtp3s_dialog = new Mtp3SummaryDialog(*this, capture_file_);
@@ -3916,6 +3918,13 @@ void WiresharkMainWindow::launchRLCGraph(bool channelKnown,
         lrg_dialog->setChannelInfo(RAT, ueid, rlcMode, channelType, channelId, direction);
     }
     lrg_dialog->show();
+}
+
+void WiresharkMainWindow::openRadioBearersDialog()
+{
+    RadioBearersDialog *rb_dialog = new RadioBearersDialog(*this, capture_file_);
+    connect(rb_dialog, &RadioBearersDialog::goToPacket, this, [=](int packet_num) {packet_list_->goToPacket(packet_num);});
+    rb_dialog->show();
 }
 
 RtpStreamDialog *WiresharkMainWindow::openTelephonyRtpStreamsDialog()

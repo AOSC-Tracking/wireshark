@@ -25,6 +25,7 @@
 #include <epan/prefs.h>
 #include <epan/tfs.h>
 #include <epan/unit_strings.h>
+#include <epan/tap.h>
 
 #include <wsutil/array.h>
 
@@ -51,6 +52,8 @@ static dissector_handle_t lte_rrc_conn_reconf_handle;
 static dissector_handle_t lte_rrc_conn_reconf_compl_handle;
 static dissector_handle_t lte_rrc_ul_dcch_handle;
 static dissector_handle_t lte_rrc_dl_dcch_handle;
+
+static int rb_tap = -1;
 
 static wmem_map_t *nr_rrc_etws_cmas_dcs_hash;
 
@@ -1194,6 +1197,9 @@ proto_register_nr_rrc(void) {
   register_dissector("nr-rrc.handovercommand_msg", dissect_nr_rrc_handovercommand_msg, proto_nr_rrc);
  /*#include "packet-nr-rrc-dis-reg.c" */
 #include "packet-nr-rrc-dis-reg.c"
+
+  /* Register the tap name */
+  rb_tap = register_tap("radio-bearers");
 
   nr_rrc_etws_cmas_dcs_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(),
                                                      g_direct_hash, g_direct_equal);

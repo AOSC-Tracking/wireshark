@@ -2767,6 +2767,14 @@
     <string>LTE MAC statistics</string>
    </property>
   </action>
+  <action name="actionTelephonyRadioBearers">
+   <property name="text">
+    <string>Radio Bearers</string>
+   </property>
+   <property name="toolTip">
+    <string>LTE/NR Radio Bearers</string>
+   </property>
+  </action>
   <action name="actionTelephonyLteRlcStatistics">
    <property name="text">
     <string>RLC Statistics</string>

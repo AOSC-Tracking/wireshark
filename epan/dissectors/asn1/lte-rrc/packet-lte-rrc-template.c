@@ -27,6 +27,7 @@
 #include <epan/proto_data.h>
 #include <epan/tfs.h>
 #include <epan/unit_strings.h>
+#include <epan/tap.h>
 
 #include <wsutil/str_util.h>
 #include <wsutil/epochs.h>
@@ -56,6 +57,8 @@ static dissector_handle_t gsm_rlcmac_dl_handle;
 static dissector_handle_t nr_rrc_reconf_handle;
 static dissector_handle_t lte_rrc_conn_reconf_handle;
 static dissector_handle_t lte_rrc_dl_ccch_handle;
+
+static int rb_tap = -1;
 
 static wmem_map_t *lte_rrc_etws_cmas_dcs_hash;
 
@@ -4670,6 +4673,9 @@ void proto_register_lte_rrc(void) {
 
   /* Register the dissectors defined in lte-rrc.conf */
 #include "packet-lte-rrc-dis-reg.c"
+
+  /* Register the tap name */
+  rb_tap = register_tap("radio-bearers");
 
   lte_rrc_etws_cmas_dcs_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(), g_direct_hash, g_direct_equal);
   lte_rrc_system_info_value_changed_hash = wmem_map_new_autoreset(wmem_epan_scope(), wmem_file_scope(), g_direct_hash, g_direct_equal);

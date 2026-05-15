@@ -1028,8 +1028,16 @@ RAT-Type TYPE_PREFIX
 #.FN_HDR RRCResume
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Resume");
 
-#.FN_HDR RRCRelease
+#.FN_BODY RRCRelease
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Release");
+
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_release = true;
+
+%(DEFAULT_BODY)s
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 #.FN_HDR RRCReestablishment
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Reestablishment");
@@ -1064,8 +1072,16 @@ RAT-Type TYPE_PREFIX
 #.FN_HDR Paging
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "Paging");
 
-#.FN_HDR RRCSetupRequest
+#.FN_BODY RRCSetupRequest
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Setup Request");
+%(DEFAULT_BODY)s
+  /* Notify radio bearers dialog through tap */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_srb0 = true;
+  uint16_t *p_ueid = nr_rrc_get_ueid_from_lower_layers(wmem_file_scope(), actx->pinfo);
+  tap_rec->ueid = p_ueid != NULL ? *p_ueid : 0;
+  tap_rec->tech = RADIO_TECH_NR;
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 #.FN_HDR RRCResumeRequest
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRC Resume Request");
@@ -2287,6 +2303,10 @@ VisitedPSCellInfo-r17/scgActiveDuration-r19 DISPLAY=BASE_DEC|BASE_UNIT_STRING ST
 
 #.FN_BODY RLC-BearerConfig
   uint16_t *p_ueid;
+
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
   /* Get the struct and clear it out */
   nr_drb_mac_rlc_mapping_t *drb_mapping = &nr_rrc_get_private_data(actx)->drb_rlc_mapping;
   memset(drb_mapping, 0, sizeof(nr_drb_mac_rlc_mapping_t));
@@ -2294,22 +2314,37 @@ VisitedPSCellInfo-r17/scgActiveDuration-r19 DISPLAY=BASE_DEC|BASE_UNIT_STRING ST
 %(DEFAULT_BODY)s
   /* Need UE identifier */
   p_ueid = nr_rrc_get_ueid_from_lower_layers(wmem_file_scope(), actx->pinfo);
-  if (p_ueid != NULL && drb_mapping->rbid) {
-    drb_mapping->ueid = *p_ueid;
+  if (drb_mapping->rbid) {
+    if (p_ueid != NULL) {
+      drb_mapping->ueid = *p_ueid;
+      tap_rec->ueid = drb_mapping->ueid;
+    }
+    tap_rec->rbid = drb_mapping->rbid;
+    if (drb_mapping->lcid_present) {
+      tap_rec->lcid = drb_mapping->lcid;
+    }
+    if (drb_mapping->rlcMode_present) {
+      tap_rec->rlcMode = drb_mapping->rlcMode;
+    }
     if (drb_mapping->is_drb) {
       /* Tell MAC about this mapping */
       set_mac_nr_bearer_mapping(drb_mapping);
+      tap_rec->is_drb = true;
     }
-    else if (drb_mapping->lcid_present && drb_mapping->lcid==3) {
+    else if (drb_mapping->lcid_present && drb_mapping->lcid==3 && p_ueid != NULL) {
       /* Tell MAC that LCID 3 is for SRB-3 */
       set_mac_nr_srb3_in_use(drb_mapping->ueid);
     }
-    else if (drb_mapping->lcid_present && drb_mapping->lcid==4) {
+    else if (drb_mapping->lcid_present && drb_mapping->lcid==4 && p_ueid != NULL) {
       /* Tell MAC that LCID 4 is for SRB-4 */
       set_mac_nr_srb4_in_use(drb_mapping->ueid);
     }
   }
   drb_mapping->active = false;
+  tap_rec->tech = RADIO_TECH_NR;
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 #.FN_BODY DRB-Identity VAL_PTR=&value
   uint32_t value;

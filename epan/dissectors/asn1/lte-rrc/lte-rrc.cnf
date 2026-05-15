@@ -2551,9 +2551,17 @@ SoundingRS-UL-ConfigDedicated/setup/duration STRINGS=TFS(&lte_rrc_duration_val)
 
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionReconfiguration");
 
-#.FN_HDR RRCConnectionRelease
+#.FN_BODY RRCConnectionRelease
 
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionRelease");
+
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_release = true;
+
+%(DEFAULT_BODY)s
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 #.FN_HDR SecurityModeCommand
 
@@ -2598,7 +2606,7 @@ SoundingRS-UL-ConfigDedicated/setup/duration STRINGS=TFS(&lte_rrc_duration_val)
   }
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionReestablishmentRequest");
 
-#.FN_HDR RRCConnectionRequest
+#.FN_BODY RRCConnectionRequest
   /* Inform RLC & PDCP - need UE identifier */
   mac_lte_info *p_mac_lte_info = (mac_lte_info *)p_get_proto_data(wmem_file_scope(), actx->pinfo, proto_mac_lte, 0);
   if (p_mac_lte_info) {
@@ -2608,6 +2616,13 @@ SoundingRS-UL-ConfigDedicated/setup/duration STRINGS=TFS(&lte_rrc_duration_val)
     pdcp_lte_reset_ue_bearers(actx->pinfo, p_mac_lte_info->ueid, true);
   }
   col_append_sep_str(actx->pinfo->cinfo, COL_INFO, NULL, "RRCConnectionRequest");
+%(DEFAULT_BODY)s
+  /* Notify radio bearers dialog through tap */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+  tap_rec->is_srb0 = true;
+  tap_rec->ueid = p_mac_lte_info != NULL ? p_mac_lte_info->ueid : 0;
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
 #.FN_HDR RRCConnectionResumeRequest-r13
   /* Inform RLC & PDCP - need UE identifier */
@@ -2853,6 +2868,9 @@ SL-V2X-ConfigCommon-r14/offsetDFN-r14 DISPLAY=BASE_CUSTOM STRINGS=CF_FUNC(lte_rr
 %(DEFAULT_BODY)s
 
 #.FN_BODY DRB-ToAddMod
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
   struct mac_lte_info *p_mac_lte_info;
   struct rlc_lte_info *p_rlc_lte_info;
   /* Get the struct and clear it out */
@@ -2884,6 +2902,21 @@ SL-V2X-ConfigCommon-r14/offsetDFN-r14 DISPLAY=BASE_CUSTOM STRINGS=CF_FUNC(lte_rr
                                drb_mapping->rlc_dl_ext_li_field);
     }
   }
+
+  /* Save bearer information */
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_rec->is_drb = true;
+  tap_rec->rbid = drb_mapping->drbid;
+  tap_rec->ueid = drb_mapping->ueid;
+  if (drb_mapping->rlcMode_present) {
+    tap_rec->rlcMode = drb_mapping->rlcMode;
+  }
+  if (drb_mapping->lcid_present) {
+    tap_rec->lcid = drb_mapping->lcid;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
 
   /* Clear out the struct again */
   memset(&drb_mapping, 0, sizeof(drb_mapping));
@@ -4402,3 +4435,60 @@ NRSRQ-Range-NB-r14 DISPLAY=BASE_CUSTOM STRINGS=CF_FUNC(lte_rrc_NRSRQ_Range_NB_r1
 
 #.TYPE_ATTR
 PUR-Config-NB-r16/pur-PhysicalConfig-r16/p0-UE-NPUSCH-r16 DISPLAY=BASE_DEC|BASE_UNIT_STRING STRINGS=UNS(&units_decibels)
+
+#.FN_BODY SRB-ToAddMod
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
+  /* Use mapping to get additional information */
+  drb_mapping_t *rb_mapping = private_data_get_drb_mapping(actx);
+  memset(rb_mapping, 0, sizeof(*rb_mapping));
+
+  uint32_t srb_identity = 0;
+  actx->value_ptr = &srb_identity;
+%(DEFAULT_BODY)s
+  actx->value_ptr = NULL;
+
+  /* Save bearer information */
+  tap_rec->tech = RADIO_TECH_LTE;
+  tap_rec->is_drb = false;
+  tap_rec->lcid = srb_identity;
+  tap_rec->rbid = srb_identity;
+  tap_rec->ueid = rb_mapping->ueid;
+  if (rb_mapping->rlcMode_present) {
+    tap_rec->rlcMode = rb_mapping->rlcMode;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
+  /* Clear out the mapping again */
+  memset(&rb_mapping, 0, sizeof(rb_mapping));
+
+#.FN_BODY SRB-ToAddMod/srb-Identity VAL_PTR=&value
+  uint32_t value = 0;
+%(DEFAULT_BODY)s
+  if (actx->value_ptr != NULL) {
+    *(uint32_t *)(actx->value_ptr) = value;
+  }
+
+#.FN_BODY DRB-ToReleaseList
+  /* Initialize radio bearers tap structure */
+  struct radio_bearers_tap_info *tap_rec = wmem_new0(actx->pinfo->pool, struct radio_bearers_tap_info);
+
+  /* Get the struct and clear it out */
+  drb_mapping_t *drb_mapping = private_data_get_drb_mapping(actx);
+  memset(drb_mapping, 0, sizeof(*drb_mapping));
+
+%(DEFAULT_BODY)s
+  if (drb_mapping != NULL) {
+    /* Save bearer information */
+    tap_rec->is_release = true;
+    tap_rec->rbid = drb_mapping->drbid;
+  }
+
+  /* Queue tapped data */
+  tap_queue_packet(rb_tap, actx->pinfo, tap_rec);
+
+  /* Clear out the struct again */
+  memset(&drb_mapping, 0, sizeof(drb_mapping));
