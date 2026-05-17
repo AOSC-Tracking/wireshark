@@ -174,6 +174,13 @@ QMenu * InterfaceFrame::getSelectionMenu()
     connect(toggleHideAction, &QAction::triggered, this, &InterfaceFrame::toggleHiddenInterfaces);
     contextMenu->addAction(toggleHideAction);
 
+    QAction * toggleStatusAction = new QAction(tr("Show disconnected interfaces"), this);
+    toggleStatusAction->setCheckable(true);
+    InterfaceTreeModel::InterfaceStatusFlags statusFlags = QVariant(prefs.gui_interfaces_status_to_show).value<InterfaceTreeModel::InterfaceStatusFlags>();
+    toggleStatusAction->setChecked(statusFlags & InterfaceTreeModel::Disconnected);
+    connect(toggleStatusAction, &QAction::triggered, this, &InterfaceFrame::toggleInterfaceStatus);
+    contextMenu->addAction(toggleStatusAction);
+
     return contextMenu;
 }
 
@@ -286,6 +293,21 @@ void InterfaceFrame::toggleHiddenInterfaces()
 {
     source_model_.interfaceListChanged();
     proxy_model_.toggleFilterHidden();
+
+    emit typeSelectionChanged();
+}
+
+void InterfaceFrame::toggleInterfaceStatus()
+{
+    InterfaceTreeModel::InterfaceStatusFlags statusFlags = QVariant(prefs.gui_interfaces_status_to_show).value<InterfaceTreeModel::InterfaceStatusFlags>();
+    if (statusFlags & InterfaceTreeModel::Disconnected)
+        statusFlags &= ~InterfaceTreeModel::Disconnected;
+    else
+        statusFlags |= InterfaceTreeModel::Disconnected;
+    prefs.gui_interfaces_status_to_show = statusFlags;
+
+    source_model_.interfaceListChanged();
+    proxy_model_.setStatusVisible(statusFlags);
 
     emit typeSelectionChanged();
 }

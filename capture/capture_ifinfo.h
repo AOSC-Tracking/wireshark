@@ -14,6 +14,12 @@
 
 #include <glib.h>
 
+#if ! defined(HAVE_LIBPCAP)
+typedef u_int bpf_u_int32;
+#else
+#include <pcap/pcap.h>
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
@@ -66,9 +72,11 @@ typedef struct {
 				   or NULL if not available */
 	GSList  *addrs;         /* containing address values of if_addr_t */
 	interface_type type;    /* type of interface */
-	bool loopback;      /* true if loopback, false otherwise */
-	char	*extcap;		/* extcap arguments, which present the data to call the extcap interface */
+	bool loopback;          /* true if loopback, false otherwise */
+	char	*extcap;	/* extcap arguments, which present the data to call the extcap interface */
+        bpf_u_int32 pcap_flags;         /* the flags from pcap_findalldevs() */
 	if_capabilities_t *caps;
+
 } if_info_t;
 
 /**

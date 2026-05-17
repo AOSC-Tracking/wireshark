@@ -39,6 +39,8 @@ void InterfaceSortFilterModel::resetAllFilter()
 #ifdef HAVE_PCAP_REMOTE
     _remoteDisplay = true;
 #endif
+    _statusVisible = InterfaceTreeModel::Unknown | InterfaceTreeModel::Connected;
+    _invertStatusLogic = false;
 
     /* Adding all columns, to have a default setting */
     for (int col = 0; col < IFTREE_COL_MAX; col++)
@@ -138,6 +140,14 @@ void InterfaceSortFilterModel::setFilterByType(bool filter, bool invert)
     invalidate();
 }
 
+void InterfaceSortFilterModel::setStatusVisible(InterfaceTreeModel::InterfaceStatusFlags status, bool invertLogic)
+{
+    _statusVisible = status;
+    _invertStatusLogic = invertLogic;
+
+    invalidate();
+}
+
 void InterfaceSortFilterModel::resetPreferenceData()
 {
     displayHiddenTypes.clear();
@@ -159,6 +169,8 @@ void InterfaceSortFilterModel::resetPreferenceData()
 #ifdef HAVE_PCAP_REMOTE
     _remoteDisplay = prefs.gui_interfaces_remote_display;
 #endif
+    _statusVisible = QVariant(prefs.gui_interfaces_status_to_show).value<InterfaceTreeModel::InterfaceStatusFlags>();
+    _invertStatusLogic = false;
 
     invalidate();
 }
@@ -178,6 +190,7 @@ void InterfaceSortFilterModel::toggleFilterHidden()
     if (_storeOnChange)
     {
         prefs.gui_interfaces_show_hidden = ! _filterHidden;
+        prefs.gui_interfaces_status_to_show = _statusVisible.toInt();
 
         prefs_main_write();
     }
@@ -326,6 +339,16 @@ bool InterfaceSortFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex
         return false;
 
     if (hidden && _filterHidden)
+        return false;
+
+    InterfaceTreeModel::InterfaceStatus status = InterfaceTreeModel::Everything;
+    if (treeModel) {
+        status = treeModel->getColumnContent(idx, IFTREE_COL_STATUS, Qt::UserRole).value<InterfaceTreeModel::InterfaceStatus>();
+    }
+    bool match = status & _statusVisible;
+    if (_invertStatusLogic)
+        match = !match;
+    if (!match)
         return false;
 
 #ifdef HAVE_PCAP_REMOTE

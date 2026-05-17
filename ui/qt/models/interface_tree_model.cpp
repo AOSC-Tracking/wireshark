@@ -196,6 +196,27 @@ QVariant InterfaceTreeModel::data(const QModelIndex &index, int role) const
 
                 return linkname;
             }
+            else if (col == IFTREE_COL_STATUS)
+            {
+                auto state = ((uint8_t) device->if_info.pcap_flags & PCAP_IF_CONNECTION_STATUS);
+                InterfaceStatus ifaceStatus = InterfaceStatus(state);
+                QString val = tr("Unknown");
+                switch (ifaceStatus) {
+                    case InterfaceStatus::Connected:
+                        val = tr("Connected");
+                        break;
+                    case InterfaceStatus::Disconnected:
+                        val = tr("Disconnected");
+                        break;
+                    case InterfaceStatus::NotApplicable:
+                        val = tr("Not Applicable");
+                        break;
+                    default:
+                        break;
+                }
+
+                return val;
+            }
             else
             {
                 /* Return empty string for every other DisplayRole */
@@ -234,6 +255,13 @@ QVariant InterfaceTreeModel::data(const QModelIndex &index, int role) const
             else if (col == IFTREE_COL_HIDDEN)
             {
                 return QVariant::fromValue((bool)device->hidden);
+            }
+            else if (col == IFTREE_COL_STATUS)
+            {
+                auto state = ((uint8_t) device->if_info.pcap_flags & PCAP_IF_CONNECTION_STATUS);
+                InterfaceStatus ifaceStatus = InterfaceStatus(state);
+
+                return QVariant::fromValue(ifaceStatus);
             }
         }
         /* Displays the configuration icon for extcap interfaces */

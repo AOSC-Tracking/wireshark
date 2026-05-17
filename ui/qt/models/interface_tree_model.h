@@ -54,6 +54,7 @@ enum InterfaceTreeColumns
     IFTREE_COL_BUFFERLEN,
     IFTREE_COL_MONITOR_MODE,
     IFTREE_COL_CAPTURE_FILTER,
+    IFTREE_COL_STATUS,
     IFTREE_COL_PIPE_PATH,      // ManageInterfaceDialog pipeView
     IFTREE_COL_MAX /* is not being displayed, it is the definition for the maximum numbers of columns */
 };
@@ -63,6 +64,17 @@ class InterfaceTreeModel : public QAbstractTableModel
     Q_OBJECT
 
 public:
+
+    enum InterfaceStatus {
+        Unknown = 0x00,
+        Connected = 0x10,
+        Disconnected = 0x20,
+        NotApplicable = Connected | Disconnected,
+        Everything = Connected | Disconnected | NotApplicable | Unknown /* this is mostly redundant but helps understanding the code better*/
+    };
+    Q_DECLARE_FLAGS(InterfaceStatusFlags, InterfaceStatus)
+    Q_FLAG(InterfaceStatusFlags)
+
     InterfaceTreeModel(QObject *parent);
     ~InterfaceTreeModel();
 
@@ -101,5 +113,7 @@ private:
     if_stat_cache_t *stat_cache_;
 #endif // HAVE_LIBPCAP
 };
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(InterfaceTreeModel::InterfaceStatusFlags)
 
 #endif // INTERFACE_TREE_MODEL_H

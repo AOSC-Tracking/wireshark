@@ -56,6 +56,7 @@ public slots:
     void updateSelectedInterfaces();
     void interfaceListChanged();
     void toggleHiddenInterfaces();
+    void toggleInterfaceStatus();
 #ifdef HAVE_PCAP_REMOTE
     void toggleRemoteInterfaces();
 #endif

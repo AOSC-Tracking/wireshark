@@ -728,6 +728,9 @@ fill_in_interface_opts_from_ifinfo(interface_options *interface_opts,
     }
     interface_opts->ifname = NULL;
     interface_opts->if_type = if_info->type;
+    interface_opts->status = (uint8_t) (if_info->pcap_flags & PCAP_IF_CONNECTION_STATUS);
+    interface_opts->up = ((if_info->pcap_flags & PCAP_IF_UP) == 0) ? false : true;
+    interface_opts->running = ((if_info->pcap_flags & PCAP_IF_RUNNING) == 0) ? false : true;
     interface_opts->extcap = g_strdup(if_info->extcap);
 }
 
@@ -910,6 +913,9 @@ capture_opts_add_iface_opt(capture_options *capture_opts, const char *optarg_str
         interface_opts.ifname = NULL;
         interface_opts.if_type = IF_STDIN;
         interface_opts.extcap = g_strdup(capture_opts->default_options.extcap);
+        interface_opts.status = IFACE_STATUS_NOT_APPLICABLE;
+        interface_opts.up = true;
+        interface_opts.running = true;
 #ifdef _WIN32
     } else if (win32_is_pipe_name(optarg_str_p)) {
         /*
@@ -924,6 +930,9 @@ capture_opts_add_iface_opt(capture_options *capture_opts, const char *optarg_str
         interface_opts.ifname = NULL;
         interface_opts.if_type = IF_PIPE;
         interface_opts.extcap = g_strdup(capture_opts->default_options.extcap);
+        interface_opts.status = IFACE_STATUS_NOT_APPLICABLE;
+        interface_opts.up = true;
+        interface_opts.running = true;
 #endif
     } else {
         /*
@@ -967,6 +976,9 @@ capture_opts_add_iface_opt(capture_options *capture_opts, const char *optarg_str
             interface_opts.ifname = NULL;
             interface_opts.if_type = capture_opts->default_options.if_type;
             interface_opts.extcap = g_strdup(capture_opts->default_options.extcap);
+            interface_opts.status = IFACE_STATUS_NOT_APPLICABLE;
+            interface_opts.up = true;
+            interface_opts.running = true;
         }
         free_interface_list(if_list);
     }

@@ -239,6 +239,7 @@ typedef struct _e_prefs {
   splitter_layout_e gui_packet_dialog_layout;
   char        *gui_interfaces_hide_types;
   bool         gui_interfaces_show_hidden;
+  unsigned     gui_interfaces_status_to_show;
   bool         gui_interfaces_remote_display;
   bool         gui_io_graph_automatic_update;
   bool         gui_io_graph_enable_legend;
