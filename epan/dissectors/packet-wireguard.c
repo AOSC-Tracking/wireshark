@@ -1302,8 +1302,8 @@ wg_dissect_decrypted_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     new_tvb = tvb_new_child_real_data(tvb, hs->timestamp, sizeof(hs->timestamp), sizeof(hs->timestamp));
     add_new_data_source(pinfo, new_tvb, "Decrypted Timestamp");
 
-    tai64_label = tvb_get_uint64(new_tvb, 0, ENC_BIG_ENDIAN);
-    nanoseconds = tvb_get_uint32(new_tvb, 8, ENC_BIG_ENDIAN);
+    tai64_label = tvb_get_ntoh64(new_tvb, 0);
+    nanoseconds = tvb_get_ntohl(new_tvb, 8);
     if (tai64n_to_unix(tai64_label, nanoseconds, &nstime)) {
         ti = proto_tree_add_time(tree, hf_wg_timestamp_value, new_tvb, 0, 12, &nstime);
         tree = proto_item_add_subtree(ti, ett_timestamp);

@@ -2573,7 +2573,7 @@ dissect_dhcpopt_user_class_information(tvbuff_t *tvb, packet_info *pinfo, proto_
 	 * is a Microsoft variant that has the two-byte length field with most-significant byte
 	 * as zero.
 	 */
-	uint32_t ms_data_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	uint32_t ms_data_length = tvb_get_ntohs(tvb, offset);
 	if (ms_data_length <= 0xff) {
 		/* MSB is zero, this is Microsoft */
 		while (tvb_reported_length_remaining(tvb, offset) > 0) {

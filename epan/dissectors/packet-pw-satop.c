@@ -121,11 +121,11 @@ void dissect_pw_satop(tvbuff_t * tvb_original
 	{
 	case PWC_DEMUX_MPLS:
 		rtp_header_offset = PWC_SIZEOF_CW;
-		sn = tvb_get_uint16(tvb_original, 2, ENC_BIG_ENDIAN);
+		sn = tvb_get_ntohs(tvb_original, 2);
 		break;
 	case PWC_DEMUX_UDP:
 		rtp_header_offset = 0;
-		sn = tvb_get_uint16(tvb_original, SIZEOF_RTP + 2, ENC_BIG_ENDIAN);
+		sn = tvb_get_ntohs(tvb_original, SIZEOF_RTP + 2);
 		break;
 	default:
 		DISSECTOR_ASSERT_NOT_REACHED();

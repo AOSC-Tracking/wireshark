@@ -484,7 +484,7 @@ dissect_do_message(tvbuff_t* tvb, packet_info* pinfo, proto_tree* do_tree, unsig
         return true;
     }
 
-    message_size = tvb_get_uint32(tvb, *offset_ptr, ENC_BIG_ENDIAN);
+    message_size = tvb_get_ntohl(tvb, *offset_ptr);
 
     // KeepAlive case
     if (0 == message_size)

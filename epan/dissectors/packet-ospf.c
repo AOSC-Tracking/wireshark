@@ -2334,7 +2334,7 @@ dissect_ospf_subtlv_ext_admin_group(tvbuff_t *tvb, proto_tree *tree,
 
     /* Number of Extended Admin Groups */
     for (i = 0; i < (sublen / 4); i++) {
-        admin_group = tvb_get_uint32(tvb, offset + (i * 4), ENC_BIG_ENDIAN);
+        admin_group = tvb_get_ntohl(tvb, offset + (i * 4));
         proto_tree_add_uint_format(tree, hf_ospf_ls_ext_admin_group,
                                    tvb, offset + (i * 4), 4, admin_group,
                                    "Extended Admin Group[%d]: 0x%08x",
@@ -2787,7 +2787,7 @@ dissect_ospf_lsa_mpls(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree 
                     stlv_tree = proto_tree_add_subtree_format(tlv_tree, tvb, stlv_offset, stlv_len+4,
                                              ett_ospf_lsa_mpls_link_stlv, NULL,
                                              "%s: %u usec", stlv_name,
-                                             tvb_get_uint24(tvb, stlv_offset + 5, ENC_BIG_ENDIAN));
+                                             tvb_get_ntoh24(tvb, stlv_offset + 5));
                     proto_tree_add_uint_format_value(stlv_tree, hf_ospf_tlv_type, tvb, stlv_offset, 2,
                                         stlv_type, "%u: %s", stlv_type, stlv_name);
                     proto_tree_add_item(stlv_tree, hf_ospf_tlv_length, tvb, stlv_offset+2, 2, ENC_BIG_ENDIAN);
@@ -2807,8 +2807,8 @@ dissect_ospf_lsa_mpls(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree 
                     stlv_tree = proto_tree_add_subtree_format(tlv_tree, tvb, stlv_offset, stlv_len+4,
                                              ett_ospf_lsa_mpls_link_stlv, NULL,
                                              "%s: Min/Max %u/%u usec", stlv_name,
-                                             tvb_get_uint24(tvb, stlv_offset + 5, ENC_BIG_ENDIAN),
-                                             tvb_get_uint24(tvb, stlv_offset + 9, ENC_BIG_ENDIAN));
+                                             tvb_get_ntoh24(tvb, stlv_offset + 5),
+                                             tvb_get_ntoh24(tvb, stlv_offset + 9));
                     proto_tree_add_uint_format_value(stlv_tree, hf_ospf_tlv_type, tvb, stlv_offset, 2,
                                         stlv_type, "%u: %s", stlv_type, stlv_name);
                     proto_tree_add_item(stlv_tree, hf_ospf_tlv_length, tvb, stlv_offset+2, 2, ENC_BIG_ENDIAN);
@@ -2833,7 +2833,7 @@ dissect_ospf_lsa_mpls(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree 
                     stlv_tree = proto_tree_add_subtree_format(tlv_tree, tvb, stlv_offset, stlv_len+4,
                                              ett_ospf_lsa_mpls_link_stlv, NULL,
                                              "%s: %u usec", stlv_name,
-                                             tvb_get_uint24(tvb, stlv_offset + 5, ENC_BIG_ENDIAN));
+                                             tvb_get_ntoh24(tvb, stlv_offset + 5));
                     proto_tree_add_uint_format_value(stlv_tree, hf_ospf_tlv_type, tvb, stlv_offset, 2,
                                         stlv_type, "%u: %s", stlv_type, stlv_name);
                     proto_tree_add_item(stlv_tree, hf_ospf_tlv_length, tvb, stlv_offset+2, 2, ENC_BIG_ENDIAN);
@@ -3608,7 +3608,7 @@ dissect_ospf_lsa_app_link_attributes(tvbuff_t *tvb, packet_info *pinfo _U_, int 
                 expert_add_info_format(pinfo, ti, &ei_ospf_header_reserved,
                                        "Reserved field should be 0");
             }
-            delay = tvb_get_uint24(tvb, stlv_offset + 1, ENC_BIG_ENDIAN);
+            delay = tvb_get_ntoh24(tvb, stlv_offset + 1);
             proto_tree_add_item(stlv_tree, hf_ospf_ls_unidir_link_delay, tvb, stlv_offset + 1, 3, ENC_BIG_ENDIAN);
             if (ti_tree) {
                 proto_item_append_text(ti_tree, "  (Delay: %u usec)", delay);
@@ -3626,7 +3626,7 @@ dissect_ospf_lsa_app_link_attributes(tvbuff_t *tvb, packet_info *pinfo _U_, int 
                 expert_add_info_format(pinfo, ti, &ei_ospf_header_reserved,
                                        "Reserved field should be 0");
             }
-            delay_min = tvb_get_uint24(tvb, stlv_offset + 1, ENC_BIG_ENDIAN);
+            delay_min = tvb_get_ntoh24(tvb, stlv_offset + 1);
             proto_tree_add_item(stlv_tree, hf_ospf_ls_unidir_link_delay_min, tvb, stlv_offset+1, 3, ENC_BIG_ENDIAN);
             ti = proto_tree_add_item_ret_uint(stlv_tree, hf_ospf_ls_unidir_link_reserved, tvb, stlv_offset+4, 1, ENC_NA, &reserved);
             if (reserved != 0) {
@@ -3838,7 +3838,7 @@ dissect_ospf_lsa_ext_link(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_t
                     local_offset = stlv_offset + 4;
                     proto_tree_add_item_ret_uint8(stlv_tree, hf_ospf_ls_app_sabm_length, tvb, local_offset, 1, ENC_NA, &sabm_length);
                     proto_tree_add_item_ret_uint8(stlv_tree, hf_ospf_ls_app_udabm_length, tvb, local_offset + 1, 1, ENC_NA, &udabm_length);
-                    reserved = tvb_get_uint16(tvb, local_offset + 2, ENC_BIG_ENDIAN);
+                    reserved = tvb_get_ntohs(tvb, local_offset + 2);
                     ti = proto_tree_add_item(stlv_tree, hf_ospf_header_reserved, tvb, local_offset + 2, 2, ENC_NA);
                     if (reserved != 0) {
                         expert_add_info(pinfo, ti, &ei_ospf_header_reserved);
@@ -3978,7 +3978,7 @@ dissect_ospf_lsa_ext_ia_asbr(tvbuff_t *tvb, packet_info *pinfo, int offset, prot
                         break;
                     }
                     proto_tree_add_item(stlv_tree, hf_ospf_ls_flex_algorithm, tvb, stlv_offset + 4, 1, ENC_NA);
-                    reserved = tvb_get_uint24(tvb, stlv_offset + 5, ENC_BIG_ENDIAN);
+                    reserved = tvb_get_ntoh24(tvb, stlv_offset + 5);
                     ti = proto_tree_add_item(stlv_tree, hf_ospf_header_reserved, tvb, stlv_offset + 5, 3, ENC_NA);
                     if (reserved != 0) {
                         expert_add_info(pinfo, ti, &ei_ospf_header_reserved);

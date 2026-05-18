@@ -1677,7 +1677,7 @@ dissect_qcdiag_log_wcdma_rrc(tvbuff_t *tvb, uint32_t offset, packet_info *pinfo,
 
     } else if ((subtype = try_val_to_int(chan_type, umts_channel_type_map_v2)) != UINT32_MAX) {
         /* subtype is from umts_channel_type_map_v2 */
-        arfcn_val = (uint32_t)tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        arfcn_val = (uint32_t)tvb_get_letohs(tvb, offset);
 
         arfcn[0] = arfcn_val;
         arfcn[1] = arfcn_val;
@@ -1689,7 +1689,7 @@ dissect_qcdiag_log_wcdma_rrc(tvbuff_t *tvb, uint32_t offset, packet_info *pinfo,
 
     } else if (try_val_to_int(chan_type, umts_channel_type_map_ext_v2) != UINT32_MAX) {
         /* subtype is from umts_channel_type_map_ext_v2 */
-        arfcn_val = (uint32_t)tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        arfcn_val = (uint32_t)tvb_get_letohs(tvb, offset);
 
         arfcn[0] = arfcn_val;
         arfcn[1] = arfcn_val;
@@ -1917,7 +1917,7 @@ dissect_qcdiag_log_wcdma_rlc_dl_am_signaling_pdu(tvbuff_t *tvb, uint32_t offset,
     offset += 1;
 
     for (i = 0; i < num; i++) {
-        pdu_size = tvb_get_uint16(tvb, offset+3, ENC_LITTLE_ENDIAN);
+        pdu_size = tvb_get_letohs(tvb, offset+3);
 
         /* Entity # */
         subtree = proto_tree_add_subtree_format(log_tree, tvb, offset, 5+pdu_size,
@@ -1973,7 +1973,7 @@ dissect_qcdiag_log_wcdma_rlc_ul_am_signaling_pdu(tvbuff_t *tvb, uint32_t offset,
     offset += 1;
 
     for (i = 0; i < num; i++) {
-        pdu_size = tvb_get_uint16(tvb, offset+3, ENC_LITTLE_ENDIAN);
+        pdu_size = tvb_get_letohs(tvb, offset+3);
 
         /* Entity # */
         subtree = proto_tree_add_subtree_format(log_tree, tvb, offset, 5+pdu_size,
@@ -2845,7 +2845,7 @@ dissect_qcdiag_log(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     }
 
     /* Log Code */
-    code = tvb_get_uint16(tvb, offset+6, ENC_LITTLE_ENDIAN);
+    code = tvb_get_letohs(tvb, offset+6);
 
     /* More */
     proto_tree_add_item(tree, hf_qcdiag_log_more, tvb, offset+1, 1, ENC_NA);

@@ -2125,8 +2125,8 @@ dissect_rdp_capabilitySets(tvbuff_t *tvb, unsigned offset, packet_info *pinfo, p
 	  proto_item *capaItem;
 	  proto_tree *capaTree;
 	  rdp_field_info_t *targetFields;
-	  capabilityType = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
-	  lengthCapability = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+	  capabilityType = tvb_get_letohs(tvb, offset);
+	  lengthCapability = tvb_get_letohs(tvb, offset + 2);
 
 	  capaItem = proto_tree_add_item(tree, hf_rdp_capabilitySet, tvb, offset, lengthCapability, ENC_NA);
 	  proto_item_set_text(capaItem, "%s", val_to_str_const(capabilityType, rdp_capabilityType_vals, "<unknown capability>"));
@@ -2232,7 +2232,7 @@ dissect_rdp_bandwidth_req(tvbuff_t *tvb, unsigned offset, packet_info *pinfo, pr
 		FI_TERMINATOR
 	};
 	uint8_t typeId = tvb_get_uint8(tvb, offset + 1);
-	uint16_t reqRespType = tvb_get_uint16(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+	uint16_t reqRespType = tvb_get_letohs(tvb, offset + 4);
 
 	if (typeId == TYPE_ID_AUTODETECT_RESPONSE)
 		bandwidth_fields[3].pfield = &hf_rdp_bandwidth_resptype;
@@ -2254,7 +2254,7 @@ dissect_rdp_bandwidth_req(tvbuff_t *tvb, unsigned offset, packet_info *pinfo, pr
 
 		case 0x0002:
 			/* Bandwidth Measure Payload */
-			payloadLength = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+			payloadLength = tvb_get_letohs(tvb, offset);
 			proto_tree_add_item(tree, hf_rdp_bandwidth_measure_payload_len, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 			offset += 2;
 
@@ -2267,7 +2267,7 @@ dissect_rdp_bandwidth_req(tvbuff_t *tvb, unsigned offset, packet_info *pinfo, pr
 		case 0x0629:
 			/* Bandwidth Measure Stop */
 			if (reqRespType == 0x002B) {
-				payloadLength = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+				payloadLength = tvb_get_letohs(tvb, offset);
 				proto_tree_add_item(tree, hf_rdp_bandwidth_measure_payload_len, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 				offset += 2;
 
@@ -2413,8 +2413,8 @@ dissect_rdp_MessageChannelData(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 		};
 		col_append_sep_str(pinfo->cinfo, COL_INFO, " ",	"MultiTransportRequest");
 
-		transport_key.requestId = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-		reqProto = tvb_get_uint16(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+		transport_key.requestId = tvb_get_letohl(tvb, offset);
+		reqProto = tvb_get_letohs(tvb, offset + 4);
 
 		transport_key.reliable = !!(reqProto & INITITATE_REQUEST_PROTOCOL_UDPFECR);
 		tvb_memcpy(tvb, transport_key.securityCookie, offset + 8, 16);
@@ -3596,7 +3596,7 @@ dissect_rdp_fastpath(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree,
 			  tmp_offset++;
 			  eventSize++;
 		  }
-		  recordSize = tvb_get_uint16(tvb, tmp_offset, ENC_LITTLE_ENDIAN);
+		  recordSize = tvb_get_letohs(tvb, tmp_offset);
 		  eventSize += recordSize;
 
 		  switch (updateCode) {
@@ -3735,12 +3735,12 @@ dissect_rdp_rdstls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree _U
 	if (tvb_captured_length_remaining(tvb, 0) < 6)
 		return false;
 
-	uint16_t version = tvb_get_uint16(tvb, 0, ENC_LITTLE_ENDIAN);
+	uint16_t version = tvb_get_letohs(tvb, 0);
 	if (version != 0x0001)
 		return false;
 
-	uint16_t pduType = tvb_get_uint16(tvb, 2, ENC_LITTLE_ENDIAN);
-	uint16_t dataType = tvb_get_uint16(tvb, 4, ENC_LITTLE_ENDIAN);
+	uint16_t pduType = tvb_get_letohs(tvb, 2);
+	uint16_t dataType = tvb_get_letohs(tvb, 4);
 	switch (pduType) {
 	case 1:
 		/* capabilities */
@@ -3782,7 +3782,7 @@ dissect_rdp_rdstls(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree _U
 			if(tvb_captured_length_remaining(tvb, tmpOffset) < 2)
 				return false;
 
-			unsigned tmpStringLength = tvb_get_uint16(tvb, tmpOffset, ENC_LITTLE_ENDIAN);
+			unsigned tmpStringLength = tvb_get_letohs(tvb, tmpOffset);
 			tmpOffset += 2;
 			if(tvb_captured_length_remaining(tvb, tmpOffset) < tmpStringLength)
 				return false;

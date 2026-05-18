@@ -1355,9 +1355,9 @@ tecmp_entry_header_present(tvbuff_t *tvb, unsigned offset) {
     uint64_t tstamp  = 0;
     uint16_t length  = 0;
 
-    chan_id = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
-    tstamp  = tvb_get_uint64(tvb, offset + 4, ENC_BIG_ENDIAN);
-    length  = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+    chan_id = tvb_get_ntohl(tvb, offset);
+    tstamp  = tvb_get_ntoh64(tvb, offset + 4);
+    length  = tvb_get_ntohs(tvb, offset + 12);
 
     if (chan_id == 0 && tstamp == 0 && length == 0) {
         /* 0 is not valid and therefore we assume padding. */
@@ -1537,7 +1537,7 @@ dissect_tecmp_entry_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         *interface_id = tmp;
     }
 
-    ns = tvb_get_uint64(tvb, offset + 4, ENC_BIG_ENDIAN) & 0x3fffffffffffffff;
+    ns = tvb_get_ntoh64(tvb, offset + 4) & 0x3fffffffffffffff;
 
     if (timestamp_ns != NULL) {
         *timestamp_ns = ns;
@@ -1562,7 +1562,7 @@ dissect_tecmp_entry_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
     offset += 14;
 
     if (dataflags != NULL) {
-        *dataflags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        *dataflags = tvb_get_ntohs(tvb, offset);
     }
 
     switch (tecmp_msg_type) {
@@ -1861,12 +1861,12 @@ dissect_tecmp_status_device_vendor_data(tvbuff_t *tvb, packet_info *pinfo _U_, p
     case TECMP_VENDOR_ID_TECHNICA:
         proto_tree_add_item(tree, hf_tecmp_payload_status_dev_vendor_technica_res, tvb, offset, 1, ENC_NA);
         offset += 1;
-        tmp = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+        tmp = tvb_get_ntoh24(tvb, offset);
         proto_tree_add_string_format_value(tree, hf_tecmp_payload_status_dev_vendor_technica_sw, tvb, offset, 3, NULL,
                                      "v%d.%d.%d", (tmp&0x00ff0000)>>16, (tmp&0x0000ff00)>>8, tmp&0x000000ff);
         offset += 3;
 
-        tmp = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        tmp = tvb_get_ntohs(tvb, offset);
         proto_tree_add_string_format_value(tree, hf_tecmp_payload_status_dev_vendor_technica_hw, tvb, offset, 2, NULL,
                                      "v%d.%x", (tmp & 0x0000ff00) >> 8, tmp & 0x000000ff);
         offset += 2;
@@ -1878,7 +1878,7 @@ dissect_tecmp_status_device_vendor_data(tvbuff_t *tvb, packet_info *pinfo _U_, p
         proto_tree_add_item(tree, hf_tecmp_payload_status_dev_vendor_technica_buffer_overflow, tvb, offset, 1, ENC_NA);
         offset += 1;
 
-        tmp = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        tmp = tvb_get_ntohl(tvb, offset);
         proto_tree_add_uint_format_value(tree, hf_tecmp_payload_status_dev_vendor_technica_buffer_size, tvb, offset,
                                          4, tmp * 128, "%d MB", tmp * 128);
         offset += 4;
@@ -1902,7 +1902,7 @@ dissect_tecmp_status_device_vendor_data(tvbuff_t *tvb, packet_info *pinfo _U_, p
         }
         offset += 8;
 
-        tmp = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        tmp = tvb_get_ntohs(tvb, offset);
 
         double voltage_value = (double)((tmp & 0x0000ff00) >> 8) + (tmp & 0x000000ff) / 100.0;
         proto_tree_add_double(tree, hf_tecmp_payload_status_dev_vendor_technica_voltage, tvb, offset, 2, voltage_value);
@@ -2024,7 +2024,7 @@ dissect_tecmp_control_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
     unsigned ctrl_msg_id = 0;
 
     if (tvb_captured_length_remaining(tvb, offset) >= (16 + 4)) {
-        length = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+        length = tvb_get_ntohs(tvb, offset + 12);
         root_ti = proto_tree_add_item(tree, proto_tecmp_payload, tvb, offset, (int)length + 16, ENC_NA);
         proto_item_append_text(root_ti, " Control Message");
         tecmp_tree = proto_item_add_subtree(root_ti, ett_tecmp_payload);
@@ -2035,7 +2035,7 @@ dissect_tecmp_control_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
 
         ti = proto_tree_add_item_ret_uint(tecmp_tree, hf_tecmp_payload_ctrl_msg_device_id, tvb, offset, 2, ENC_BIG_ENDIAN, &device_id);
         add_device_id_text(ti, (uint16_t)device_id);
-        ctrl_msg_id = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        ctrl_msg_id = tvb_get_ntohs(tvb, offset + 2);
         proto_tree_add_uint_format(tecmp_tree, hf_tecmp_payload_ctrl_msg_id, tvb, offset + 2, 2, ctrl_msg_id, "Type: %s", resolve_control_message_id(pinfo->pool, ctrl_msg_id));
         offset += 4;
 
@@ -2144,7 +2144,7 @@ dissect_tecmp_status_device(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     uint64_t timestamp_ns;
 
     if (tvb_captured_length_remaining(tvb, offset) >= 12) {
-        length = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+        length = tvb_get_ntohs(tvb, offset + 12);
         ti_tecmp_payload = proto_tree_add_item(tree, proto_tecmp_payload, tvb, offset, (int)length + 16, ENC_NA);
         tecmp_tree = proto_item_add_subtree(ti_tecmp_payload, ett_tecmp_payload);
 
@@ -2345,7 +2345,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
             break;
         }
 
-        length = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+        length = tvb_get_ntohs(tvb, offset + 12);
         ti_tecmp = proto_tree_add_item(tree, proto_tecmp_payload, tvb, offset, (int)length + 16, ENC_NA);
         proto_item_append_text(ti_tecmp, " (%s)", val_to_str(pinfo->pool, data_type, tecmp_data_type_names, "Unknown (%d)"));
         tecmp_tree = proto_item_add_subtree(ti_tecmp, ett_tecmp_payload);
@@ -2388,7 +2388,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 
             case TECMP_DATA_TYPE_CAN_DATA:
             case TECMP_DATA_TYPE_CAN_FD_DATA:
-                tmp = tvb_get_uint32(sub_tvb, offset2, ENC_BIG_ENDIAN);
+                tmp = tvb_get_ntohl(sub_tvb, offset2);
                 if ((tmp & 0x80000000) == 0x80000000) {
                     proto_tree_add_bitmask_with_flags(tecmp_tree, sub_tvb, offset2, hf_tecmp_payload_data_id_field_32bit,
                         ett_tecmp_payload_data_id, tecmp_payload_id_flags_can_29, ENC_BIG_ENDIAN, BMT_NO_APPEND);
@@ -2583,7 +2583,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
                     if (analog_samples_are_signed_int) {
                         scaled_value = analog_value_scale_factor * tvb_get_int16(sub_tvb, offset2, ENC_BIG_ENDIAN);
                     } else {
-                        scaled_value = analog_value_scale_factor * tvb_get_uint16(sub_tvb, offset2, ENC_BIG_ENDIAN);
+                        scaled_value = analog_value_scale_factor * tvb_get_ntohs(sub_tvb, offset2);
                     }
 
                     switch ((dataflags & TECMP_DATAFLAGS_UNIT_MASK) >> TECMP_DATAFLAGS_UNIT_SHIFT) {
@@ -2891,7 +2891,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
                 tecmp_info.interface_id = interface_id;
                 tecmp_info.device_id = device_id;
                 tecmp_info.data_type = data_type;
-                tecmp_info.data_flags = tvb_get_uint16(tvb, offset - 2, ENC_BIG_ENDIAN);
+                tecmp_info.data_flags = tvb_get_ntohs(tvb, offset - 2);
                 tecmp_info.msg_type = tecmp_msg_type;
 
                 dissector_handle_t handle = dissector_get_uint_handle(data_type_subdissector_table, data_type);
@@ -2919,7 +2919,7 @@ dissect_tecmp_counter_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     unsigned tmp = 0;
 
     if (tvb_captured_length_remaining(tvb, offset) >= (16 + 8)) {
-        length = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+        length = tvb_get_ntohs(tvb, offset + 12);
         ti = proto_tree_add_item(tree, proto_tecmp_payload, tvb, offset, (int)length + 16, ENC_NA);
         proto_item_append_text(ti, " Counter Event");
         tecmp_tree = proto_item_add_subtree(ti, ett_tecmp_payload);
@@ -2955,7 +2955,7 @@ dissect_tecmp_timesync_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     unsigned tmp = 0;
 
     if (tvb_captured_length_remaining(tvb, offset) >= (16 + 8)) {
-        length = tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN);
+        length = tvb_get_ntohs(tvb, offset + 12);
         ti = proto_tree_add_item(tree, proto_tecmp_payload, tvb, offset, (int)length + 16, ENC_NA);
         proto_item_append_text(ti, " TimeSync Event");
         tecmp_tree = proto_item_add_subtree(ti, ett_tecmp_payload);

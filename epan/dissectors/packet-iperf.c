@@ -298,7 +298,7 @@ dissect_iperf2_client_header(tvbuff_t *tvb, proto_tree *tree, uint32_t offset, b
     proto_tree *client_tree;
 
     if (is_udp) {
-        small_packets = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        small_packets = tvb_get_ntohl(tvb, offset);
         if (small_packets & HEADER32_SMALL_TRIPTIMES) {
             client_header_size = 4;
         }
@@ -367,7 +367,7 @@ dissect_iperf2_extended_header(tvbuff_t *tvb, proto_tree *tree, uint32_t offset)
 
     // There may be an optional permit key at the end of this header. Flags are not reliable - do some heuristics here instead.
     if (tvb_reported_length(tvb) - offset >= 2) {
-        permit_key_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        permit_key_len = tvb_get_ntohs(tvb, offset);
         if ((permit_key_len != 0) && (permit_key_len <= (tvb_reported_length(tvb) - offset - 2))) {
             permit_key_tree = proto_tree_add_subtree(tree, tvb, offset, permit_key_len + 2, ett_permit_key, NULL, "iPerf2 Permit Key");
             proto_tree_add_item(permit_key_tree, hf_iperf2_permit_key_len, tvb, offset, 2, ENC_BIG_ENDIAN);
@@ -477,7 +477,7 @@ dissect_iperf2_cca_header(tvbuff_t *tvb, proto_tree *tree, uint32_t offset)
     unsigned cca_payload_len;
     proto_tree *cca_tree;
 
-    cca_payload_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    cca_payload_len = tvb_get_ntohs(tvb, offset);
     cca_tree = proto_tree_add_subtree(tree, tvb, offset, cca_payload_len + 2, ett_cca_hdr, NULL, "iPerf2 CCA Header");
     proto_tree_add_item(cca_tree, hf_iperf2_cca_len, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
@@ -581,7 +581,7 @@ dissect_iperf2_tcp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void * d
         return tvb_reported_length(tvb);
     }
 
-    flags = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    flags = tvb_get_ntohl(tvb, offset);
     ti = proto_tree_add_item(tree, proto_iperf2, tvb, offset, pdu_len, ENC_NA);
     iperf2_tree = proto_item_add_subtree(ti, ett_iperf2_tcp);
 
@@ -629,15 +629,15 @@ dissect_iperf2_tcp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void * d
                 if (pass == 1)
                     pdu_len += 36;
                 else {
-                    upper_flags = tvb_get_uint16(tvb, offset + 8, ENC_BIG_ENDIAN);
-                    lower_flags = tvb_get_uint16(tvb, offset + 10, ENC_BIG_ENDIAN);
+                    upper_flags = tvb_get_ntohs(tvb, offset + 8);
+                    lower_flags = tvb_get_ntohs(tvb, offset + 10);
                     offset += dissect_iperf2_extended_header(tvb, iperf2_tree, offset);
                 }
             }
             // If CCA header is present, the the previous two headers are also present, though the flags may not be set
             if (lower_flags & HEADER_CCA) {
                 if (pass == 1) {
-                    cca_len = tvb_get_uint16(tvb, offset + 20 + 40, ENC_BIG_ENDIAN) + 2;
+                    cca_len = tvb_get_ntohs(tvb, offset + 20 + 40) + 2;
                     pdu_len += 20 + 40 + cca_len;
                 }
                 else {
@@ -701,7 +701,7 @@ dissect_iperf2_udp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void * d
     proto_item_set_generated(ti);
     proto_tree_add_item(udp_tree, hf_iperf2_sequence_upper, tvb, offset, 4, ENC_BIG_ENDIAN);
     offset += 4;
-    ext_header = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    ext_header = tvb_get_ntohl(tvb, offset);
 
     offset += dissect_iperf2_client_header(tvb, iperf2_tree, offset, true);
 

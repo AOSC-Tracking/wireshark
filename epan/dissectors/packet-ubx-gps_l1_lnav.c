@@ -263,7 +263,7 @@ static void fmt_t_oc(char *label, int32_t i) {
 
 /* Dissect GPS L1 C/A LNAV navigation message */
 static int dissect_ubx_gps_l1(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_) {
-    uint32_t subframe_id = (tvb_get_uint32(tvb, 4, ENC_LITTLE_ENDIAN) & 0x00000700) >> 8;
+    uint32_t subframe_id = (tvb_get_letohl(tvb, 4) & 0x00000700) >> 8;
 
     col_set_str(pinfo->cinfo, COL_PROTOCOL, "GPS L1 LNAV");
     col_clear(pinfo->cinfo, COL_INFO);

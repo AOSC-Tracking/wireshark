@@ -501,15 +501,15 @@ rdp8_decompress(zgfx_context_t *zgfx, wmem_allocator_t *allocator, tvbuff_t *tvb
 		uint32_t output_consumed, uncompressed_size;
 		uint8_t *output_ptr;
 
-		segment_count = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+		segment_count = tvb_get_letohs(tvb, offset);
 		offset += 2;
-		uncompressed_size = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		uncompressed_size = tvb_get_letohl(tvb, offset);
 		offset += 4;
 
 		output = output_ptr = wmem_alloc(allocator, uncompressed_size);
 		output_consumed = 0;
 		for (i = 0; i < segment_count; i++) {
-			uint32_t segment_size = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+			uint32_t segment_size = tvb_get_letohl(tvb, offset);
 			offset += 4;
 
 			zgfx->outputCount = 0;

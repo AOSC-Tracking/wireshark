@@ -1736,7 +1736,7 @@ dissect_rtmpt_body_audio(tvbuff_t *tvb, int offset, proto_tree *rtmpt_tree)
                                         offset += 4;
                                 }
                                 if (!isOneTrack) {
-                                        iAudioTrackLength = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+                                        iAudioTrackLength = tvb_get_ntoh24(tvb, offset);
                                         proto_tree_add_uint(at, hf_rtmpt_audio_track_length, tvb, offset, 3, iAudioTrackLength);
                                         offset += 3;
                                         proto_tree_add_item(at, hf_rtmpt_audio_data, tvb, offset, -1, ENC_NA);
@@ -1840,7 +1840,7 @@ dissect_rtmpt_body_video(tvbuff_t *tvb, int offset, proto_tree *rtmpt_tree)
                                 }
                                 offset += 1;
                                 if (!isOneTrack) {
-                                        iVideoTrackLength = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+                                        iVideoTrackLength = tvb_get_ntoh24(tvb, offset);
                                         proto_tree_add_item(vt, hf_rtmpt_video_track_length, tvb, offset, 3, ENC_BIG_ENDIAN);
                                         offset += 3;
                                         proto_tree_add_item(vt, hf_rtmpt_video_data, tvb, offset, iVideoTrackLength, ENC_NA);

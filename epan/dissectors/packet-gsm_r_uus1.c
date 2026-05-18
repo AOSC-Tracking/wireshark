@@ -205,11 +205,11 @@ de_gsm_r_uus1_chpc_forward(tvbuff_t *tvb, proto_tree *tree, uint32_t offset)
     proto_tree_add_item(sub_tree, hf_gsm_r_uus1_elem_len, tvb, curr_offset+1, 1, ENC_NA);
     curr_offset += 2;
 
-    t_dur = tvb_get_uint24(tvb, curr_offset, ENC_LITTLE_ENDIAN);
+    t_dur = tvb_get_letoh24(tvb, curr_offset);
     proto_tree_add_uint_format_value(sub_tree, hf_gsm_r_uus1_chpc_t_dur, tvb, curr_offset, 3, t_dur, "%d ms", t_dur*100);
     curr_offset += 3;
 
-    t_rel = tvb_get_uint32(tvb, curr_offset, ENC_LITTLE_ENDIAN);
+    t_rel = tvb_get_letohl(tvb, curr_offset);
     proto_tree_add_uint_format_value(sub_tree, hf_gsm_r_uus1_chpc_t_rel, tvb, curr_offset, 4, t_rel, "%d ms", t_rel*100);
     curr_offset += 4;
 

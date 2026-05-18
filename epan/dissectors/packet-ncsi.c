@@ -853,7 +853,7 @@ dissect_ncsi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
         proto_tree_add_item(ncsi_payload_tree, hf_ncsi_oem_id, tvb,
                 16 + poffset, 4, ENC_BIG_ENDIAN);
 
-        if (tvb_get_uint32(tvb, 16 + poffset, ENC_BIG_ENDIAN) == NCSI_OEM_MLX) {
+        if (tvb_get_ntohl(tvb, 16 + poffset) == NCSI_OEM_MLX) {
             proto_item *opti;
             proto_tree *oem_payload_tree;
             unsigned mlnx_cmd, mlnx_param;
@@ -977,10 +977,10 @@ dissect_ncsi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
             proto_tree_add_string(ncsi_ver_tree, hf_ncsi_fw_name, tvb, 28, 12, fw_name);
             proto_tree_add_string(ncsi_ver_tree, hf_ncsi_fw_ver, tvb, 40, 4, ncsi_fw_version(pinfo->pool, tvb, 40));
 
-            vid = tvb_get_uint16(tvb, 46, ENC_BIG_ENDIAN);
-            did = tvb_get_uint16(tvb, 44, ENC_BIG_ENDIAN);
-            svid = tvb_get_uint16(tvb, 50, ENC_BIG_ENDIAN);
-            ssid = tvb_get_uint16(tvb, 48, ENC_BIG_ENDIAN);
+            vid = tvb_get_ntohs(tvb, 46);
+            did = tvb_get_ntohs(tvb, 44);
+            svid = tvb_get_ntohs(tvb, 50);
+            ssid = tvb_get_ntohs(tvb, 48);
 
             proto_tree_add_string(ncsi_ver_tree, hf_ncsi_pci_vid, tvb,  46, 2, pci_id_str(vid, 0xffff, 0xffff, 0xffff));
             proto_tree_add_string(ncsi_ver_tree, hf_ncsi_pci_did, tvb,  44, 2, pci_id_str(vid, did, 0xffff, 0xffff));

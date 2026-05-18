@@ -2983,7 +2983,7 @@ dissect_cmd_apdu_tvb(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_tree *
 
 		if (p3 == 0 && !isSIMtrace && tvb_reported_length_remaining(next_tvb, offset+5) >= 2) {
 			/* Extended length */
-			p3 = tvb_get_uint16(next_tvb, offset+5, ENC_BIG_ENDIAN);
+			p3 = tvb_get_ntohs(next_tvb, offset+5);
 			extended_len = true;
 		}
 	} else {

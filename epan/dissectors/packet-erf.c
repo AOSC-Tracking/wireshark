@@ -2504,7 +2504,7 @@ dissect_meta_tag_ext_hdrs(proto_item *section_tree, packet_info* pinfo, tvbuff_t
   *out_tag_tree = proto_item_add_subtree(tag_pi, tag_info->ett);
 
   for (int_offset = 0; int_offset < int_avail; int_offset++) {
-    ext_hdrs[int_offset] = tvb_get_uint32(tvb, offset + 4 + int_offset*4, ENC_BIG_ENDIAN);
+    ext_hdrs[int_offset] = tvb_get_ntohl(tvb, offset + 4 + int_offset*4);
     if (ext_hdrs[int_offset] != UINT32_MAX)
       all_set = false;
   }

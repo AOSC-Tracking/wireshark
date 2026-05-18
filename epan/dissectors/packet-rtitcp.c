@@ -316,8 +316,8 @@ static unsigned dissect_attribute(tvbuff_t *tvb, packet_info *pinfo,
     unsigned padding;
     proto_item *attribute;
 
-    attribute_type = tvb_get_uint16(tvb, attributes_list_offset+offset, ENC_BIG_ENDIAN);
-    attribute_length = tvb_get_uint16(tvb, attributes_list_offset+offset+2, ENC_BIG_ENDIAN);
+    attribute_type = tvb_get_ntohs(tvb, attributes_list_offset+offset);
+    attribute_length = tvb_get_ntohs(tvb, attributes_list_offset+offset+2);
 
     attribute = proto_tree_add_subtree_format(attributes_list, tvb,
             attributes_list_offset+offset, attribute_length+4,
@@ -332,7 +332,7 @@ static unsigned dissect_attribute(tvbuff_t *tvb, packet_info *pinfo,
     switch (attribute_type) {
         case RTPS_LOCATOR_PORT_ATTRIBUTE_TYPE: {
             uint32_t port;
-            port = tvb_get_uint32(tvb, attributes_list_offset+offset+4, ENC_BIG_ENDIAN);
+            port = tvb_get_ntohl(tvb, attributes_list_offset+offset+4);
             if (*first_attribute) {
                 proto_item_append_text(rtitcp_message," (");
                 col_append_str(pinfo->cinfo, COL_INFO, " (");
@@ -419,7 +419,7 @@ static proto_tree* print_header(proto_tree *tree, proto_tree *rtitcp_message, tv
         proto_tree_add_item(rtitcp_message, hf_rtitcp_header_control_byte, tvb, offset, 1, ENC_BIG_ENDIAN);
         ti = proto_tree_add_item(rtitcp_message, hf_rtitcp_header_message_length,
                 tvb, offset+1, 3, ENC_BIG_ENDIAN);
-        msg_length32 = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        msg_length32 = tvb_get_ntohl(tvb, offset);
         msg_length32 = msg_length32 % NUMBER_2E30;
         proto_item_set_text(ti,"RTI TCP Message Length: %d", msg_length32);
     } else {
@@ -473,7 +473,7 @@ static uint16_t dissect_control_message(proto_tree *rtitcp_tree, tvbuff_t *tvb, 
     /* The header length is 8 if it doesn't contain optional fields */
     header_length = 8;
 
-    msg_length = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+    msg_length = tvb_get_ntohs(tvb, offset+2);
     offset += 8;
 
     /* Check if CRC is present */
@@ -487,7 +487,7 @@ static uint16_t dissect_control_message(proto_tree *rtitcp_tree, tvbuff_t *tvb, 
     rtitcp_message = print_header(rtitcp_tree, rtitcp_message, tvb, offset_header, msg_length + header_length, printCRC, is_data);
 
     /* Check the control message kind */
-    control_message_kind = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    control_message_kind = tvb_get_ntohs(tvb, offset);
     col_append_sep_str(pinfo->cinfo, COL_INFO, ", ",
                 val_to_str_const(control_message_kind,ctrl_message_types_vals, "Unknown control message"));
     proto_tree_add_uint(rtitcp_message, hf_rtitcp_control_kind, tvb, offset, 2, control_message_kind);
@@ -673,7 +673,7 @@ static int dissect_rtitcp_common(tvbuff_t *tvb, packet_info *pinfo,
     /* From this point, we can consider that this is a RTI TCP message */
     col_set_str(pinfo->cinfo, COL_PROTOCOL, "RTI-TCP");
 
-    rtitcp_msg_length = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+    rtitcp_msg_length = tvb_get_ntohs(tvb, offset+2);
 
     ti = proto_tree_add_item(tree, proto_rtitcp, tvb, offset, -1, ENC_NA);
     rtitcp_tree = proto_item_add_subtree(ti, ett_rtitcp);
@@ -700,7 +700,7 @@ static int dissect_rtitcp_common(tvbuff_t *tvb, packet_info *pinfo,
 
         /* When we encapsulate RTPS, packet length is given by the 30 less
            significant bits of the first four bytes */
-        rtitcp_rtps_msg_length = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+        rtitcp_rtps_msg_length = tvb_get_ntohl(tvb, 0);
         rtitcp_rtps_msg_length = rtitcp_rtps_msg_length % NUMBER_2E30;
 
         /* If the TCP layer has provided us with garbage at the end of the buffer,
@@ -750,9 +750,9 @@ static unsigned get_rtitcp_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb,
     */
     if (tvb_bytes_exist(tvb, offset + header_length, 4) &&
         tvb_get_ntohl(tvb, offset + header_length) == RTPS_MAGIC_NUMBER) {
-        plen = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN) % NUMBER_2E30;
+        plen = tvb_get_ntohl(tvb, offset) % NUMBER_2E30;
     } else {
-        plen = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+        plen = tvb_get_ntohs(tvb, offset+2);
         /* We don't expect plen to be greater than 0xfff8 since adding the
          * header exceeds the size */
         if (plen >= 0xfff8)

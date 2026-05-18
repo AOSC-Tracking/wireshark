@@ -103,8 +103,8 @@ dissect_ttl_hw_version(proto_tree* tree, int hf, tvbuff_t* tvb, int offset, int 
     uint16_t            major, minor;
     header_field_info*  hfinfo;
 
-    major = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
-    minor = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+    major = tvb_get_letohs(tvb, offset);
+    minor = tvb_get_letohs(tvb, offset + 2);
 
     hfinfo = proto_registrar_get_nth(hf);
 
@@ -215,7 +215,7 @@ dissect_file_ttl(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, void* data
 
     ti = proto_tree_add_item(tree, proto_file_ttl, tvb, offset, -1, ENC_NA);
     ttl_tree = proto_item_add_subtree(ti, ett_ttl);
-    header_length = tvb_get_uint32(tvb, 12, ENC_LITTLE_ENDIAN);
+    header_length = tvb_get_letohl(tvb, 12);
 
     ti = proto_tree_add_item(ttl_tree, hf_ttl_header, tvb, offset, header_length, ENC_NA);
     header_subtree = proto_item_add_subtree(ti, ett_ttl_header);

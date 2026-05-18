@@ -831,8 +831,8 @@ dissect_tpm20_tpm_command(tvbuff_t *tvb, packet_info *pinfo,
 	proto_tree *tree)
 {
 	int offset = 0;
-	uint32_t command = tvb_get_uint32(tvb, 6, ENC_BIG_ENDIAN);
-	uint16_t tag = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
+	uint32_t command = tvb_get_ntohl(tvb, 6);
+	uint16_t tag = tvb_get_ntohs(tvb, 0);
 	struct num_handles handl_map;
 	unsigned int i;
 	char* str_command = val_to_str(pinfo->pool, command, commands, "Unknown (0x%02x)");
@@ -890,7 +890,7 @@ static void
 dissect_tpm20_platform_response(tvbuff_t *tvb, packet_info *pinfo _U_,
 	proto_tree *tree)
 {
-	uint32_t rc = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+	uint32_t rc = tvb_get_ntohl(tvb, 0);
 
 	tpm_entry *entry = (tpm_entry *)wmem_tree_lookup32(cmd_tree, pinfo->num);
 	DISSECTOR_ASSERT(entry != NULL);
@@ -1023,8 +1023,8 @@ dissect_tpm20_tpm_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
 {
 	int offset = 0;
 	struct num_handles handl_map;
-	uint16_t tag = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
-	uint32_t rc = tvb_get_uint32(tvb, 6, ENC_BIG_ENDIAN);
+	uint16_t tag = tvb_get_ntohs(tvb, 0);
+	uint32_t rc = tvb_get_ntohl(tvb, 6);
 	uint32_t param_size;
 	unsigned int i;
 	char* str_rc = val_to_str(pinfo->pool, rc, responses, "Unknown (0x%02x)");
@@ -1074,7 +1074,7 @@ dissect_tpm20_tpm_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
 
 	if (tag == 0x8002) {
 		/* Dissect response params size and params */
-		param_size = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+		param_size = tvb_get_ntohl(tvb, offset);
 		proto_tree_add_item(tree, hf_resp_param_size, tvb, offset, 4,
 				ENC_BIG_ENDIAN);
 		offset += 4;

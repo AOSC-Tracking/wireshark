@@ -140,14 +140,12 @@ static int dissect_rtps_processed(
      * The contents passed to the rtpsproc dissector must start with the RTPS
      * frame.
      */
-    rtps_version = tvb_get_uint16(
+    rtps_version = tvb_get_ntohs(
             tvb,
-            offset + offset_version,
-            ENC_BIG_ENDIAN);
-    rtps_vendor_id = tvb_get_uint16(
+            offset + offset_version);
+    rtps_vendor_id = tvb_get_ntohs(
             tvb,
-            offset + offset_version + 2,
-            ENC_BIG_ENDIAN);
+            offset + offset_version + 2);
     guid.host_id = tvb_get_ntohl(tvb, offset + offset_version + 4);
     guid.app_id = tvb_get_ntohl(tvb, offset + offset_version + 8);
     guid.instance_id = tvb_get_ntohl(tvb, offset + offset_version + 12);
@@ -169,10 +167,10 @@ static int dissect_rtps_processed(
     rtpsproc_tree_general = proto_item_add_subtree(rtpsproc_ti, ett_rtpsproc);
 
     /* ***************************  ADVANCED 0  *******************************/
-    param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    param_id = tvb_get_ntohs(tvb, offset);
     if (param_id == PARAM_ID_ADVANCED_FRAME0) {
         proto_tree *rtpsproc_tree_frame0  = NULL;
-        param_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        param_length = tvb_get_ntohs(tvb, offset + 2);
 
         rtpsproc_tree_security = proto_tree_add_subtree_format(
                 rtpsproc_tree_general,
@@ -230,13 +228,13 @@ static int dissect_rtps_processed(
     }
 
     /* ***************************  ADVANCED 1  *******************************/
-    param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    param_id = tvb_get_ntohs(tvb, offset);
     if (param_id == PARAM_ID_ADVANCED_FRAME1) {
         proto_tree *rtpsproc_tree_frame1  = NULL;
         const char *title = transport_data->direction
                 ? "Submessage level"
                 : "RTPS and Submessage level (no protection)";
-        param_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        param_length = tvb_get_ntohs(tvb, offset + 2);
 
         if (rtpsproc_tree_security == NULL) {
             rtpsproc_tree_security = proto_tree_add_subtree_format(

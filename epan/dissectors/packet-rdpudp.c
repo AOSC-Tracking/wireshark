@@ -297,7 +297,7 @@ dissect_rdpudp_v1(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, rdpudp_co
 	offset += 2;
 
 	proto_tree_add_bitmask(tree, tvb, offset, hf_rdpudp_flags, ett_rdpudp_flags, rdpudp_flags, ENC_BIG_ENDIAN);
-	flags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	flags = tvb_get_ntohs(tvb, offset);
 	offset += 2;
 
 	if (flags & RDPUDP_SYN) {
@@ -333,11 +333,11 @@ dissect_rdpudp_v1(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, rdpudp_co
 
 		col_append_sep_str(pinfo->cinfo, COL_INFO, ",", "SYNEX");
 
-		synex_flags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		synex_flags = tvb_get_ntohs(tvb, offset);
 		if (synex_flags & RDPUDP_VERSION_INFO_VALID) {
 			synex_sz += 2; /* version */
 
-			version_val = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+			version_val = tvb_get_ntohs(tvb, offset+2);
 
 			if (version_val == 0x101)
 				synex_sz += 32; /* cookie hash */
@@ -365,7 +365,7 @@ dissect_rdpudp_v1(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, rdpudp_co
 
 	if ((flags & RDPUDP_ACK) && !(flags & RDPUDP_SYN)) {
 		proto_tree *ack_tree;
-		uint16_t uAckVectorSize = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		uint16_t uAckVectorSize = tvb_get_ntohs(tvb, offset);
 
 		ack_tree = proto_tree_add_subtree(tree, tvb, offset, 2 + uAckVectorSize, ett_rdpudp_ack, NULL, "Ack");
 		offset += 2;
@@ -516,7 +516,7 @@ dissect_rdpudp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, rdpudp_co
 
 	proto_tree_add_bitmask(tree, tvb2, offset, hf_rdpudp2_flags, ett_rdpudp2_flags, rdpudp2_flags, ENC_LITTLE_ENDIAN);
 
-	flags = tvb_get_uint16(tvb2, offset, ENC_LITTLE_ENDIAN);
+	flags = tvb_get_letohs(tvb2, offset);
 	offset += 2;
 
 	bool is_server_target = rdp_isServerAddressTarget(pinfo);

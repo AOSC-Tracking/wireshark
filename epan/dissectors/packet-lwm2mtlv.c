@@ -785,8 +785,8 @@ addValueInterpretations(packet_info *pinfo, tvbuff_t *tvb, proto_tree *tlv_tree,
 		}
 		case DATA_TYPE_OBJLNK:
 		{
-			uint16_t lnk1 = tvb_get_uint16(tvb, valueOffset, ENC_BIG_ENDIAN);
-			uint16_t lnk2 = tvb_get_uint16(tvb, valueOffset + 2, ENC_BIG_ENDIAN);
+			uint16_t lnk1 = tvb_get_ntohs(tvb, valueOffset);
+			uint16_t lnk2 = tvb_get_ntohs(tvb, valueOffset + 2);
 			proto_tree_add_bytes_format(tlv_tree, *resource->hf_id, tvb, valueOffset, element->length_of_value, NULL, "%u:%u", lnk1, lnk2);
 			proto_item_append_text(tlv_tree, ": %u:%u", lnk1, lnk2);
 			break;

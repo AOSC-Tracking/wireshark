@@ -410,9 +410,8 @@ dissect_uavcan(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
                                                        tvb_reported_length(reassembled_tvb) - 2,
                                                        2, ENC_BIG_ENDIAN);
 
-                    uint16_t packet_crc = tvb_get_uint16(reassembled_tvb,
-                                                         tvb_reported_length(reassembled_tvb) - 2,
-                                                         ENC_BIG_ENDIAN);
+                    uint16_t packet_crc = tvb_get_ntohs(reassembled_tvb,
+                                                         tvb_reported_length(reassembled_tvb) - 2);
                     uint16_t calc_crc = crc16_x25_ccitt_tvb(reassembled_tvb,
                                                    tvb_reported_length(reassembled_tvb) - 2);
 

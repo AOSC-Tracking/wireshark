@@ -1967,7 +1967,7 @@ dissect_msex_element(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int of
 static int
 dissect_msex_thumbnail_get(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset, uint16_t version, uint32_t content_type) {
     const uint8_t* thumb_format_str;
-    uint32_t thumbnail_format = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t thumbnail_format = tvb_get_ntohl(tvb, offset);
     proto_tree_add_item_ret_string(tree, hf_citp_msex_thumbnail_format, tvb, offset, 4, ENC_ASCII, pinfo->pool, &thumb_format_str);
     col_append_fstr(pinfo->cinfo, COL_INFO, ", Format: %s", thumb_format_str);
     offset+=4;
@@ -2051,7 +2051,7 @@ dissect_msex_thumbnail(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int 
     }
 
     const uint8_t* thumb_format_str;
-    uint32_t thumbnail_format = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t thumbnail_format = tvb_get_ntohl(tvb, offset);
     proto_tree_add_item_ret_string(tree, hf_citp_msex_thumbnail_format, tvb, offset, 4, ENC_ASCII, pinfo->pool, &thumb_format_str);
     col_append_fstr(pinfo->cinfo, COL_INFO, ", Format: %s", thumb_format_str);
     offset+=4;
@@ -2141,7 +2141,7 @@ dissect_msex_stfr(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offse
     offset+=2;
 
     const uint8_t* frame_format_str;
-    uint32_t frame_format = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t frame_format = tvb_get_ntohl(tvb, offset);
     proto_tree_add_item_ret_string(tree, hf_citp_msex_stream_format, tvb, offset, 4, ENC_ASCII, pinfo->pool, &frame_format_str);
     offset+=4;
     if (frame_format != CITP_MSEX_FORMAT_RGB8 && frame_format != CITP_MSEX_FORMAT_JPEG &&
@@ -2205,7 +2205,7 @@ dissect_msex(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_
     proto_item *ti = proto_tree_add_item(tree, proto_citp_msex, tvb, offset, -1, ENC_NA);
     proto_tree *msex_tree = proto_item_add_subtree(ti, ett_citp_msex);
 
-    uint16_t version = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t version = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(msex_tree, hf_citp_msex_version_major, tvb, offset, 1, ENC_LITTLE_ENDIAN);
     offset+=1;
     proto_tree_add_item(msex_tree, hf_citp_msex_version_minor, tvb, offset, 1, ENC_LITTLE_ENDIAN);
@@ -2273,7 +2273,7 @@ dissect_msex(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_
             offset+=2;
 
             const uint8_t* format;
-            uint32_t frame_format = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            uint32_t frame_format = tvb_get_ntohl(tvb, offset);
             proto_tree_add_item_ret_string(msex_tree, hf_citp_msex_stream_format, tvb, offset, 4, ENC_ASCII, pinfo->pool, &format);
             offset+=4;
             if (frame_format != CITP_MSEX_FORMAT_RGB8 && frame_format != CITP_MSEX_FORMAT_JPEG &&
@@ -2395,7 +2395,7 @@ get_citp_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
         return 1;
     }
 
-    return (unsigned)tvb_get_uint32(tvb, offset+8, ENC_LITTLE_ENDIAN);
+    return (unsigned)tvb_get_letohl(tvb, offset+8);
 }
 
 static int

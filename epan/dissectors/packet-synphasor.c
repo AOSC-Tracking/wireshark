@@ -559,7 +559,7 @@ static config_frame *config_frame_fast(tvbuff_t *tvb)
 
 	/* Skip to time base for FRACSEC */
 	offset += 11; // high 8 bits reserved for flags, so +1 byte
-	frame->time_base = tvb_get_uint24(tvb, offset,ENC_BIG_ENDIAN);
+	frame->time_base = tvb_get_ntoh24(tvb, offset);
 
 	/* Next number of PMU blocks */
 	offset += 3;
@@ -678,11 +678,11 @@ static config_frame * config_3_frame_fast(tvbuff_t *tvb)
 
 	/* Skip to CONT_IDX -- Fragmented Frames not supported at this time */
 	offset += 10;
-	frame_not_fragmented = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) == 0;
+	frame_not_fragmented = tvb_get_ntohs(tvb, offset) == 0;
 
 	/* Skip to time base for FRACSEC */
 	offset += 3; // high 8 bits reserved for flags, so +1 byte
-	frame->time_base = tvb_get_uint24(tvb, offset,ENC_BIG_ENDIAN);
+	frame->time_base = tvb_get_ntoh24(tvb, offset);
 
 	/* Skip to number of PMU blocks */
 	offset += 3;
@@ -886,7 +886,7 @@ static int dissect_header(tvbuff_t *tvb, proto_tree *tree, packet_info *pinfo)
 
 	// If exist configuration frame, add fracsec in milliseconds
 	if (conf){
-		uint32_t fracsec_raw = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+		uint32_t fracsec_raw = tvb_get_ntoh24(tvb, offset);
 		float	fracsec_ms = 1000.0f*fracsec_raw/conf->time_base;
 		proto_tree_add_float(tree, hf_fracsec_ms, tvb, offset, 3, fracsec_ms);
 	} else
@@ -1764,12 +1764,12 @@ static int dissect_data_frame(tvbuff_t	  *tvb,
 		proto_tree *temp_tree = proto_tree_add_subtree(block_tree, tvb, offset, 2, ett_data_stat, NULL, "Flags");
 
 		proto_item *temp_item = proto_tree_add_item(temp_tree, hf_data_statb15to14, tvb, offset, 2, ENC_BIG_ENDIAN);
-		uint16_t flag_bits = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN)  >> 14; // Get bits 15-14
+		uint16_t flag_bits = tvb_get_ntohs(tvb, offset)  >> 14; // Get bits 15-14
 		if (flag_bits != 0) {
 			expert_add_info(pinfo, temp_item, &ei_synphasor_data_error);
 		}
 		temp_item = proto_tree_add_item(temp_tree, hf_data_statb13,	    tvb, offset, 2, ENC_BIG_ENDIAN);
-		flag_bits = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN); // Get flag bits
+		flag_bits = tvb_get_ntohs(tvb, offset); // Get flag bits
 		if ((flag_bits >> 13)&1) { // Check 13 bit
 			expert_add_info(pinfo, temp_item, &ei_synphasor_pmu_not_sync);
 		}
@@ -1955,7 +1955,7 @@ static int dissect_common(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, v
 					/* Note:  The C37.118-2.2001 standard is vague on how to handle fragmented frames.
 					   Until further clarification is given, fragmented frames with the CONT_IDX
 					   are not supported. */
-					if (tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) != 0) {
+					if (tvb_get_ntohs(tvb, offset) != 0) {
 						proto_item_append_text(sub_item, ", CFG-3 Fragmented Frame (Not Supported)");
 					}
 					else {

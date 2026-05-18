@@ -414,7 +414,7 @@ dissect_dsdl_service_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
         int len;
         proto_tree_add_item_ret_length(tree, hf_uavcan_write_path,
                             tvb, 5, 1, ENC_ASCII|ENC_BIG_ENDIAN, &len);
-        uint16_t data_len = tvb_get_uint16(tvb, 5 + len, ENC_LITTLE_ENDIAN);
+        uint16_t data_len = tvb_get_letohs(tvb, 5 + len);
         proto_tree_add_item(tree, hf_uavcan_primitive_Unstructured,
                             tvb, 7 + len, data_len, ENC_NA);
         return tvb_captured_length(tvb);
@@ -467,7 +467,7 @@ dissect_dsdl_service_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     } else if (id == 408) { /* Dissect Read.1.X frame */
         proto_tree_add_item(tree, hf_uavcan_read_error,
                             tvb, 0, 2, ENC_LITTLE_ENDIAN);
-        uint16_t data_len = tvb_get_uint16(tvb, 2, ENC_LITTLE_ENDIAN);
+        uint16_t data_len = tvb_get_letohs(tvb, 2);
         proto_tree_add_item(tree, hf_uavcan_primitive_Unstructured,
                             tvb, 4, data_len, ENC_NA);
         return tvb_captured_length(tvb);

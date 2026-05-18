@@ -2264,7 +2264,7 @@ vnc_client_cut_text_extended_non_compatible(tvbuff_t *tvb, packet_info *pinfo _U
 	int end_offset = *offset + message_length;
 	proto_tree_add_bitmask(tree, tvb, *offset, hf_vnc_ext_clipboard_flags,
 	       ett_vnc_ext_clipboard_flags, vnc_ext_clipboard_flags, ENC_BIG_ENDIAN);
-	uint32_t flags = tvb_get_uint32(tvb, *offset, ENC_BIG_ENDIAN);
+	uint32_t flags = tvb_get_ntohl(tvb, *offset);
 	*offset += 4;
 	bool has_utf = (flags & VNC_EXT_CLIPBOARD_TEXT) != 0;
 	bool has_rtf = (flags & VNC_EXT_CLIPBOARD_RTF) != 0;
@@ -2301,7 +2301,7 @@ vnc_client_cut_text_extended_non_compatible(tvbuff_t *tvb, packet_info *pinfo _U
 		if(uncomp_tvb != NULL) {
 			add_new_data_source(pinfo, uncomp_tvb, "Decompressed Data");
 			if (has_utf) {
-				value_length = tvb_get_uint32(uncomp_tvb, uncomp_offset, ENC_BIG_ENDIAN);
+				value_length = tvb_get_ntohl(uncomp_tvb, uncomp_offset);
 				uncomp_offset += 4;
 				proto_tree_add_item(tree,
 					hf_vnc_ext_clipboard_text_value, uncomp_tvb,
@@ -2309,7 +2309,7 @@ vnc_client_cut_text_extended_non_compatible(tvbuff_t *tvb, packet_info *pinfo _U
 				uncomp_offset += value_length;
 			}
 			if (has_rtf) {
-				value_length = tvb_get_uint32(uncomp_tvb, uncomp_offset, ENC_BIG_ENDIAN);
+				value_length = tvb_get_ntohl(uncomp_tvb, uncomp_offset);
 				uncomp_offset += 4;
 				proto_tree_add_item(tree,
 					hf_vnc_ext_clipboard_rtf_value, uncomp_tvb,
@@ -2317,7 +2317,7 @@ vnc_client_cut_text_extended_non_compatible(tvbuff_t *tvb, packet_info *pinfo _U
 				uncomp_offset += value_length;
 			}
 			if (has_html) {
-				value_length = tvb_get_uint32(uncomp_tvb, uncomp_offset, ENC_BIG_ENDIAN);
+				value_length = tvb_get_ntohl(uncomp_tvb, uncomp_offset);
 				uncomp_offset += 4;
 				proto_tree_add_item(tree,
 					hf_vnc_ext_clipboard_html_value, uncomp_tvb,
@@ -2325,7 +2325,7 @@ vnc_client_cut_text_extended_non_compatible(tvbuff_t *tvb, packet_info *pinfo _U
 				uncomp_offset += value_length;
 			}
 			if (has_dib) {
-				value_length = tvb_get_uint32(uncomp_tvb, uncomp_offset, ENC_BIG_ENDIAN);
+				value_length = tvb_get_ntohl(uncomp_tvb, uncomp_offset);
 				uncomp_offset += 4;
 				proto_tree_add_item(tree,
 					hf_vnc_ext_clipboard_dib_value, uncomp_tvb,

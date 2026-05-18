@@ -919,7 +919,7 @@ dissect_lorawan_beacon(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree _
 		proto_tree_add_item(tree, hf_lorawan_beacon_rfu1_type, tvb, current_offset, 3, ENC_NA);
 		current_offset += 3;
 	}
-	utctime = gps_to_utctime(tvb_get_uint32(tvb, current_offset, ENC_LITTLE_ENDIAN));
+	utctime = gps_to_utctime(tvb_get_letohl(tvb, current_offset));
 	proto_tree_add_time(tree, hf_lorawan_beacon_time_type, tvb, current_offset, 4, &utctime);
 	current_offset += 4;
 	proto_tree_add_checksum(tree, tvb, current_offset, hf_lorawan_beacon_crc1_type, hf_lorawan_beacon_crc1_status_type, NULL, pinfo, calc_crc1, ENC_LITTLE_ENDIAN, PROTO_CHECKSUM_VERIFY);
@@ -1161,7 +1161,7 @@ dissect_lorawan(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *d
 	/* Detect and dissect Class-B beacon frames
 	 * common mark: beacon is 17B or 19B long and begins with 2 bytes of zeroed RFU
 	 */
-	uint16_t classb_rfu = tvb_get_uint16(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	uint16_t classb_rfu = tvb_get_letohs(tvb, current_offset);
 	unsigned classb_length = tvb_reported_length(tvb);
 	if (classb_rfu == 0x0000 && (classb_length == 17 || classb_length == 19)) {
 		return dissect_lorawan_beacon(tvb, pinfo, lorawan_tree);

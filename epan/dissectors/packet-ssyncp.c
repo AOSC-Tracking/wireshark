@@ -111,7 +111,7 @@ dissect_ssyncp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     if (tvb_reported_length(tvb) < SSYNCP_DATAGRAM_HEADER_LEN + SSYNCP_TRANSPORT_HEADER_LEN + SSYNCP_AUTHTAG_LEN)
         return 0;
 
-    uint64_t direction_and_seq = tvb_get_uint64(tvb, 0, ENC_BIG_ENDIAN);
+    uint64_t direction_and_seq = tvb_get_ntoh64(tvb, 0);
     unsigned direction = direction_and_seq >> 63;
     uint64_t seq = direction_and_seq & ~(1ULL << 63);
 
@@ -255,8 +255,8 @@ dissect_ssyncp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 
         if (!pinfo->fd->visited && ssyncp_info) {
             uint16_t our_clock16 = ((uint64_t)pinfo->abs_ts.secs * 1000 + pinfo->abs_ts.nsecs / 1000000) & 0xffff;
-            uint16_t sender_ts = tvb_get_uint16(decrypted_tvb, 0, ENC_BIG_ENDIAN);
-            uint16_t reply_ts = tvb_get_uint16(decrypted_tvb, 2, ENC_BIG_ENDIAN);
+            uint16_t sender_ts = tvb_get_ntohs(decrypted_tvb, 0);
+            uint16_t reply_ts = tvb_get_ntohs(decrypted_tvb, 2);
             ssyncp_info->clock_offset[direction] = sender_ts - our_clock16;
             ssyncp_info->clock_seen[direction] = true;
             if (reply_ts != 0xffff && ssyncp_info->clock_seen[1-direction]) {
@@ -288,7 +288,7 @@ dissect_ssyncp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                 hf_ssyncp_frag_idx, decrypted_tvb, 12, 2, ENC_BIG_ENDIAN);
 
         /* TODO actually handle fragmentation; for now just bail out on fragmentation */
-        if (tvb_get_uint16(decrypted_tvb, 12, ENC_BIG_ENDIAN) != 0x8000) {
+        if (tvb_get_ntohs(decrypted_tvb, 12) != 0x8000) {
             expert_add_info(pinfo, frag_idx_item, &ei_ssyncp_fragmented);
             return tvb_captured_length(tvb);
         }

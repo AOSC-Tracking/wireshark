@@ -586,8 +586,8 @@ dissect_packed_repeated_field_values(tvbuff_t *tvb, unsigned start, unsigned len
 
         for (offset = start; offset < max_offset; offset += value_size) {
             protobuf_dissect_field_value(subtree, tvb, offset, value_size, pinfo, ti_field, field_type,
-                (value_size == 4 ? tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN)
-                    : tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN)),
+                (value_size == 4 ? tvb_get_letohl(tvb, offset)
+                    : tvb_get_letoh64(tvb, offset)),
                 prepend_text, field_desc, false, dumper);
 
             prepend_text = ",";

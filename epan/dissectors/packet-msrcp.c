@@ -115,7 +115,7 @@ dissect_msrcp(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, void* data _U
     wmem_tree_key_t  key[3];
 
     type = tvb_get_uint8(tvb, MSRCP_OFFSET_TYPE);
-    seq = tvb_get_uint32(tvb, MSRCP_OFFSET_SEQ, ENC_LITTLE_ENDIAN);
+    seq = tvb_get_letohl(tvb, MSRCP_OFFSET_SEQ);
 
     conv = find_or_create_conversation(pinfo);
     msrcp_info = (msrcp_conv_info_t*)conversation_get_proto_data(conv, proto_msrcp);

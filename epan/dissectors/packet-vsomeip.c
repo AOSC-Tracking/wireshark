@@ -472,7 +472,7 @@ dissect_vsomeip_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree_root
         /* this can have multiple entries of different formats */
         while (offset + 5 < offset_end) {
             uint32_t subcmd_start = offset;
-            uint32_t subcmd_size = tvb_get_uint32(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+            uint32_t subcmd_size = tvb_get_letohl(tvb, offset + 1);
 
             uint32_t subcmd = tvb_get_uint8(tvb, offset);
             const char *subcmd_text = val_to_str(pinfo->pool, subcmd, vsomeip_rie_subcmd_type, " Unknown Subcommand: %02x");
@@ -633,8 +633,8 @@ dissect_vsomeip_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree_root
          * Method-ID [2]
          * ...
          */
-        uint32_t service_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
-        uint32_t method_id = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        uint32_t service_id = tvb_get_ntohs(tvb, offset);
+        uint32_t method_id = tvb_get_ntohs(tvb, offset + 2);
         col_append_fstr(pinfo->cinfo, COL_INFO, " --%s--> (%04x): ", val_to_str_const(reliable, vsomeip_reliable_type, "Unknown"), dest);
 
         proto_item_append_text(ti_root, " [Service: 0x%04x Method: 0x%04x]", service_id, method_id);
@@ -735,7 +735,7 @@ dissect_vsomeip_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree_root
         int offset_services_end = offset + size;
 
         while (offset + 5 <= offset_services_end) {
-            uint32_t instances_size = tvb_get_uint32(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+            uint32_t instances_size = tvb_get_letohl(tvb, offset + 1);
 
             proto_item *ti_services;
             proto_tree *tree_services = proto_tree_add_subtree(tree, tvb, offset, 5 + instances_size, ett_vsomeip_offered_services, &ti_services, "Offered Services: ");
@@ -807,8 +807,8 @@ dissect_vsomeip_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree_root
         int config_end = offset + size;
 
         while (config_end > offset) {
-            uint32_t key_length = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-            uint32_t value_length = tvb_get_uint32(tvb, offset + 4 + key_length, ENC_LITTLE_ENDIAN);
+            uint32_t key_length = tvb_get_letohl(tvb, offset);
+            uint32_t value_length = tvb_get_letohl(tvb, offset + 4 + key_length);
 
             proto_item *ti_tree;
             proto_tree *tree_cfg = proto_tree_add_subtree(tree, tvb, offset, key_length + value_length + 8, ett_vsomeip_config_entry, &ti_tree, "Config: ");
@@ -876,10 +876,10 @@ get_vsomeip_message_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void 
 
     uint32_t cmd = tvb_get_uint8(tvb, 4);
     if (cmd == VSOMEIP_SUSPEND && vsomeip_suspend_without_client) {
-        return VSOMEIP_MESSAGE_MIN_SIZE_SUSPEND + (unsigned)tvb_get_uint32(tvb, offset + VSOMEIP_SIZE_OFFSET_SUSPEND, ENC_LITTLE_ENDIAN);
+        return VSOMEIP_MESSAGE_MIN_SIZE_SUSPEND + (unsigned)tvb_get_letohl(tvb, offset + VSOMEIP_SIZE_OFFSET_SUSPEND);
     }
 
-    return VSOMEIP_MESSAGE_MIN_SIZE + (unsigned)tvb_get_uint32(tvb, offset + VSOMEIP_SIZE_OFFSET, ENC_LITTLE_ENDIAN);
+    return VSOMEIP_MESSAGE_MIN_SIZE + (unsigned)tvb_get_letohl(tvb, offset + VSOMEIP_SIZE_OFFSET);
 }
 
 static int

@@ -723,7 +723,7 @@ dissect_saphdb_gss_authentication_fields(tvbuff_t *tvb, packet_info *pinfo, prot
 	uint16_t field_count = 0, field_length;
 
 	/* Parse the field count */
-	field_count = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+	field_count = tvb_get_letohs(tvb, offset);
 	proto_tree_add_item(tree, hf_saphdb_part_authentication_field_count, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 
@@ -733,7 +733,7 @@ dissect_saphdb_gss_authentication_fields(tvbuff_t *tvb, packet_info *pinfo, prot
 		field_short_length = tvb_get_uint8(tvb, offset);
 		if (field_short_length == 0xff) {
 			offset += 1;
-			field_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+			field_length = tvb_get_ntohs(tvb, offset);
 			proto_tree_add_item(tree, hf_saphdb_part_authentication_field_length, tvb, offset, 2, ENC_BIG_ENDIAN);
 			offset += 2;
 		} else {
@@ -784,7 +784,7 @@ dissect_saphdb_part_authentication_fields(tvbuff_t *tvb, packet_info *pinfo, pro
 	bool is_gss = false;
 
 	/* Parse the field count */ /* TODO: Should this match with argcount? */
-	field_count = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+	field_count = tvb_get_letohs(tvb, offset);
 	proto_tree_add_item(tree, hf_saphdb_part_authentication_field_count, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 	parsed_length += 2;
@@ -796,7 +796,7 @@ dissect_saphdb_part_authentication_fields(tvbuff_t *tvb, packet_info *pinfo, pro
 		if (field_short_length == 0xff) {
 			offset += 1;
 			parsed_length += 1;
-			field_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+			field_length = tvb_get_ntohs(tvb, offset);
 			proto_tree_add_item(tree, hf_saphdb_part_authentication_field_length, tvb, offset, 2, ENC_BIG_ENDIAN);
 			offset += 2;
 			parsed_length += 2;
@@ -1244,7 +1244,7 @@ static unsigned
 get_saphdb_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
 {
 	/* Entire HDB packets are of 32-bytes header plus the value in varpartlength field */
-	uint32_t varpartlength = tvb_get_uint32(tvb, offset + 12, ENC_LITTLE_ENDIAN);
+	uint32_t varpartlength = tvb_get_letohl(tvb, offset + 12);
 	return varpartlength + SAPHDB_HEADER_LEN;
 }
 
@@ -1267,7 +1267,7 @@ dissect_saphdb(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _
 			return 0;
 
 		/* Filter on reserved bytes */
-		if(tvb_get_uint8(tvb, 23) || tvb_get_uint32(tvb, 28, ENC_BIG_ENDIAN))
+		if(tvb_get_uint8(tvb, 23) || tvb_get_ntohl(tvb, 28))
 			return 0;
 
 		tcp_dissect_pdus(tvb, pinfo, tree, true, SAPHDB_HEADER_LEN, get_saphdb_pdu_len, dissect_saphdb_tcp, data);

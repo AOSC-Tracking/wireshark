@@ -726,7 +726,7 @@ dissect_diameter_result_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 		pi = proto_tree_add_item(tree, hf_diameter_result_code_mscc_level, tvb, 0, 4, ENC_BIG_ENDIAN);
 		proto_item_set_generated(pi);
 
-		result_code = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+		result_code = tvb_get_ntohl(tvb, 0);
 		add_group_str(pinfo, diam_sub_dis_inf, "RC=%d", result_code);
 
 		return 4;
@@ -739,7 +739,7 @@ dissect_diameter_result_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 static int
 dissect_diameter_cc_total_octets(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *data)
 {
-	uint64_t total_octets = tvb_get_uint64(tvb, 0, ENC_BIG_ENDIAN);
+	uint64_t total_octets = tvb_get_ntoh64(tvb, 0);
 	diam_sub_dis_t *diam_sub_dis_inf = (diam_sub_dis_t*)data;
 	add_group_str(pinfo, diam_sub_dis_inf, "Total-Octets=%d", total_octets);
 
@@ -750,7 +750,7 @@ dissect_diameter_cc_total_octets(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 static int
 dissect_diameter_rating_group(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *data)
 {
-	uint32_t rg = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+	uint32_t rg = tvb_get_ntohl(tvb, 0);
 	diam_sub_dis_t *diam_sub_dis_inf = (diam_sub_dis_t*)data;
 	add_group_str(pinfo, diam_sub_dis_inf, "RG=%d", rg);
 

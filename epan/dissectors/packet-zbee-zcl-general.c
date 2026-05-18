@@ -2797,7 +2797,7 @@ static void dissect_zcl_scenes_extension_fields(tvbuff_t *tvb, proto_tree *tree,
     while (hasExtensionField)
     {
         // Retrieve the cluster and the length
-        uint32_t cluster = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN);
+        uint32_t cluster = tvb_get_letohs(tvb, *offset);
         uint8_t length  = tvb_get_uint8 (tvb, *offset+2);
 
         // Create a subtree
@@ -13802,7 +13802,7 @@ dissect_zbee_zcl_gp_sink_table_entry(tvbuff_t *tvb, proto_tree *tree, unsigned *
                                             NULL, "Sink Table Entry #%d", idx);
 
     /* Options - 2 bytes */
-    options = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN);
+    options = tvb_get_letohs(tvb, *offset);
     proto_tree_add_bitmask(subtree, tvb, *offset, hf_zbee_gp_sink_tbl_entry_options,
                            ett_zbee_gp_sink_tbl_entry_options, n_options, ENC_LITTLE_ENDIAN);
     *offset += 2;
@@ -13889,7 +13889,7 @@ dissect_zbee_zcl_gp_sink_table(tvbuff_t *tvb, proto_tree *tree, unsigned offset)
 
     n_parsed_octets = 0;
     n_tbl_entries = 0;
-    sink_tbl_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    sink_tbl_len = tvb_get_letohs(tvb, offset);
 
     sink_tbl_tree = proto_tree_add_subtree_format(tree, tvb, offset, sink_tbl_len,
                          ett_zbee_gp_sink_tbl, NULL, "Sink Table: length = %d", sink_tbl_len);
@@ -13965,7 +13965,7 @@ dissect_zbee_zcl_gp_proxy_table_entry(tvbuff_t *tvb, proto_tree *tree, unsigned 
                   ett_zbee_gp_proxy_tbl_entry, NULL, "Proxy Table Entry #%d", idx);
 
     /* Options - 2 bytes */
-    options = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN);
+    options = tvb_get_letohs(tvb, *offset);
     proto_tree_add_bitmask(subtree, tvb, *offset, hf_zbee_gp_proxy_tbl_entry_options,
                            ett_zbee_gp_proxy_tbl_entry_options, n_options, ENC_LITTLE_ENDIAN);
     *offset += 2;
@@ -14036,7 +14036,7 @@ dissect_zbee_zcl_gp_proxy_table_entry(tvbuff_t *tvb, proto_tree *tree, unsigned 
 
     /* Extended Options: 2 bytes */
     if (options & ZBEE_ZCL_GP_PROXY_TBL_OPT_OPTIONS_EXTENTIONS) {
-      ext_options = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN);
+      ext_options = tvb_get_letohs(tvb, *offset);
       proto_tree_add_bitmask(subtree, tvb, *offset, hf_zbee_gp_proxy_tbl_entry_ext_options,
                              ett_zbee_gp_proxy_tbl_entry_ext_options, n_ext_options, ENC_LITTLE_ENDIAN);
       *offset += 1;
@@ -14070,7 +14070,7 @@ dissect_zbee_zcl_gp_proxy_table(tvbuff_t *tvb, proto_tree *tree, unsigned offset
 
     n_parsed_octets = 0;
     n_tbl_entries = 0;
-    proxy_tbl_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    proxy_tbl_len = tvb_get_letohs(tvb, offset);
 
     proxy_tbl_tree = proto_tree_add_subtree_format(tree, tvb, offset, proxy_tbl_len,
                          ett_zbee_gp_proxy_tbl, NULL, "Proxy Table: length = %d", proxy_tbl_len);
@@ -14499,7 +14499,7 @@ dissect_zbee_zcl_gp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* d
                     &hf_zbee_gp_cmd_notif_opt_proxy_info_present,
                     NULL
                 };
-                uint16_t options = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                uint16_t options = tvb_get_letohs(tvb, offset);
 
                 proto_tree_add_bitmask(tree, tvb, offset, hf_zbee_gp_cmd_notification_options,
                                        ett_zbee_gp_cmd_notification_options, n_options, ENC_LITTLE_ENDIAN);
@@ -14547,7 +14547,7 @@ dissect_zbee_zcl_gp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* d
                     &hf_zbee_gp_cmd_comm_notif_opt_proxy_info_present,
                     NULL
                 };
-                uint16_t options = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                uint16_t options = tvb_get_letohs(tvb, offset);
 
                 proto_tree_add_bitmask(tree, tvb, offset, hf_zbee_gp_cmd_commissioning_notification_options,
                                        ett_zbee_gp_cmd_commissioning_notification_options, commn_options, ENC_LITTLE_ENDIAN);
@@ -14606,7 +14606,7 @@ dissect_zbee_zcl_gp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* d
                                        ett_zbee_gp_cmd_pc_actions, pc_actions, ENC_NA);
                 offset += 1;
 
-                options = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                options = tvb_get_letohs(tvb, offset);
 
                 proto_tree_add_bitmask(tree, tvb, offset, hf_zbee_gp_cmd_pc_options,
                                        ett_zbee_gp_cmd_pc_options, pc_options, ENC_LITTLE_ENDIAN);
@@ -14797,7 +14797,7 @@ dissect_zbee_zcl_gp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* d
                     &hf_zbee_gp_cmd_pairing_opt_fwd_radius_present,
                     NULL
                 };
-                uint32_t options = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+                uint32_t options = tvb_get_letoh24(tvb, offset);
 
                 proto_tree_add_bitmask(tree, tvb, offset, hf_zbee_gp_cmd_pairing_options,
                                        ett_zbee_gp_cmd_pairing_options, p_options, ENC_LITTLE_ENDIAN);

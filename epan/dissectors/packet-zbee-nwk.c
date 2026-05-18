@@ -1247,7 +1247,7 @@ dissect_zbee_nwk_rejoin_resp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     uint16_t new_address;
 
     /* Get and display the short address. */
-    new_address = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    new_address = tvb_get_letohs(tvb, offset);
     proto_tree_add_item(tree, hf_zbee_nwk_cmd_addr, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
 
@@ -1455,7 +1455,7 @@ dissect_zbee_nwk_commissioning_response(tvbuff_t *tvb, packet_info *pinfo, proto
     uint16_t new_address;
 
     /* Get and display the short address. */
-    new_address = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    new_address = tvb_get_letohs(tvb, offset);
     proto_tree_add_item(tree, hf_zbee_nwk_cmd_addr, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
 
@@ -1646,8 +1646,8 @@ static int dissect_zbee_beacon(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
             ENC_LITTLE_ENDIAN, BMT_NO_INT|BMT_NO_TFS);
 
     /* Get and display the stack profile and protocol version. */
-    version = (uint8_t)((tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & ZBEE_NWK_BEACON_PROTOCOL_VERSION) >> 4);
-    profile = (uint32_t)(tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & ZBEE_NWK_BEACON_STACK_PROFILE);
+    version = (uint8_t)((tvb_get_letohs(tvb, offset) & ZBEE_NWK_BEACON_PROTOCOL_VERSION) >> 4);
+    profile = (uint32_t)(tvb_get_letohs(tvb, offset) & ZBEE_NWK_BEACON_STACK_PROFILE);
     proto_item_append_text(beacon_root, ", %s", val_to_str_const(profile, zbee_nwk_stack_profiles, "Unknown Profile"));
     offset += 2;
 
@@ -1655,9 +1655,9 @@ static int dissect_zbee_beacon(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
         /* In ZigBee 2006 and later, the beacon contains an extended PAN ID. */
         proto_tree_add_item(beacon_tree, hf_zbee_beacon_epid, tvb, offset, 8, ENC_LITTLE_ENDIAN);
         col_append_fstr(pinfo->cinfo, COL_INFO, ", EPID: %s", eui64_to_display(pinfo->pool,
-            tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN)));
+            tvb_get_letoh64(tvb, offset)));
         proto_item_append_text(beacon_root, ", EPID: %s", eui64_to_display(pinfo->pool,
-                tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN)));
+                tvb_get_letoh64(tvb, offset)));
         offset += 8;
 
         /*
@@ -1887,12 +1887,12 @@ dissect_ieee802154_zigbee_rejoin(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 
     proto_tree_add_item(subtree, hf_ieee802154_zigbee_rejoin_epid, tvb, *offset, 8, ENC_LITTLE_ENDIAN);
     proto_item_append_text(tree, ", EPID %s", eui64_to_display(pinfo->pool,
-            tvb_get_uint64(tvb, *offset, ENC_LITTLE_ENDIAN)));
+            tvb_get_letoh64(tvb, *offset)));
     *offset += 8;
 
     proto_tree_add_item(subtree, hf_ieee802154_zigbee_rejoin_source_addr, tvb, *offset, 2, ENC_LITTLE_ENDIAN);
     proto_item_append_text(tree, ", Src: 0x%04x",
-            tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN));
+            tvb_get_letohs(tvb, *offset));
     *offset += 2;
 
 } /* dissect_ieee802154_zigbee_rejoin */

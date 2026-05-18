@@ -5757,7 +5757,7 @@ dissect_acn_dmx_discovery_pdu(uint32_t protocol_id, tvbuff_t *tvb, packet_info *
       current_universe_idx = 0;
       while(data_offset + (sizeof(uint16_t)*current_universe_idx) != end_offset && current_universe_idx < 6)
       {
-        col_append_fstr(pinfo->cinfo,COL_INFO, "%u ", tvb_get_uint16(tvb, data_offset + (sizeof(uint16_t)*current_universe_idx), ENC_BIG_ENDIAN));
+        col_append_fstr(pinfo->cinfo,COL_INFO, "%u ", tvb_get_ntohs(tvb, data_offset + (sizeof(uint16_t)*current_universe_idx)));
         ++current_universe_idx;
       }
       if(data_offset + (sizeof(uint16_t)*current_universe_idx) != end_offset)
@@ -5772,7 +5772,7 @@ dissect_acn_dmx_discovery_pdu(uint32_t protocol_id, tvbuff_t *tvb, packet_info *
       item_cnt = 0;
       last_universe = 0;
       for (x=data_offset; x<end_offset; x+=2) {
-        universe = tvb_get_uint16(tvb, x, ENC_BIG_ENDIAN);
+        universe = tvb_get_ntohs(tvb, x);
 
         if(!warned_unorder_once && last_universe > universe)
         {

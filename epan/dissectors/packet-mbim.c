@@ -3238,7 +3238,7 @@ mbim_dissect_ms_plmn(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, un
     int16_t mnc;
     proto_tree_add_item(tree, hf_mbim_ms_plmn_mcc, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
-    mnc = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    mnc = tvb_get_letohs(tvb, offset);
     if (mnc & 0x8000) {
         proto_tree_add_uint_format_value(tree, hf_mbim_ms_plmn_mnc, tvb, offset, 2, mnc, "%02u", mnc & 0x7fff);
     }

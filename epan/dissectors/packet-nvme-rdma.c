@@ -402,7 +402,7 @@ dissect_nvme_rdma_cmd(tvbuff_t *nvme_tvb, packet_info *pinfo, proto_tree *root_t
     uint8_t opcode;
 
     opcode = tvb_get_uint8(nvme_tvb, 0);
-    cmd_id = tvb_get_uint16(nvme_tvb, 2, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(nvme_tvb, 2);
     cmd_ctx = bind_cmd_to_qctx(pinfo, &q_ctx->n_q_ctx, cmd_id);
     if (opcode == NVME_FABRIC_OPC) {
         cmd_ctx->n_cmd_ctx.fabric = true;
@@ -505,7 +505,7 @@ dissect_nvme_rdma_cqe(tvbuff_t *nvme_tvb, packet_info *pinfo,
     struct nvme_rdma_cmd_ctx *cmd_ctx;
     uint16_t cmd_id;
 
-    cmd_id = tvb_get_uint16(nvme_tvb, 12, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(nvme_tvb, 12);
 
     if (!PINFO_FD_VISITED(pinfo)) {
 

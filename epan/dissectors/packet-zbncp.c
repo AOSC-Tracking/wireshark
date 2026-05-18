@@ -1295,7 +1295,7 @@ dissect_zbncp_high_level_hdr(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
     proto_tree_add_item(zbncp_comm_hdr_tree, hf_zbncp_data_hl_packet_type, tvb, offset, 1, ENC_NA);
     offset += 1;
 
-    *call_id = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    *call_id = tvb_get_letohs(tvb, offset);
     proto_tree_add_item(zbncp_comm_hdr_tree, hf_zbncp_data_hl_call_id, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
 
@@ -1907,7 +1907,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
                 proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dataset_version, tvb, offset, 2, ENC_LITTLE_ENDIAN);
                 offset += 2;
 
-                dataset_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                dataset_len = tvb_get_letohs(tvb, offset);
                 proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dataset_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
                 offset += 2;
 
@@ -1936,7 +1936,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dataset_version, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
-            dataset_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            dataset_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dataset_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
@@ -2805,7 +2805,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_param_len, tvb, offset, 1, ENC_NA);
             offset += 1;
 
-            data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            data_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dlen16, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
@@ -3221,7 +3221,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_param_len, tvb, offset, 1, ENC_NA);
             offset += 1;
 
-            data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            data_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dlen16, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
@@ -3391,7 +3391,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_param_len, tvb, offset, 1, ENC_NA);
             offset += 1;
 
-            data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            data_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dlen16, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
@@ -4076,7 +4076,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
         if (ptype == ZBNCP_HIGH_LVL_PACKET_TYPE_REQUEST)
         {
             unsigned i;
-            uint16_t pan_id_cnt = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            uint16_t pan_id_cnt = tvb_get_letohs(tvb, offset);
 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_pan_id_cnt, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
@@ -4093,7 +4093,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
         if (ptype == ZBNCP_HIGH_LVL_PACKET_TYPE_INDICATION)
         {
             unsigned i;
-            uint16_t pan_id_cnt = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            uint16_t pan_id_cnt = tvb_get_letohs(tvb, offset);
 
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_pan_id_cnt, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
@@ -4858,7 +4858,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
     case ZBNCP_CMD_MANUF_RX_PACKET_IND:
         if (ptype == ZBNCP_HIGH_LVL_PACKET_TYPE_INDICATION)
         {
-            uint16_t data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            uint16_t data_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dlen16, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
@@ -4890,7 +4890,7 @@ dissect_zbncp_high_level_body(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
     case ZBNCP_CMD_OTA_SEND_PORTION_FW:
         if (ptype == ZBNCP_HIGH_LVL_PACKET_TYPE_REQUEST)
         {
-            uint16_t data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            uint16_t data_len = tvb_get_letohs(tvb, offset);
             proto_tree_add_item(zbncp_hl_body_tree, hf_zbncp_data_dlen16, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 

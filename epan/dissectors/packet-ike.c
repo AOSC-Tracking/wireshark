@@ -5279,7 +5279,7 @@ dissect_notif(tvbuff_t *tvb, packet_info *pinfo, unsigned offset, unsigned lengt
         uint32_t seconds;
         uint32_t durations_seconds;
 
-        durations_seconds = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        durations_seconds = tvb_get_ntohl(tvb, offset);
 
         hours = durations_seconds / 3600;
         minutes = (durations_seconds % 3600) / 60;
@@ -6256,7 +6256,7 @@ dissect_ts(tvbuff_t *tvb, packet_info* pinfo, unsigned offset, proto_tree *paylo
   proto_tree    *tree;
   const char    *ts_typename;
 
-  len = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+  len = tvb_get_ntohs(tvb, offset + 2);
   if (len < 4)
     return 4;
 

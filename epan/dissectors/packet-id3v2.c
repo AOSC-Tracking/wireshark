@@ -341,9 +341,9 @@ dissect_id3v2_frame(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigne
 	proto_item_set_text(frame_item, "%s", str_to_str_wmem(pinfo->pool, frame_id, id3v2_tag_names, "Unknown: %s"));
 
 	if (id3_version == 0x04)
-		size = decode_synchsafe_int(tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN));
+		size = decode_synchsafe_int(tvb_get_ntohl(tvb, offset));
 	else
-		size = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+		size = tvb_get_ntohl(tvb, offset);
 	proto_tree_add_uint(frame_tree, hf_id3v2_frame_size, tvb, offset, 4, size);
 	/* `size` does not include the 10-byte header */
 	proto_item_set_len(frame_item, size+10);
@@ -411,7 +411,7 @@ dissect_id3v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U
 		return 0;
 
 	/* Check if the first 3 bytes are "ID3" */
-	if (tvb_get_uint24(tvb, 0, ENC_BIG_ENDIAN) != 0x494433)
+	if (tvb_get_ntoh24(tvb, 0) != 0x494433)
 		return 0;
 
 	/* Check if any of the high bits of the (synchsafe int) size are set */
@@ -425,7 +425,7 @@ dissect_id3v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "ID3v2");
 	col_clear(pinfo->cinfo, COL_INFO);
 
-	size = decode_synchsafe_int(tvb_get_uint32(tvb, 6, ENC_BIG_ENDIAN));
+	size = decode_synchsafe_int(tvb_get_ntohl(tvb, 6));
 	/* `size` does not include the 10-byte header */
 	id3v2_tvb = tvb_new_subset_length(tvb, offset, size+10);
 	id3v2_item = proto_tree_add_item(tree, proto_id3v2, id3v2_tvb, offset, tvb_captured_length(id3v2_tvb), ENC_NA);

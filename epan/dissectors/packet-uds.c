@@ -1610,7 +1610,7 @@ call_heur_subdissector_uds(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         }
 
         if (service == UDS_SERVICES_RDBI && reply && id == UDS_DID_UDSVDID) {
-            uint32_t tmp = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+            uint32_t tmp = tvb_get_ntohl(tvb, 0);
             proto_tree_add_uint_format(uds_tree, hf_uds_did_reply_ff00_version, tvb, 0, 4, tmp, "UDS Version: %d.%d.%d.%d",
                                        (tmp & 0xff000000) >> 24, (tmp & 0x00ff0000) >> 16, (tmp & 0x0000ff00) >> 8, tmp & 0x000000ff);
             return true;
@@ -2412,7 +2412,7 @@ dissect_uds_internal(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uint16
                 proto_tree_add_item_ret_uint(param_tree, hf_uds_dsc_default_p2_server_timer, tvb, offset, 2, ENC_BIG_ENDIAN, &default_p2);
                 offset += 2;
 
-                uint32_t enhanced_p2 = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) * 10;
+                uint32_t enhanced_p2 = tvb_get_ntohs(tvb, offset) * 10;
                 proto_tree_add_uint(param_tree, hf_uds_dsc_enhanced_p2_server_timer, tvb, offset, 2, enhanced_p2);
                 offset += 2;
 

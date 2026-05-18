@@ -1365,7 +1365,7 @@ dissect_buffer_msg(tvbuff_t *tvb, packet_info *pinfo,
     /* Update receive buffer analysis only on first (in-order) pass */
     if (!PINFO_FD_VISITED(pinfo))
         {
-        if (tvb_get_uint32(tvb, IRDMA_EP_BUFFER_RKEY, ENC_BIG_ENDIAN))
+        if (tvb_get_ntohl(tvb, IRDMA_EP_BUFFER_RKEY))
             {
             memset(&epd->rev_flow->recv_buffer[0], 0,
                    sizeof epd->rev_flow->recv_buffer[0]);
@@ -1374,7 +1374,7 @@ dissect_buffer_msg(tvbuff_t *tvb, packet_info *pinfo,
                 epd->rev_flow->recv_buffer_count = 1;
             }
 
-        if (tvb_get_uint32(tvb, IRDMA_EP_BUFFER_RKEY + 4, ENC_BIG_ENDIAN))
+        if (tvb_get_ntohl(tvb, IRDMA_EP_BUFFER_RKEY + 4))
             {
             memset(&epd->rev_flow->recv_buffer[1], 0,
                    sizeof epd->rev_flow->recv_buffer[1]);
@@ -1420,7 +1420,7 @@ dissect_move_link_msg(tvbuff_t *tvb, packet_info *pinfo,
     /* Update receive buffer analysis only on first (in-order) pass */
     if (!PINFO_FD_VISITED(pinfo))
         {
-        if (tvb_get_uint32(tvb, IRDMA_EP_BUFFER_RKEY, ENC_BIG_ENDIAN)
+        if (tvb_get_ntohl(tvb, IRDMA_EP_BUFFER_RKEY)
             && (rbufsize & 0x8000))
             {
             memset(&epd->rev_flow->recv_buffer[0], 0,
@@ -1428,7 +1428,7 @@ dissect_move_link_msg(tvbuff_t *tvb, packet_info *pinfo,
             epd->rev_flow->recv_buffer[0].size = (rbufsize & 0xFFF) * 4096;
             }
 
-        if (tvb_get_uint32(tvb, IRDMA_EP_BUFFER_RKEY + 4, ENC_BIG_ENDIAN)
+        if (tvb_get_ntohl(tvb, IRDMA_EP_BUFFER_RKEY + 4)
             && (rbufsize & 0x4000))
             {
             memset(&epd->rev_flow->recv_buffer[1], 0,

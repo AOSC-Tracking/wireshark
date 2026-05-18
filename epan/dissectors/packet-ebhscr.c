@@ -821,7 +821,7 @@ static int dissect_ebhscr_eth(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
 	}
 
 	channel = (tvb_get_uint8(tvb, 1) & 0x1C) >> 2;
-	major_hrd = tvb_get_uint64(tvb, 24, ENC_BIG_ENDIAN);
+	major_hrd = tvb_get_ntoh64(tvb, 24);
 
 	proto_tree_add_bitmask(ebhscr_packet_header_tree, tvb, 24, hf_ebhscr_mjr_hdr, ett_ebhscr_mjr_hdr,
 							eth_mjr_hdr_bits, ENC_BIG_ENDIAN);
@@ -1117,7 +1117,7 @@ static int dissect_ebhscr_flexray_slot_status_packet(tvbuff_t *tvb, packet_info 
 	proto_item *ti;
 	proto_tree *flexray_mhdr_tree, *flexray_mhdr_sub_tree, *flexray_status_tree;
 
-	supercycle_counter = tvb_get_uint32(tvb, 28, ENC_BIG_ENDIAN);
+	supercycle_counter = tvb_get_ntohl(tvb, 28);
 	col_append_fstr(pinfo->cinfo, COL_INFO, " SLSTS: SCC %d", supercycle_counter);
 
 	ti = proto_tree_add_item(ebhscr_packet_header_tree, hf_ebhscr_status, tvb, 2, 2, ENC_BIG_ENDIAN);
@@ -1148,7 +1148,7 @@ static int dissect_ebhscr_flexray_start_of_cycle_packet(tvbuff_t *tvb, packet_in
 	proto_tree *flexray_mhdr_tree, *flexray_status_tree;
 
 	cycle_counter = tvb_get_uint8(tvb, 25);
-	supercycle_counter = tvb_get_uint32(tvb, 28, ENC_BIG_ENDIAN);
+	supercycle_counter = tvb_get_ntohl(tvb, 28);
 
 	col_append_fstr(pinfo->cinfo, COL_INFO, " SOC: CC %2d SCC %d", cycle_counter, supercycle_counter);
 
@@ -1265,7 +1265,7 @@ static int dissect_ebhscr_dsi3(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 	col_set_str(pinfo->cinfo, COL_INFO, "DSI3_");
 	ebhscr_current_payload_length = ebhscr_frame_length - EBHSCR_HEADER_LENGTH;
 
-	dsi3_channel_val = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN) & 0x3F;
+	dsi3_channel_val = tvb_get_ntohs(tvb, 0) & 0x3F;
 	dsi3_channel_tree = proto_item_add_subtree(ebhscr_channel, ett_ebhscr_channel);
 
 	ti = proto_tree_add_item(ebhscr_packet_header_tree, hf_ebhscr_status, tvb, 2, 2, ENC_BIG_ENDIAN);
@@ -1470,7 +1470,7 @@ dissect_ebhscr(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _
 	}
 
 	ebhscr_major_num = tvb_get_uint8(tvb, 0);
-	ebhscr_status = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN) & 0x0FFF;
+	ebhscr_status = tvb_get_ntohs(tvb, 2) & 0x0FFF;
 
 	ti = proto_tree_add_item(ebhscr_tree, hf_ebhscr_packet_header, tvb, 0, 32, ENC_NA);
 	ebhscr_packet_header_tree = proto_item_add_subtree(ti, ett_ebhscr_packet_header);

@@ -280,8 +280,8 @@ dissect_wifi_dpp_attributes(packet_info *pinfo _U_, proto_tree *tree,
   unsigned attributes_len = 0;
 
   while (tvb_reported_length_remaining(tvb, offset)) {
-    attribute_id = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
-    attribute_len = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+    attribute_id = tvb_get_letohs(tvb, offset);
+    attribute_len = tvb_get_letohs(tvb, offset + 2);
     attr = proto_tree_add_subtree_format(tree, tvb, offset,
                                 attribute_len + 4, ett_wifi_dpp_attribute,
                                 &si, "%s Attribute",

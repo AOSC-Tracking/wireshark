@@ -3053,7 +3053,7 @@ mysql_dissect_request(tvbuff_t *tvb,packet_info *pinfo, int offset, proto_tree *
 		proto_tree_add_item(req_tree, hf_mysql_binlog_server_id, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 		offset += 4;
 
-		lenstr = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		lenstr = tvb_get_letohl(tvb, offset);
 		proto_tree_add_item(req_tree, hf_mysql_binlog_file_name_length, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 		offset += 4;
 
@@ -3065,7 +3065,7 @@ mysql_dissect_request(tvbuff_t *tvb,packet_info *pinfo, int offset, proto_tree *
 		proto_tree_add_item(req_tree, hf_mysql_binlog_position8, tvb, offset, 8, ENC_LITTLE_ENDIAN);
 		offset += 8;
 
-		lenstr = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		lenstr = tvb_get_letohl(tvb, offset);
 		proto_tree_add_item(req_tree, hf_mysql_binlog_gtid_data_length, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 		offset += 4;
 
@@ -3367,7 +3367,7 @@ mysql_dissect_error_packet(tvbuff_t *tvb, packet_info *pinfo,
 			   mysql_conn_data_t *conn_data)
 {
 	uint64_t status_length;
-	uint16_t errcode = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+	uint16_t errcode = tvb_get_letohs(tvb, offset);
 	// If MARIADB_CAPS_PR is enabled and the error code is set to 65535 then this is a progress packet
 	// which is a special, MariaDB specific, kind of error packet.
 	// Docs:
@@ -3391,7 +3391,7 @@ mysql_dissect_error_packet(tvbuff_t *tvb, packet_info *pinfo,
 		proto_tree_add_item(tree, hf_mariadb_progress_max_stage, tvb, offset++, 1, ENC_NA);
 
 		col_append_fstr(pinfo->cinfo, COL_INFO, " %.3f%%",
-				(double)tvb_get_uint24(tvb,offset,ENC_LITTLE_ENDIAN) / 1000);
+				(double)tvb_get_letoh24(tvb,offset) / 1000);
 		proto_tree_add_item(tree, hf_mariadb_progress_progress, tvb, offset, 3, ENC_LITTLE_ENDIAN);
 		offset += 3;
 
@@ -4723,17 +4723,17 @@ tvb_get_fle(tvbuff_t *tvb, proto_tree *tree _U_, int offset, uint64_t *res, uint
 	case 252: // 0xFC
 		num_bytes = 3;
 		offset++;
-		length = (uint64_t)tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+		length = (uint64_t)tvb_get_letohs(tvb, offset);
 		break;
 	case 253: // 0xFD
 		num_bytes = 4;
 		offset++;
-		length = (uint64_t)tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+		length = (uint64_t)tvb_get_letoh24(tvb, offset);
 		break;
 	case 254: // 0xFE
 		num_bytes = 9;
 		offset++;
-		length = tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN);
+		length = tvb_get_letoh64(tvb, offset);
 		break;
 	default:
 		num_bytes = 1;

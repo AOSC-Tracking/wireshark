@@ -3677,8 +3677,8 @@ dissect_artnet_poll(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_inf
   offset += 2;
 
   col_append_fstr(pinfo->cinfo, COL_INFO, " (%d-%d)",
-    tvb_get_uint16(tvb, offset-2, ENC_BIG_ENDIAN),
-    tvb_get_uint16(tvb, offset-4, ENC_BIG_ENDIAN));
+    tvb_get_ntohs(tvb, offset-2),
+    tvb_get_ntohs(tvb, offset-4));
 
   /* EstaMan/OEM not present (compatibility, >= Rev. DE) */
   if(tvb_reported_length_remaining(tvb, offset) < 4) {
@@ -3760,7 +3760,7 @@ dissect_artnet_poll_reply(tvbuff_t *tvb, unsigned offset, proto_tree *tree, pack
                       tvb, offset, 64, ENC_ASCII);
 
   /* Try to extract node report regex data as generated fields (only if data contained) */
-  if(tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN) > 0) {
+  if(tvb_get_ntoh64(tvb, offset) > 0) {
     regex = g_regex_new(artnet_poll_reply_node_report_regex, G_REGEX_DEFAULT, (GRegexMatchFlags) 0, NULL);
     DISSECTOR_ASSERT(regex != NULL);
     g_regex_match(
@@ -3804,7 +3804,7 @@ dissect_artnet_poll_reply(tvbuff_t *tvb, unsigned offset, proto_tree *tree, pack
 
   si = proto_item_add_subtree(hi, ett_artnet_poll_reply_port_info);
 
-  col_append_fstr(pinfo->cinfo, COL_INFO, " Ports=%d", tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN));
+  col_append_fstr(pinfo->cinfo, COL_INFO, " Ports=%d", tvb_get_ntohs(tvb, offset));
   proto_tree_add_item(si, hf_artnet_poll_reply_num_ports, tvb,
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
@@ -4005,7 +4005,7 @@ dissect_artnet_poll_reply(tvbuff_t *tvb, unsigned offset, proto_tree *tree, pack
                         tvb, offset, 6, ENC_NA);
   offset += 6;
 
-  bind_ip_address = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+  bind_ip_address = tvb_get_ntohl(tvb, offset);
   tp = proto_tree_add_item(tree, hf_artnet_poll_reply_bind_ip_address, tvb,
                       offset, 4, ENC_BIG_ENDIAN);
   if(bind_ip_address == 0) {
@@ -4123,7 +4123,7 @@ dissect_artnet_output(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_i
   offset += 2;
 
   col_append_fstr(pinfo->cinfo, COL_INFO, " Seq=%d Port=%d Univ=%d",
-    tvb_get_uint8(tvb, offset-4), tvb_get_uint8(tvb, offset-3), tvb_get_uint16(tvb, offset-2, ENC_LITTLE_ENDIAN));
+    tvb_get_uint8(tvb, offset-4), tvb_get_uint8(tvb, offset-3), tvb_get_letohs(tvb, offset-2));
 
   length = tvb_get_ntohs(tvb, offset);
   proto_tree_add_uint(tree, hf_artnet_output_length, tvb,
@@ -4180,7 +4180,7 @@ dissect_artnet_nzs(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_info
                       offset, 1, ENC_BIG_ENDIAN);
   offset += 1;
 
-  length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+  length = tvb_get_ntohs(tvb, offset);
   proto_tree_add_item(tree, hf_artnet_nzs_length, tvb,
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
@@ -4194,7 +4194,7 @@ dissect_artnet_nzs(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_info
 
   if(
     start_code == ARTNET_NZS_VLC_START_CODE &&
-    tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) == ARTNET_NZS_VLC_MAGIC_MAN_ID &&
+    tvb_get_ntohs(tvb, offset) == ARTNET_NZS_VLC_MAGIC_MAN_ID &&
     tvb_get_uint8(tvb, offset + 2) == ARTNET_NZS_VLC_MAGIC_SUB_CODE
   ) {
 
@@ -4222,7 +4222,7 @@ dissect_artnet_nzs(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_info
                         offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    payload_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    payload_length = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(tree, hf_artnet_nzs_vlc_payload_size, tvb,
                         offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
@@ -4246,7 +4246,7 @@ dissect_artnet_nzs(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_info
                         offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    lang_code = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    lang_code = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(tree, hf_artnet_nzs_vlc_lang_code, tvb,
                         offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
@@ -4410,7 +4410,7 @@ dissect_artnet_input(tvbuff_t *tvb, unsigned offset, proto_tree *tree, packet_in
                       offset, 1, ENC_BIG_ENDIAN);
   offset += 1;
 
-  col_append_fstr(pinfo->cinfo, COL_INFO, " Ports=%d", tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN));
+  col_append_fstr(pinfo->cinfo, COL_INFO, " Ports=%d", tvb_get_ntohs(tvb, offset));
   proto_tree_add_item(tree, hf_artnet_input_num_ports, tvb,
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
@@ -5068,7 +5068,7 @@ dissect_artnet_data_reply(tvbuff_t *tvb, unsigned offset, proto_tree *tree)
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
 
-  payload_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+  payload_length = tvb_get_ntohs(tvb, offset);
   proto_tree_add_item(tree, hf_artnet_data_reply_payload_length, tvb,
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
@@ -5166,7 +5166,7 @@ dissect_artnet_trigger(tvbuff_t *tvb, unsigned offset, proto_tree *tree)
                       offset, 2, ENC_NA);
   offset += 2;
 
-  oem = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+  oem = tvb_get_ntohs(tvb, offset);
   proto_tree_add_item(tree, hf_artnet_trigger_oem, tvb,
                       offset, 2, ENC_BIG_ENDIAN);
   offset += 2;

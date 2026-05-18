@@ -1361,7 +1361,7 @@ dissect_nvme_rwc_common_word_10_11_12_14_15(tvbuff_t *cmd_tvb, proto_tree *cmd_t
     proto_tree_add_item(cmd_tree, hf_nvme_cmd_slba, cmd_tvb,
                         40, 8, ENC_LITTLE_ENDIAN);
     /* add 1 for readability, as its zero based value */
-    num_lba = tvb_get_uint16(cmd_tvb, 48, ENC_LITTLE_ENDIAN) + 1;
+    num_lba = tvb_get_letohs(cmd_tvb, 48) + 1;
 
     /* word 12 */
     proto_tree_add_uint(cmd_tree, hf_nvme_cmd_nlb,
@@ -1414,7 +1414,7 @@ static void dissect_nvme_identify_ns_lbafs(tvbuff_t *cmd_tvb, proto_tree *cmd_tr
     for (i = 0; i < nlbaf; i++) {
         lbaf_off = 128 + i * 4;
 
-        lbaf_raw = tvb_get_uint32(cmd_tvb, lbaf_off, ENC_LITTLE_ENDIAN);
+        lbaf_raw = tvb_get_letohl(cmd_tvb, lbaf_off);
         ms = lbaf_raw & 0xFF;
         lbads = (lbaf_raw >> 16) & 0xF;
         item = proto_tree_add_item(lbafs_tree, hf_nvme_identify_ns_lbaf,
@@ -1476,7 +1476,7 @@ static void dissect_nvme_identify_nslist_resp(tvbuff_t *cmd_tvb,
     unsigned done = 0;
 
     for (; off < 4096 && (done + 4) <= len; off += 4) {
-        nsid = tvb_get_uint32(cmd_tvb, done, ENC_LITTLE_ENDIAN);
+        nsid = tvb_get_letohl(cmd_tvb, done);
         if (nsid == 0)
             break;
 
@@ -2450,8 +2450,8 @@ static void dissect_nvme_get_logpage_err_inf_resp(proto_item *ti, tvbuff_t *cmd_
 
 static void post_add_intval_from_16bytes(proto_item *ti, tvbuff_t *tvb, unsigned off)
 {
-    uint64_t lo = tvb_get_uint64(tvb, off, ENC_BIG_ENDIAN);
-    uint64_t hi = tvb_get_uint64(tvb, off+8, ENC_BIG_ENDIAN);
+    uint64_t lo = tvb_get_ntoh64(tvb, off);
+    uint64_t hi = tvb_get_ntoh64(tvb, off+8);
     double res;
 
     res = (double)hi;
@@ -2997,7 +2997,7 @@ static unsigned dissect_nvme_get_logpage_ana_resp_grp(proto_tree *grp, tvbuff_t 
     }
 
     if (prev_off <= 4) {
-        nns = tvb_get_uint32(cmd_tvb, poff+4-prev_off, ENC_LITTLE_ENDIAN);
+        nns = tvb_get_letohl(cmd_tvb, poff+4-prev_off);
         bytes = 32 + 4 * nns;
         cmd_ctx->cmd_ctx.get_logpage.tr_sub_entries = nns;
     } else if (prev_off ) {
@@ -3395,7 +3395,7 @@ static void dissect_nvme_get_logpage_cmd(tvbuff_t *cmd_tvb, proto_tree *cmd_tree
 
     cmd_ctx->cmd_ctx.get_logpage.lid = tvb_get_uint8(cmd_tvb, 40);
     cmd_ctx->cmd_ctx.get_logpage.lsp = tvb_get_uint8(cmd_tvb, 41) & 0xf;
-    cmd_ctx->cmd_ctx.get_logpage.lsi = tvb_get_uint16(cmd_tvb, 46, ENC_LITTLE_ENDIAN);
+    cmd_ctx->cmd_ctx.get_logpage.lsi = tvb_get_letohs(cmd_tvb, 46);
     cmd_ctx->cmd_ctx.get_logpage.uid_idx = tvb_get_uint8(cmd_tvb, 56) & 0x7f;
 
     add_group_mask_entry(cmd_tvb, cmd_tree, 40, 4, ASPEC(hf_nvme_get_logpage_dword10));
@@ -3950,7 +3950,7 @@ static void dissect_nvmeof_fabric_prop_set_cmd(proto_tree *cmd_tree, tvbuff_t *c
 
     dissect_nvme_fabric_prop_cmd_common(cmd_tree, cmd_tvb, off);
     attr = tvb_get_uint8(cmd_tvb, 40+off) & 0x7;
-    prop_off = tvb_get_uint32(cmd_tvb, 44+off, ENC_LITTLE_ENDIAN);
+    prop_off = tvb_get_letohl(cmd_tvb, 44+off);
     cmd->cmd_ctx.fabric_cmd.prop_get.offset = prop_off;
     dissect_nvmeof_fabric_prop_data(cmd_tree, cmd_tvb, 48+off, prop_off, attr);
     proto_tree_add_item(cmd_tree, hf_nvmeof_cmd_prop_set_rsvd, cmd_tvb,
@@ -3983,7 +3983,7 @@ void dissect_nvmeof_fabric_cmd(tvbuff_t *nvme_tvb, packet_info *pinfo, proto_tre
     proto_tree_add_bytes_format(cmd_tree, hf_nvmeof_cmd_opc, nvme_tvb, off, 1, NULL, "Opcode: 0x%x (Fabric Command)",
                                 NVME_FABRIC_OPC);
     col_append_sep_fstr(pinfo->cinfo, COL_INFO, "| ", "NVMeOF %s", val_to_str_const(fctype, fctype_tbl, "Unknown Command"));
-    prop_off = tvb_get_uint32(nvme_tvb, 44+off, ENC_LITTLE_ENDIAN);
+    prop_off = tvb_get_letohl(nvme_tvb, 44+off);
 
     cmd->opcode = NVME_FABRIC_OPC;
     if (link_data_req)
@@ -4216,7 +4216,7 @@ dissect_nvme_cmd(tvbuff_t *nvme_tvb, packet_info *pinfo, proto_tree *root_tree,
     } else { //AQ
         switch (cmd_ctx->opcode) {
         case NVME_AQ_OPC_IDENTIFY:
-            cmd_ctx->cmd_ctx.cmd_identify.cns = tvb_get_uint16(nvme_tvb, 40, ENC_LITTLE_ENDIAN);
+            cmd_ctx->cmd_ctx.cmd_identify.cns = tvb_get_letohs(nvme_tvb, 40);
             col_append_sep_fstr(pinfo->cinfo, COL_INFO, " ", "%s", val_to_str_const(cmd_ctx->cmd_ctx.cmd_identify.cns, cns_table, "Unknown"));
             dissect_nvme_identify_cmd(nvme_tvb, cmd_tree);
             break;
@@ -4331,7 +4331,7 @@ static void decode_dword0_cqe(tvbuff_t *nvme_tvb, proto_tree *cqe_tree, struct n
     switch (cmd_ctx->opcode) {
         case NVME_AQ_OPC_SET_FEATURES:
         {
-            uint16_t sc = tvb_get_uint16(nvme_tvb, 14, ENC_LITTLE_ENDIAN);
+            uint16_t sc = tvb_get_letohs(nvme_tvb, 14);
             sc = ((sc & 0x1fe) >> 1);
             if (sc) {
                 proto_tree_add_item(cqe_tree, hf_nvme_cqe_dword0_sf_err, nvme_tvb, 0, 4, ENC_LITTLE_ENDIAN);
@@ -4410,7 +4410,7 @@ static void dissect_nvme_cqe_common(tvbuff_t *nvme_tvb, proto_tree *cqe_tree, un
     uint16_t val;
     unsigned i;
 
-    val = tvb_get_uint16(nvme_tvb, off+14, ENC_LITTLE_ENDIAN);
+    val = tvb_get_letohs(nvme_tvb, off+14);
     proto_tree_add_item(cqe_tree, hf_nvme_cqe_sqhd, nvme_tvb, off+8, 2, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(cqe_tree, hf_nvme_cqe_sqid, nvme_tvb, off+10, 2, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(cqe_tree, hf_nvme_cqe_cid, nvme_tvb, off+12, 2, ENC_LITTLE_ENDIAN);

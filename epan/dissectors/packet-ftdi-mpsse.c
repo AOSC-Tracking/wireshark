@@ -510,7 +510,7 @@ dissect_data_shifting_command_parameters(uint8_t cmd, tvbuff_t *tvb, packet_info
 
     if (IS_DATA_SHIFTING_BYTE_MODE(cmd))
     {
-        length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        length = tvb_get_letohs(tvb, offset);
         proto_tree_add_uint_format(tree, hf_mpsse_length_uint16, tvb, offset, 2, length, "Length: %d byte%s", length + 1, plurality(length + 1, "", "s"));
         offset += 2;
 
@@ -686,7 +686,7 @@ dissect_clock_n_bits_parameters(uint8_t cmd _U_, tvbuff_t *tvb, packet_info *pin
 static int
 dissect_clock_n_times_8_bits_parameters(uint8_t cmd _U_, tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, ftdi_mpsse_info_t *mpsse_info _U_)
 {
-    uint32_t length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint32_t length = tvb_get_letohs(tvb, offset);
     proto_tree_add_uint_format(tree, hf_mpsse_length_uint16, tvb, offset, 2, length, "Length: %d clocks", (length + 1) * 8);
     return 2;
 }
@@ -893,7 +893,7 @@ static unsigned estimated_command_parameters_length(uint8_t cmd, tvbuff_t *tvb, 
             {
                 if (tvb_reported_length_remaining(tvb, offset) >= 2)
                 {
-                    data_length = (int32_t)tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) + 1;
+                    data_length = (int32_t)tvb_get_letohs(tvb, offset) + 1;
                     parameters_length += data_length;
                 }
                 /* else length is not available already so the caller will know that reassembly is needed */

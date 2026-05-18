@@ -1263,7 +1263,7 @@ dissect_solaredge_devicedata(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
 			col_append_str(pinfo->cinfo, COL_INFO, "Wake/sleep event");
 			proto_tree_add_item(post_tree, hf_solaredge_post_event_timestamp_type, tvb, current_offset, 4, ENC_LITTLE_ENDIAN);
 			current_offset += 4;
-			event_type = tvb_get_uint32(tvb, current_offset, ENC_LITTLE_ENDIAN);
+			event_type = tvb_get_letohl(tvb, current_offset);
 			proto_tree_add_item(post_tree, hf_solaredge_post_event_type_type, tvb, current_offset, 4, ENC_LITTLE_ENDIAN);
 			current_offset += 4;
 			proto_tree_add_item(post_tree, hf_solaredge_post_event_event_start_timestamp_type, tvb, current_offset, 4, ENC_LITTLE_ENDIAN);
@@ -1315,7 +1315,7 @@ dissect_solaredge_recursive(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree 
 	t_solaredge_conversion_data *conv_data;
 
 	/* Starts with magic number */
-	if ( tvb_get_uint32(tvb, 0, ENC_LITTLE_ENDIAN) != SOLAREDGE_MAGIC_NUMBER) {
+	if ( tvb_get_letohl(tvb, 0) != SOLAREDGE_MAGIC_NUMBER) {
 		return 0;
 	}
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "SolarEdge");
@@ -1324,25 +1324,25 @@ dissect_solaredge_recursive(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree 
 	current_offset += 4;
 	solaredge_header_tree = proto_item_add_subtree(ti, ett);
 
-	header.length = tvb_get_uint16(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.length = tvb_get_letohs(tvb, current_offset);
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_length_type, tvb, current_offset, 2, ENC_LITTLE_ENDIAN);
 	current_offset += 2;
-	header.length_inverse = tvb_get_uint16(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.length_inverse = tvb_get_letohs(tvb, current_offset);
 	if (header.length_inverse != (UINT16_MAX - header.length)) {
 		proto_tree_add_expert_format(solaredge_header_tree, pinfo, &ei_solaredge_invalid_length, tvb, current_offset - 2, current_offset + 2, "Invalid length: inverse length %d not matching length %d", header.length_inverse, header.length);
 	}
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_length_inverse_type, tvb, current_offset, 2, ENC_LITTLE_ENDIAN);
 	current_offset += 2;
-	header.sequence_number = tvb_get_uint16(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.sequence_number = tvb_get_letohs(tvb, current_offset);
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_sequence_number_type, tvb, current_offset, 2, ENC_LITTLE_ENDIAN);
 	current_offset += 2;
-	header.source_address = tvb_get_uint32(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.source_address = tvb_get_letohl(tvb, current_offset);
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_source_address_type, tvb, current_offset, 4, ENC_LITTLE_ENDIAN);
 	current_offset += 4;
-	header.destination_address = tvb_get_uint32(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.destination_address = tvb_get_letohl(tvb, current_offset);
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_destination_address_type, tvb, current_offset, 4, ENC_LITTLE_ENDIAN);
 	current_offset += 4;
-	header.command_type = tvb_get_uint16(tvb, current_offset, ENC_LITTLE_ENDIAN);
+	header.command_type = tvb_get_letohs(tvb, current_offset);
 	proto_tree_add_item(solaredge_header_tree, hf_solaredge_command_type, tvb, current_offset, 2, ENC_LITTLE_ENDIAN);
 	current_offset += 2;
 	col_append_str(pinfo->cinfo, COL_INFO, val_to_str_const(header.command_type, solaredge_packet_commandtypes, "Unknown command"));
@@ -1357,7 +1357,7 @@ dissect_solaredge_recursive(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree 
 				int decrypted_length;
 				if (solaredge_decrypt(pinfo->pool, tvb_get_ptr(tvb, current_offset, header.length), header.length, &decrypted_buffer, &decrypted_length, conv_data->cipher_hd_session)) {
 					tvbuff_t *next_tvb = tvb_new_child_real_data(tvb, decrypted_buffer, decrypted_length, decrypted_length);
-					if ( tvb_get_uint32(next_tvb, 0, ENC_LITTLE_ENDIAN) == SOLAREDGE_MAGIC_NUMBER) {
+					if ( tvb_get_letohl(next_tvb, 0) == SOLAREDGE_MAGIC_NUMBER) {
 						add_new_data_source(pinfo, next_tvb, "Decrypted Packet");
 						dissect_solaredge_recursive(next_tvb, pinfo, tree, data, ett_solaredge_packet_decrypted, conv);
 					}

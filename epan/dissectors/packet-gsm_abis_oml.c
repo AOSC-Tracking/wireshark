@@ -1909,11 +1909,11 @@ dissect_oml_attrs(tvbuff_t *tvb, int base_offs, int length,
 					    tvb, ie_offset++, 1, ENC_NA);
 			break;
 		case NM_ATT_IPACC_RLC_CFG_2:
-			val16 = tvb_get_uint16(tvb, ie_offset, ENC_BIG_ENDIAN); /* units: 10 ms */
+			val16 = tvb_get_ntohs(tvb, ie_offset); /* units: 10 ms */
 			proto_tree_add_uint(att_tree, hf_attr_ipa_rlc_cfg2_t_dl_tbf_ext,
 					    tvb, ie_offset, 2, val16 * 10);
 			ie_offset += 2;
-			val16 = tvb_get_uint16(tvb, ie_offset, ENC_BIG_ENDIAN); /* units: 10 ms */
+			val16 = tvb_get_ntohs(tvb, ie_offset); /* units: 10 ms */
 			proto_tree_add_uint(att_tree, hf_attr_ipa_rlc_cfg2_t_ul_tbf_ext,
 					    tvb, ie_offset, 2, val16 * 10);
 			ie_offset += 2;

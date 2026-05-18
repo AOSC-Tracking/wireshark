@@ -5209,7 +5209,7 @@ dissect_ngap_GTP_TEID(tvbuff_t *tvb _U_, uint32_t offset _U_, asn1_ctx_t *actx _
   if (proto_is_frame_protocol(actx->pinfo->layers, "http2")) {
     imsi = http2_get_stream_imsi(actx->pinfo);
     if(imsi) {
-      teid = tvb_get_uint32(parameter_tvb, 0, ENC_BIG_ENDIAN);
+      teid = tvb_get_ntohl(parameter_tvb, 0);
       gtp_add_teid_imsi(teid, imsi);
     }
   }

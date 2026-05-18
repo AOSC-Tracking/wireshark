@@ -11291,7 +11291,7 @@ dissect_eth_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data
     // skip both mac-addresses, no information to be gained from them
     offset = 12;
 
-    ethertype = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    ethertype = tvb_get_ntohs(tvb, offset);
     offset += 2;
 
     if (ethertype == ETHERTYPE_QINQ_OLD || ethertype == ETHERTYPE_IEEE_802_1AD)
@@ -11299,7 +11299,7 @@ dissect_eth_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data
         if (tvb_reported_length_remaining(tvb, offset) < 4) {
             return false;
         }
-        ethertype = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        ethertype = tvb_get_ntohs(tvb, offset + 2);
         if (ethertype != ETHERTYPE_VLAN) {
             return false;
         }
@@ -11310,7 +11310,7 @@ dissect_eth_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data
         if (tvb_reported_length_remaining(tvb, offset) < 4) {
             return false;
         }
-        ethertype = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        ethertype = tvb_get_ntohs(tvb, offset + 2);
         offset += 4;
     }
 

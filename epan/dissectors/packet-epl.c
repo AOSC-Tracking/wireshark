@@ -3299,7 +3299,7 @@ dissect_epl_asnd_nmtdna(proto_tree *epl_tree, tvbuff_t *tvb, packet_info *pinfo,
 	proto_tree_add_item_ret_uint (epl_dna_tree, hf_epl_asnd_nmtcommand_nmtdna_newnn, tvb, offset, 4, ENC_LITTLE_ENDIAN, &new_node_num);
 	offset += 4;
 
-	lease_time = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+	lease_time = tvb_get_letohl(tvb, offset);
 	lease_time_s = lease_time / 1000000; /* us->s */
 	us.nsecs = (lease_time - lease_time_s * 1000000) * 1000; /* us->ns */
 	us.secs = lease_time_s;

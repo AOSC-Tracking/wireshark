@@ -263,8 +263,8 @@ dissect_pac_attr(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset
   uint16_t len;
   int start_offset = offset;
 
-  type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
-  len = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+  type = tvb_get_ntohs(tvb, offset);
+  len = tvb_get_ntohs(tvb, offset + 2);
 
   proto_tree_add_item(tree, hf_pac_attr_type, tvb, offset, 2, ENC_BIG_ENDIAN);
   offset += 2;
@@ -355,8 +355,8 @@ dissect_teap_tlv(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset
   proto_tree *ti_len;
   tvbuff_t *next_tvb;
 
-  type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & TEAP_TLV_TYPE;
-  len = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+  type = tvb_get_ntohs(tvb, offset) & TEAP_TLV_TYPE;
+  len = tvb_get_ntohs(tvb, offset + 2);
 
   tlv_tree = proto_tree_add_subtree_format(tree, tvb, offset, 4 + len,
       ett_teap_tlv, NULL, "TLV %s (%u): ",
@@ -430,7 +430,7 @@ dissect_teap_tlv(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset
 
     case TEAP_EAP_PAYLOAD:
     {
-      uint16_t eaplen = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+      uint16_t eaplen = tvb_get_ntohs(tvb, offset + 2);
 
       next_tvb = tvb_new_subset_length(tvb, offset, eaplen);
       call_dissector(eap_handle, next_tvb, pinfo, tlv_tree);

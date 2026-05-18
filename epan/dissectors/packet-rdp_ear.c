@@ -180,7 +180,7 @@ dissect_rdp_ear(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "RDPEAR");
 	col_clear(pinfo->cinfo, COL_INFO);
 
-	pduLength = tvb_get_uint32(tvb, offset + 4, ENC_LITTLE_ENDIAN) + 24;
+	pduLength = tvb_get_letohl(tvb, offset + 4) + 24;
 	nextOffset = offset + pduLength;
 
 	item = proto_tree_add_item(parent_tree, proto_rdp_ear, tvb, offset, pduLength, ENC_NA);

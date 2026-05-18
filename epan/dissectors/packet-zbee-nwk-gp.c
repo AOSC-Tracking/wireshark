@@ -1170,7 +1170,7 @@ dissect_zbee_nwk_gp_cmd_commissioning_reply(tvbuff_t *tvb, packet_info *pinfo, p
                 gp_decrypted = false;
 
                 for (GSList_i = zbee_gp_keyring; GSList_i && !gp_decrypted; GSList_i = g_slist_next(GSList_i)) {
-                    packet->security_frame_counter = tvb_get_uint32(tvb, offset - 4, ENC_LITTLE_ENDIAN); /*for Nonce creation */
+                    packet->security_frame_counter = tvb_get_letohl(tvb, offset - 4); /*for Nonce creation */
                     gp_decrypted = zbee_gp_decrypt_payload(packet, enc_buffer_withA, 4
                         , dec_buffer, ZBEE_SEC_CONST_KEYSIZE, 4, ((key_record_t *)(GSList_i->data))->key);
                 }

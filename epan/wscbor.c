@@ -65,15 +65,15 @@ static void wscbor_read_unsigned(wscbor_head_t *head, tvbuff_t *tvb) {
             head->length += 1;
             break;
         case 0x19:
-            head->rawvalue = tvb_get_uint16(tvb, head->start + head->length, ENC_BIG_ENDIAN);
+            head->rawvalue = tvb_get_ntohs(tvb, head->start + head->length);
             head->length += 2;
             break;
         case 0x1A:
-            head->rawvalue = tvb_get_uint32(tvb, head->start + head->length, ENC_BIG_ENDIAN);
+            head->rawvalue = tvb_get_ntohl(tvb, head->start + head->length);
             head->length += 4;
             break;
         case 0x1B:
-            head->rawvalue = tvb_get_uint64(tvb, head->start + head->length, ENC_BIG_ENDIAN);
+            head->rawvalue = tvb_get_ntoh64(tvb, head->start + head->length);
             head->length += 8;
             break;
         default:

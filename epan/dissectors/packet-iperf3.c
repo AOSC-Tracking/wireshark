@@ -209,7 +209,7 @@ dissect_iperf3_control_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         // ------
         case PARAM_EXCHANGE_LENGTH:
         {
-            uint32_t json_size = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+            uint32_t json_size = tvb_get_ntohl(tvb, 0);
             col_append_fstr(pinfo->cinfo, COL_INFO,
                 " Next message is JSON of this length: %" PRIu32, json_size);
             proto_tree_add_item(iperf3_tree, hf_iperf3_prejson, tvb, 0, 4, ENC_BIG_ENDIAN);
@@ -232,7 +232,7 @@ dissect_iperf3_control_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         // ------
         case EXCHANGE_RESULTS_LENGTH_1:
         {
-            uint32_t json_size = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+            uint32_t json_size = tvb_get_ntohl(tvb, 0);
             col_append_fstr(pinfo->cinfo, COL_INFO,
                 " Next message is JSON of this length: %" PRIu32, json_size);
             proto_tree_add_item(iperf3_tree, hf_iperf3_prejson, tvb, 0, 4, ENC_BIG_ENDIAN);
@@ -254,7 +254,7 @@ dissect_iperf3_control_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         }
         case EXCHANGE_RESULTS_LENGTH_2:
         {
-            uint32_t json_size = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+            uint32_t json_size = tvb_get_ntohl(tvb, 0);
             col_append_fstr(pinfo->cinfo, COL_INFO,
                 " Next message is JSON of this length: %" PRIu32, json_size);
             proto_tree_add_item(iperf3_tree, hf_iperf3_prejson, tvb, 0, 4, ENC_BIG_ENDIAN);
@@ -463,7 +463,7 @@ dissect_iperf3_udp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     /* let users choose if they're using 64 bit sequence numbers, but still want sensible
         default... so we detect if the top 32 bits are all zero. if so then they must
         be using 64 bit numbers regardless */
-    maybe_sequence_num = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    maybe_sequence_num = tvb_get_ntohl(tvb, offset);
     if (iperf3_pref_64bit_seq_no || maybe_sequence_num == 0) {
         proto_tree_add_item_ret_uint64(iperf3_tree, hf_iperf3_sequence, tvb, offset, 8, ENC_BIG_ENDIAN, &maybe_sequence_num);
         offset += 8;

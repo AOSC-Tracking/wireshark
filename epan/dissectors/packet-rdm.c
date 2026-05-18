@@ -2470,7 +2470,7 @@ rdm_add_uid_item(proto_tree *tree, int hfindex, tvbuff_t *tvb, unsigned *offset_
   unsigned offset = *offset_ptr;
   proto_item* uid_item = proto_tree_add_item(tree, hfindex, tvb, offset, 6, ENC_NA);
   proto_tree* uid_tree = proto_item_add_subtree(uid_item, ett_rdm_uid);
-  uint16_t uid_manf = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+  uint16_t uid_manf = tvb_get_ntohs(tvb, offset);
   /* if it's a dynamic UID we add en extra flag and change the manf ID so it is still correct */
   if ((uid_manf & 0x8000) != 0 && uid_manf < 0xFFF0) {
     proto_tree_add_item(uid_tree, hfindex_dyn, tvb, offset, 1, ENC_NA);
@@ -2485,7 +2485,7 @@ rdm_add_uid_item(proto_tree *tree, int hfindex, tvbuff_t *tvb, unsigned *offset_
 static uint16_t
 rdm_add_param_id(proto_tree *tree, tvbuff_t *tvb, unsigned *offset, uint16_t device_manufacturer_id)
 {
-  uint16_t param_id = tvb_get_uint16(tvb, *offset, ENC_BIG_ENDIAN);
+  uint16_t param_id = tvb_get_ntohs(tvb, *offset);
   if (param_id < 0x8000) {
     proto_tree_add_item(tree, hf_rdm_pd_parameter_id, tvb, *offset, 2, ENC_BIG_ENDIAN);
     *offset += 2;
@@ -2548,7 +2548,7 @@ check_metadata_has_param(tvbuff_t *tvb, unsigned offset, const uint8_t* target_s
     return false;
   }
 
-  uint16_t param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+  uint16_t param_id = tvb_get_ntohs(tvb, offset);
   if ((param_id & 0x8000) == 0) {
     return false;
   }
@@ -3551,7 +3551,7 @@ dissect_rdm_pd_slot_info(tvbuff_t *tvb, unsigned offset, proto_tree *tree, uint8
       offset += 2;
       proto_tree_add_item_ret_uint8(tree, hf_rdm_pd_slot_type, tvb, offset, 1, ENC_BIG_ENDIAN, &slot_type);
       offset += 1;
-      slot_label_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+      slot_label_id = tvb_get_ntohs(tvb, offset);
       /* Per the spec all secondary slots should use an offset, but in reality many don't so we only use as an offset
        *   if the value is lower then 512 (given devices generally have fewer than 512 dmx slots)
       */

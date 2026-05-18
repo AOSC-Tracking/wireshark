@@ -1688,7 +1688,7 @@ static void dissect_memory_ext_service( tvbuff_t* tvb, packet_info* pinfo, proto
     }
 
     /* 3 bytes Memory Address */
-    uint32_t x = tvb_get_uint24( tvb, offset + 1, ENC_BIG_ENDIAN );
+    uint32_t x = tvb_get_ntoh24( tvb, offset + 1);
     col_append_fstr( cinfo, COL_INFO, " X=$%06" PRIX32, x );
     proto_item_append_text( cemi_node, ", X=$%06" PRIX32, x );
 

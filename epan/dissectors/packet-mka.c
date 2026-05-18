@@ -1285,8 +1285,8 @@ dissect_announcement(proto_tree *mka_tree, packet_info *pinfo, tvbuff_t *tvb, in
       case 112: // MACsec Cipher Suites
         for (uint16_t tlv_item_offset = 0; tlv_item_offset + 10 <= tlv_length; tlv_item_offset += 8) {
           proto_tree *cipher_suite_entry;
-          uint64_t cipher_suite_id = tvb_get_uint64(tvb, offset + offset2 + tlv_item_offset + 2, ENC_BIG_ENDIAN);
-          uint16_t cipher_suite_cap = tvb_get_uint16(tvb, offset + offset2 + tlv_item_offset, ENC_BIG_ENDIAN) & 0x0003;
+          uint64_t cipher_suite_id = tvb_get_ntoh64(tvb, offset + offset2 + tlv_item_offset + 2);
+          uint16_t cipher_suite_cap = tvb_get_ntohs(tvb, offset + offset2 + tlv_item_offset) & 0x0003;
 
           ti = proto_tree_add_none_format(tlv_tree, hf_mka_tlv_entry, tvb, offset + offset2, tlv_length + 2, "Cipher Suite: %s, %s",
                                           val64_to_str_wmem(pinfo->pool, cipher_suite_id, macsec_cipher_suite_vals, "Unknown Cipher Suite (0x%" PRIx64 ")"),

@@ -281,11 +281,11 @@ dissect_rdp_vlength(tvbuff_t *tvb, int hf_index, int offset, uint8_t vlen, proto
 		len = 1;
 		break;
 	case 1:
-		value = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+		value = tvb_get_letohs(tvb, offset);
 		len = 2;
 		break;
 	case 2:
-		value = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		value = tvb_get_letohl(tvb, offset);
 		len = 4;
 		break;
 	default:
@@ -741,8 +741,8 @@ dissect_rdp_drdynvc(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, 
 
 				for (unsigned i = 0; i < ntunnels; i++) {
 					uint16_t j;
-					uint32_t tunnelType = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-					uint16_t ndvcs = tvb_get_uint16(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+					uint32_t tunnelType = tvb_get_letohl(tvb, offset);
+					uint16_t ndvcs = tvb_get_letohs(tvb, offset + 4);
 					int channelSz = 4 + 2 + (ndvcs * 4);
 					proto_tree *channel_tree;
 					const char *label = (tunnelType == 0x1) ? "Reliable channels" : "Lossy channels";
@@ -760,7 +760,7 @@ dissect_rdp_drdynvc(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, 
 						uint32_t dvcId;
 						const char *showLabel;
 
-						dvcId = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+						dvcId = tvb_get_letohl(tvb, offset);
 						showLabel = label = find_channel_name_by_id(pinfo, info, dvcId);
 						if (!label)
 							showLabel = "DVC";

@@ -2913,12 +2913,12 @@ packet_is_cigi(tvbuff_t *tvb)
             //PacketSize If the parser detects a zero in the "leftmost" byte, then the message is in Big Endian byte
             if (packet_id == 0) {
                 /* Big Endian */
-                packet_size = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
-                packet_id = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);
+                packet_size = tvb_get_ntohs(tvb, 0);
+                packet_id = tvb_get_ntohs(tvb, 2);
             } else if (packet_size == 0) {
                 /* Little Endian */
-                packet_size = tvb_get_uint16(tvb, 0, ENC_LITTLE_ENDIAN);
-                packet_id = tvb_get_uint16(tvb, 2, ENC_LITTLE_ENDIAN);
+                packet_size = tvb_get_letohs(tvb, 0);
+                packet_id = tvb_get_letohs(tvb, 2);
             } else {
                 return false;
             }
@@ -3009,10 +3009,10 @@ dissect_cigi_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
 
 
     if ((tvb_get_ntohs(tvb, 0) & 0xFF00) == 0) {
-        packet_id = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);     //packet_id is not at the same location
+        packet_id = tvb_get_ntohs(tvb, 2);     //packet_id is not at the same location
     }
     else {
-        packet_id = tvb_get_uint16(tvb, 2, ENC_LITTLE_ENDIAN);
+        packet_id = tvb_get_letohs(tvb, 2);
     }
 
     /* Make entries in Protocol column and Info column on summary display */

@@ -48,7 +48,7 @@ dissect_nge_esemble(tvbuff_t *tvb,proto_tree *tree, int offset)
 {
     int strLen=0;
 
-    uint32_t length = tvb_get_uint32(tvb, offset,ENC_BIG_ENDIAN);
+    uint32_t length = tvb_get_ntohl(tvb, offset);
     proto_tree *ensemble_tree = proto_tree_add_subtree(tree, tvb, offset, length+4, ett_nge_ensemble, NULL,"Ensemble");
 
     proto_tree_add_uint(ensemble_tree, hf_nge_tlv_length, tvb, offset, 4, length);

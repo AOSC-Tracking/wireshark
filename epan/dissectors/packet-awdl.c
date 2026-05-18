@@ -687,7 +687,7 @@ awdl_tag_service_params(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
   values_tree = proto_item_add_subtree(values_item, ett_awdl_serviceparams_values);
 
   offset_item = proto_tree_add_bitmask_with_flags(values_tree, tvb, offset, hf_awdl_serviceparams_bitmask, ett_awdl_serviceparams_bitmask, bitmask_fields, ENC_LITTLE_ENDIAN, BMT_NO_APPEND);
-  uint32_t bitmask = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  uint32_t bitmask = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   if (bitmask != 0) {
@@ -995,7 +995,7 @@ awdl_tag_datapath_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
     NULL
   };
 
-  flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  flags = tvb_get_letohs(tvb, offset);
   proto_tree_add_bitmask(tree, tvb, offset, hf_awdl_datastate_flags,
                          ett_awdl_datastate_flags, flags_fields, ENC_LITTLE_ENDIAN);
   offset += 2;
@@ -1006,7 +1006,7 @@ awdl_tag_datapath_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
   }
   if (flags & 0x0200) {
     /* this can either be a channel or a map indicating which channels this node supports */
-    uint16_t map = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint16_t map = tvb_get_letohs(tvb, offset);
     /* TODO unverified heuristic to decide whether this is a map or number */
     if (map & 1) {
       proto_tree_add_bitmask(tree, tvb, offset, hf_awdl_datastate_social_channel_map,
@@ -1036,7 +1036,7 @@ awdl_tag_datapath_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
     offset += 2;
   }
   if (flags & 0x1000) {
-    uint16_t optionlength = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint16_t optionlength = tvb_get_letohs(tvb, offset);
     proto_tree_add_item(tree, hf_awdl_datastate_umioptions_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
     proto_tree_add_item(tree, hf_awdl_datastate_umioptions, tvb, offset, optionlength, ENC_NA);
@@ -1044,7 +1044,7 @@ awdl_tag_datapath_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
   }
   /* now come the extended parameters */
   if (flags & 0x8000) {
-    uint16_t extflags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint16_t extflags = tvb_get_letohs(tvb, offset);
     proto_tree_add_bitmask(tree, tvb, offset, hf_awdl_datastate_extflags,
                            ett_awdl_datastate_extflags, extflags_fields, ENC_LITTLE_ENDIAN);
     offset += 2;
@@ -1328,7 +1328,7 @@ awdl_add_tagged_field(packet_info *pinfo, proto_tree *tree, tvbuff_t *tvb, int o
   if (hdr_len == TAG_LENGTH_SHORT) {
     tag_len = tvb_get_uint8(tvb, offset + 1);
   } else {
-    tag_len = tvb_get_uint16(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+    tag_len = tvb_get_letohs(tvb, offset + 1);
   }
 
   if (tree) {

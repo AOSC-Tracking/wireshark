@@ -1746,8 +1746,8 @@ dissect_eap_msauth_tlv(proto_tree *eap_tree, tvbuff_t *tvb, packet_info *pinfo, 
                                     NULL, "Tag Length Values");
 
 next_tlv:
-  tlv_type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & MSAUTH_TLV_TYPE;
-  tlv_len = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+  tlv_type = tvb_get_ntohs(tvb, offset) & MSAUTH_TLV_TYPE;
+  tlv_len = tvb_get_ntohs(tvb, offset + 2);
 
   tree = proto_tree_add_subtree_format(tlv_tree, tvb, offset, 4 + tlv_len,
                                        ett_eap_msauth_tlv_tree, NULL, "TLV: t=%s(%d) l=%d",

@@ -1768,7 +1768,7 @@ static int dissect_pcp_partial_label(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     proto_tree *pcp_label_sets_label_tree = proto_item_add_subtree(pcp_label_sets_label_item, ett_pcp);
 
     /* Name offset*/
-    uint16_t name_offset = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t name_offset = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(pcp_label_sets_label_tree, hf_pcp_label_sets_labels_nameoffset, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
@@ -1782,12 +1782,12 @@ static int dissect_pcp_partial_label(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset += 1;
 
     /* Value offset */
-    uint16_t value_offset = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t value_offset = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(pcp_label_sets_label_tree, hf_pcp_label_sets_labels_valueoffset, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
     /* Value Length */
-    uint16_t value_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t value_length = tvb_get_ntohs(tvb, offset);
     /* Value length was not correctly converted to network-byte order in pcp v4.0.0-v4.0.1, it was encoded with whatever
      * byte order the host uses. We try and pick this up and accommodate either by detecting the feature off the START PDU
      * and failing that, check if the offset+length would be greater than the length of the captured packets. This isn't
@@ -1798,7 +1798,7 @@ static int dissect_pcp_partial_label(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     }
     else if(label_value_length_looks_like_wrong_endianness(tvb, value_offset, value_length)) {
         /* We're _probably_ using the wrong endianness but we didn't capture the initial exchange to find out */
-        value_length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        value_length = tvb_get_letohs(tvb, offset);
         proto_tree_add_item(pcp_label_sets_label_tree, hf_pcp_label_sets_labels_valuelen, tvb, offset, 2, ENC_LITTLE_ENDIAN);
         expert_add_info(pinfo, pcp_label_sets_label_tree, &ei_pcp_label_error_endianness);
     } else {

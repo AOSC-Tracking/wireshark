@@ -190,7 +190,7 @@ dissect_h224_standard_clients_ids(tvbuff_t* tvb, proto_tree* tree, unsigned offs
     } else if (client_id == H224_NON_STANDARD_CLIENT_ID){
         proto_tree_add_item(tree, hf_h224_non_standard_client, tvb, offset, 1, ENC_NA);
         offset++;
-        manufacturer_code = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        manufacturer_code = tvb_get_ntohl(tvb, offset);
         proto_tree_add_item(tree, hf_h224_country_code, tvb, offset, 1, ENC_BIG_ENDIAN);
         offset += 1;
         proto_tree_add_item(tree, hf_h224_extension, tvb, offset, 1, ENC_BIG_ENDIAN);
@@ -218,7 +218,7 @@ dissect_h224_cme_client_data(tvbuff_t* tvb, proto_tree* tree, unsigned offset)
 
     ext_tree = proto_tree_add_subtree(tree, tvb, offset, -1, ett_h224, NULL,
                                       val_to_str_ext_const(H224_CME_CLIENT_ID, &h224_client_data_ext, "Unknown field"));
-    type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    type = tvb_get_ntohs(tvb, offset);
     switch (type) {
         case CME_MSG_Client_List_Message:
             proto_tree_add_item(ext_tree, hf_h224_client_list_code, tvb, offset, 1, ENC_BIG_ENDIAN);

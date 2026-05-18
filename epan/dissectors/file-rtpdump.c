@@ -177,7 +177,7 @@ dissect_rtpdump(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void
 
     ti = proto_tree_add_item(subtree, hf_rtpdump_bin_addr, tvb, offset, 4, ENC_BIG_ENDIAN);
     /* Force internal representation to big-endian as per wsutil/inet_ipv4.h */
-    bin_ipv4 = g_htonl(tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN));
+    bin_ipv4 = g_htonl(tvb_get_ntohl(tvb, offset));
     offset += 4;
     proto_tree_add_item_ret_uint(subtree, hf_rtpdump_bin_port, tvb, offset, 2, ENC_BIG_ENDIAN, &bin_port);
     offset += 2;

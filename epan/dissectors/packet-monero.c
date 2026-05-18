@@ -180,15 +180,15 @@ get_varint(tvbuff_t *tvb, const int offset, uint8_t *length, uint64_t *ret)
     *length = 1;
     break;
   case 1:
-    *ret = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) >> 2;
+    *ret = tvb_get_letohs(tvb, offset) >> 2;
     *length = 2;
     break;
   case 2:
-    *ret = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 2;
+    *ret = tvb_get_letohl(tvb, offset) >> 2;
     *length = 4;
     break;
   case 3:
-    *ret = tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN) >> 2;
+    *ret = tvb_get_letoh64(tvb, offset) >> 2;
     *length = 8;
     break;
   }

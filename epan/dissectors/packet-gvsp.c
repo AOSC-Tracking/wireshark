@@ -1911,7 +1911,7 @@ static void dissect_packet_payload_gendc(proto_tree *gvsp_tree, tvbuff_t *tvb, p
 
         if ((data_flags & GENDC_DESCRIPTOR_FLAG) && (data_flags & GENDC_DESCRIPTOR_START_FLAG))
         {
-            const uint32_t component_count = tvb_get_uint32(tvb, offset + 68, ENC_LITTLE_ENDIAN);
+            const uint32_t component_count = tvb_get_letohl(tvb, offset + 68);
             proto_tree* gvsp_gendc_container_descriptor_tree = proto_tree_add_subtree(gvsp_tree, tvb, offset + 16, -1, ett_gvsp_gendc_container_descriptor, NULL, "GenDC Container Descriptor");
             proto_tree* gvsp_gendc_container_header_component_offsets_tree = 0;
 
@@ -1969,8 +1969,8 @@ static void dissect_packet_payload_gendc(proto_tree *gvsp_tree, tvbuff_t *tvb, p
 
             for (uint32_t i = 0; i < component_count; i++)
             {
-                unsigned component_offset = offset + 16 + (int)tvb_get_uint64(tvb, offset + 72 + 8 * i, ENC_LITTLE_ENDIAN);
-                uint16_t part_count = tvb_get_uint16(tvb, component_offset + 46, ENC_LITTLE_ENDIAN);
+                unsigned component_offset = offset + 16 + (int)tvb_get_letoh64(tvb, offset + 72 + 8 * i);
+                uint16_t part_count = tvb_get_letohs(tvb, component_offset + 46);
 
                 proto_tree* gvsp_gendc_component_header_tree = proto_tree_add_subtree(gvsp_gendc_container_descriptor_tree, tvb, offset + 16 + component_offset, -1, ett_gvsp_gendc_component_header, NULL, "Component Header");
                 proto_tree* gvsp_gendc_component_header_part_offsets_tree = 0;
@@ -2043,8 +2043,8 @@ static void dissect_packet_payload_gendc(proto_tree *gvsp_tree, tvbuff_t *tvb, p
 
                 for (uint16_t j = 0; j < part_count; j++)
                 {
-                    unsigned part_offset = offset + 16 + (int)tvb_get_uint64(tvb, component_offset + 48 + 8 * j, ENC_LITTLE_ENDIAN);
-                    uint16_t part_type = tvb_get_uint16(tvb, part_offset, ENC_LITTLE_ENDIAN);
+                    unsigned part_offset = offset + 16 + (int)tvb_get_letoh64(tvb, component_offset + 48 + 8 * j);
+                    uint16_t part_type = tvb_get_letohs(tvb, part_offset);
 
                     proto_tree* gvsp_gendc_part_header_tree = proto_tree_add_subtree(gvsp_gendc_component_header_tree, tvb, offset + 16 + part_offset, -1, ett_gvsp_gendc_part_header, NULL, "Part Header");
 

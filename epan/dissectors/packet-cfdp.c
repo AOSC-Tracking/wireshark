@@ -1445,7 +1445,7 @@ dissect_cfdp_as_subtree(tvbuff_t *tvb,  packet_info *pinfo, proto_tree *tree, in
     offset += 1;
 
     unsigned cfdp_data_end;
-    cfdp_data_len = tvb_get_uint16 (tvb, offset, ENC_BIG_ENDIAN);
+    cfdp_data_len = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(cfdp_header_tree, hf_cfdp_data_length, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 

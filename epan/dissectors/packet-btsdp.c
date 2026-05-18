@@ -2393,7 +2393,7 @@ dissect_sdp_type(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
                     break;
                 case 0x317:
                     proto_tree_add_bitmask_with_flags(next_tree, tvb, offset, hf_pbap_pse_supported_features, ett_btsdp_supported_features,  hfx_pbap_pse_supported_features, ENC_BIG_ENDIAN, BMT_NO_APPEND);
-                    supported_features = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                    supported_features = tvb_get_ntohl(tvb, offset);
                     wmem_strbuf_append_printf(info_buf, "%s%s%s%s%s%s%s%s%s%s",
                             (supported_features & 0x001) ? "Download " : "",
                             (supported_features & 0x002) ? "Browsing " : "",
@@ -2478,7 +2478,7 @@ dissect_sdp_type(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
                     break;
                 case 0x317:
                     proto_tree_add_bitmask_with_flags(next_tree, tvb, offset, hf_map_supported_features, ett_btsdp_supported_features,  hfx_map_supported_features, ENC_BIG_ENDIAN, BMT_NO_APPEND);
-                    supported_features = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                    supported_features = tvb_get_ntohl(tvb, offset);
                     wmem_strbuf_append_printf(info_buf, "%s%s%s%s%s%s%s",
                             (supported_features & 0x01) ? "NotificationRegistration Feature " : "",
                             (supported_features & 0x02) ? "NotificationFeature " : "",
@@ -2502,7 +2502,7 @@ dissect_sdp_type(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
                     break;
                 case 0x317:
                     proto_tree_add_bitmask_with_flags(next_tree, tvb, offset, hf_map_supported_features, ett_btsdp_supported_features,  hfx_map_supported_features, ENC_BIG_ENDIAN, BMT_NO_APPEND);
-                    supported_features = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                    supported_features = tvb_get_ntohl(tvb, offset);
                     wmem_strbuf_append_printf(info_buf, "%s%s%s%s%s%s%s",
                             (supported_features & 0x01) ? "NotificationRegistration Feature " : "",
                             (supported_features & 0x02) ? "NotificationFeature " : "",

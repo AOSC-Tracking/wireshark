@@ -4046,7 +4046,7 @@ ssh_decrypt_packet(tvbuff_t *tvb, packet_info *pinfo,
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             return tvb_captured_length(tvb);
         }
-        message_length = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        message_length = tvb_get_ntohl(tvb, offset);
         ssh_debug_printf("length: %d, remaining: %d\n", message_length, remaining);
         /* The minimum size of a packet (not counting mac) is 16. */
         if (message_length > SSH_MAX_PACKET_LEN || message_length < 16) {
@@ -4242,7 +4242,7 @@ ssh_decrypt_packet(tvbuff_t *tvb, packet_info *pinfo,
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             return tvb_captured_length(tvb);
         }
-        message_length = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        message_length = tvb_get_ntohl(tvb, offset);
         ssh_debug_printf("length: %d, remaining: %d\n", message_length, remaining);
         if (message_length > SSH_MAX_PACKET_LEN || message_length < 8) {
             ws_debug("ssh: unreasonable message length %u", message_length);

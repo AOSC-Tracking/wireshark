@@ -405,11 +405,11 @@ dissect_frame(tvbuff_t *tvb, packet_info* pinfo, proto_tree* fiveco_frame_tree, 
                 /*  If type register is found, remember it into types_models_p list */
                 if (reg_addr == 0x00)
                 {
-                    types_models_p->device_type[*sub_index_p] = tvb_get_uint32(tvb, i + 2, ENC_LITTLE_ENDIAN);
+                    types_models_p->device_type[*sub_index_p] = tvb_get_letohl(tvb, i + 2);
                 }
                 else if (reg_addr == 0x01)
                 {
-                    types_models_p->device_version[*sub_index_p] = tvb_get_uint32(tvb, i + 2, ENC_LITTLE_ENDIAN);
+                    types_models_p->device_version[*sub_index_p] = tvb_get_letohl(tvb, i + 2);
                 }
 
                 /* If register is in the registers_def array */

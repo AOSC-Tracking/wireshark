@@ -580,7 +580,7 @@ dissect_bthci_vendor_android_cmd(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 
         switch (subcode) {
         case 0x01: {    /* Start A2DP offload (legacy) */
-            int codec_id = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+            int codec_id = tvb_get_letohl(tvb, offset);
 
             proto_tree_add_item(main_tree, hf_android_a2dp_hardware_offload_start_legacy_codec, tvb, offset, 4, ENC_LITTLE_ENDIAN);
             offset += 4;
@@ -609,7 +609,7 @@ dissect_bthci_vendor_android_cmd(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
             proto_tree_add_item(main_tree, hf_android_a2dp_hardware_offload_start_legacy_channel_mode, tvb, offset, 1, ENC_NA);
             offset += 1;
 
-            uint32_t encoded_audio_bitrate = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+            uint32_t encoded_audio_bitrate = tvb_get_letohl(tvb, offset);
             if (encoded_audio_bitrate == 0x00000000) {
                 proto_tree_add_item(main_tree, hf_android_a2dp_hardware_offload_start_legacy_encoded_audio_bitrate_unspecified, tvb, offset, 4, ENC_LITTLE_ENDIAN);
             } else if (encoded_audio_bitrate >= 0x01000000) {
@@ -841,7 +841,7 @@ dissect_bthci_vendor_android_evt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
             if (status != STATUS_SUCCESS)
                 break;
 
-            uint16_t google_feature_spec_version = tvb_get_uint16(tvb, offset + 8, ENC_LITTLE_ENDIAN);
+            uint16_t google_feature_spec_version = tvb_get_letohs(tvb, offset + 8);
             if (google_feature_spec_version < 0x0098) {
                 proto_tree_add_item(main_tree, hf_android_max_advertising_instance, tvb, offset, 1, ENC_NA);
             } else {

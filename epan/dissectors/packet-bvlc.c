@@ -1010,7 +1010,7 @@ dissect_bscvlc(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _
 	/* Fix part of the header first */
 	bvlc_function = tvb_get_uint8(tvb, offset++);
 	bvlc_control = tvb_get_uint8(tvb, offset++);
-	bvlc_message_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	bvlc_message_id = tvb_get_ntohs(tvb, offset);
 	offset += 2;
 
 	/* Variable part of the header next */

@@ -459,7 +459,7 @@ dissect_wmio_encoded_string(tvbuff_t *tvb, int offset, int hfindex, packet_info 
          *   and the most significant bit of the 32-bit HeapStringRef value is set, the reference is actually to an implied
          *   dictionary-based string entry and does not point to a literal Encoded-String within the Heap.
          */
-        foffset = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        foffset = tvb_get_letohl(tvb, offset);
 
         if (foffset < 0x80000000){
             offset = heapoffset + foffset;
@@ -638,13 +638,13 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
 
     // QualifierType = CimType
     // CimType is a 32-bit value
-    int32_t cimType = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+    int32_t cimType = tvb_get_letohl(tvb, offset);
     proto_tree_add_item(tree, hf_wmio_cimtype, tvb, offset, 4, ENC_LITTLE_ENDIAN);
     offset+= 4;
 
     // QualifierValue = EncodedValue
     if (cimType & CIM_ARRAY_FLAG){
-        uint32_t array_count = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        uint32_t array_count = tvb_get_letohl(tvb, offset);
         offset += 4;
 
         // CimArrayType
@@ -693,7 +693,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_ARRAY_OBJECT:
                 {
                     for (uint32_t i=0; i < array_count; i++){
-                        int32_t objEncLength = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+                        int32_t objEncLength = tvb_get_letohl(tvb, offset);
                         offset += objEncLength;
                     }
                     break;
@@ -732,7 +732,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_UINT16:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(tree, "%s: %u", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(tree, "%s: %u", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letohs(tvb, offset));
                 proto_item_set_len(vitem, 2);
                 offset+= 2;
                 }
@@ -748,7 +748,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_UINT32:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %u", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(vitem, "%s: %u", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letohl(tvb, offset));
                 proto_item_set_len(vitem, 4);
                 offset+= 4;
                 }
@@ -764,7 +764,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_UINT64:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %" PRIu64, proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(vitem, "%s: %" PRIu64, proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letoh64(tvb, offset));
                 proto_item_set_len(vitem, 8);
                 offset+= 8;
                 }
@@ -788,7 +788,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_BOOLEAN:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %s", proto_registrar_get_name(hf_wmio_qualifiervalue), 0 != tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) ? "TRUE" : "FALSE");
+                proto_item_set_text(vitem, "%s: %s", proto_registrar_get_name(hf_wmio_qualifiervalue), 0 != tvb_get_letohs(tvb, offset) ? "TRUE" : "FALSE");
                 proto_item_set_len(vitem, 2);
                 offset+= 2;
                 }
@@ -801,7 +801,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
                 break;
             case CIM_TYPE_OBJECT:
                 {
-                    int32_t objEncLength = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+                    int32_t objEncLength = tvb_get_letohl(tvb, offset);
                     offset += objEncLength;
                 }
                 break;
@@ -865,7 +865,7 @@ dissect_wmio_encoding_propertyinfo(tvbuff_t *tvb, int offset, packet_info *pinfo
     offset = classheapoffset + propertyinfo_offset;
     old_offset = offset;
 
-    int32_t propType = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+    int32_t propType = tvb_get_letohl(tvb, offset);
     proto_tree_add_uint(tree, hf_wmio_cimtype, tvb, offset, 4, propType & 0x3FFF);
     proto_tree_add_boolean(tree, hf_propertyinfo_inherited, tvb, offset, 4, propType);
     offset += 4;
@@ -962,10 +962,10 @@ dissect_wmio_encoding_classpart(tvbuff_t *tvb, int offset, packet_info *pinfo, p
 
     {
         /* Jump through the various structures to find the heap offset. */
-        uint32_t derivationListLength = tvb_get_uint32(tvb, offset + CLASS_HEADER_LENGTH, ENC_LITTLE_ENDIAN);
-        uint32_t classQualifierSetLength = tvb_get_uint32(tvb, offset + CLASS_HEADER_LENGTH + derivationListLength, ENC_LITTLE_ENDIAN);
-        uint32_t propertyLookupTableLength = 4 + 8 * tvb_get_uint32(tvb, offset + CLASS_HEADER_LENGTH + derivationListLength + classQualifierSetLength, ENC_LITTLE_ENDIAN);
-        uint32_t ndTableLength = tvb_get_uint32(tvb, offset + (CLASS_HEADER_LENGTH - 4), ENC_LITTLE_ENDIAN);
+        uint32_t derivationListLength = tvb_get_letohl(tvb, offset + CLASS_HEADER_LENGTH);
+        uint32_t classQualifierSetLength = tvb_get_letohl(tvb, offset + CLASS_HEADER_LENGTH + derivationListLength);
+        uint32_t propertyLookupTableLength = 4 + 8 * tvb_get_letohl(tvb, offset + CLASS_HEADER_LENGTH + derivationListLength + classQualifierSetLength);
+        uint32_t ndTableLength = tvb_get_letohl(tvb, offset + (CLASS_HEADER_LENGTH - 4));
 
         classheapoffset = offset                    /* Starting offset */
                         + CLASS_HEADER_LENGTH       /* ClassHeader */
@@ -992,7 +992,7 @@ dissect_wmio_encoding_classpart(tvbuff_t *tvb, int offset, packet_info *pinfo, p
         heapitem = proto_tree_add_item(tree, hf_wmio_heap, tvb, offset, -1, ENC_NA);
         heaptree = proto_item_add_subtree(heapitem, ett_wmio_heap);
 
-        int32_t heaplength = 0x7FFFFFFF & tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        int32_t heaplength = 0x7FFFFFFF & tvb_get_letohl(tvb, offset);
 
         proto_tree_add_uint(heaptree, hf_wmio_heap_length, tvb, offset, 4, heaplength);
 
@@ -1083,7 +1083,7 @@ dissect_wmio_encoding_methodsignature(tvbuff_t *tvb, int offset, packet_info *pi
     proto_tree *tree = NULL;
     int old_offset = 0;
 
-    int32_t signatureHeapOffset = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+    int32_t signatureHeapOffset = tvb_get_letohl(tvb, offset);
 
     old_offset = methodsheapoffset + signatureHeapOffset;
 
@@ -1204,7 +1204,7 @@ dissect_wmio_encoding_methodpart(tvbuff_t *tvb, int offset, packet_info *pinfo, 
         heapitem = proto_tree_add_item(tree, hf_wmio_heap, tvb, offset, -1, ENC_NA);
         heaptree = proto_item_add_subtree(heapitem, ett_wmio_heap);
 
-        int32_t heaplength = 0x7FFFFFFF & tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        int32_t heaplength = 0x7FFFFFFF & tvb_get_letohl(tvb, offset);
 
         proto_tree_add_uint(heaptree, hf_wmio_heap_length, tvb, offset, 4, heaplength);
 

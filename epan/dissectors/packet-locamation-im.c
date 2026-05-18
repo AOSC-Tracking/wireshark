@@ -251,7 +251,7 @@ static int dissect_calibration(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 
 	/* Sequence Number */
 	int item_size = 2;
-	uint16_t sequence_number = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
+	uint16_t sequence_number = tvb_get_ntohs(tvb, 0);
 	if (sequence_number == 0) {
 		expert_add_info(pinfo, calibration_item, &ei_calibration_header);
 	}
@@ -357,7 +357,7 @@ static expert_field ei_samples_ranges_sample_7_invalid;
 static expert_field ei_samples_ranges_sample_8_invalid;
 
 static void check_ranges(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_item *item) {
-	uint16_t ranges = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	uint16_t ranges = tvb_get_ntohs(tvb, offset);
 
 	if ((ranges & MASK_RANGES_SAMPLE_8) == MASK_RANGES_SAMPLE_8) {
 		expert_add_info(pinfo, item, &ei_samples_ranges_sample_8_invalid);
@@ -491,8 +491,8 @@ static void add_timestamp_sample(tvbuff_t *tvb, packet_info *pinfo, unsigned *pr
 	int item_size = TIMESTAMP_SIZE;
 	/* Get the timestamp components */
 	uint8_t sync_status = tvb_get_uint8(tvb, *offset);
-	uint32_t seconds = tvb_get_uint32(tvb, *offset + 2, ENC_BIG_ENDIAN);
-	uint32_t nanoseconds = tvb_get_uint32(tvb, *offset + 6, ENC_BIG_ENDIAN);
+	uint32_t seconds = tvb_get_ntohl(tvb, *offset + 2);
+	uint32_t nanoseconds = tvb_get_ntohl(tvb, *offset + 6);
 
 	/* Convert the timestamp seconds to a split time type */
 	time_t sample_time = (time_t)seconds;
@@ -517,8 +517,8 @@ static void add_timestamp_sample(tvbuff_t *tvb, packet_info *pinfo, unsigned *pr
 	title_length += snprintf(&title_buf[title_length], ITEM_LABEL_LENGTH - title_length, "%s (Sync: %s", timestamp_buf, sync_status_buf);
 	if (previous_offset != NULL) {
 		/* Get the previous timestamp components and calculate the time difference */
-		uint32_t seconds_previous = tvb_get_uint32(tvb, *previous_offset + 2, ENC_BIG_ENDIAN);
-		uint32_t nanoseconds_previous = tvb_get_uint32(tvb, *previous_offset + 6, ENC_BIG_ENDIAN);
+		uint32_t seconds_previous = tvb_get_ntohl(tvb, *previous_offset + 2);
+		uint32_t nanoseconds_previous = tvb_get_ntohl(tvb, *previous_offset + 6);
 		uint64_t time_previous = ((uint64_t)seconds_previous * 1000000000) + nanoseconds_previous;
 		uint64_t time_now = ((uint64_t)seconds * 1000000000) + nanoseconds;
 		uint64_t time_diff = 0;

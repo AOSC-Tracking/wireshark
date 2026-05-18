@@ -327,7 +327,7 @@ dissect_btmesh_provisioning_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
             algorithms_tree = proto_item_add_subtree(algorithms_item, ett_btmesh_provisioning_algorithms);
             proto_tree_add_item(algorithms_tree, hf_btmesh_provisioning_algorithms_p256, tvb, offset, 2, ENC_BIG_ENDIAN);
             proto_tree_add_item(algorithms_tree, hf_btmesh_provisioning_algorithms_rfu, tvb, offset, 2, ENC_BIG_ENDIAN);
-            rfu_uint16 = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) >> 1;
+            rfu_uint16 = tvb_get_ntohs(tvb, offset) >> 1;
             if (rfu_uint16 != 0) {
                 proto_tree_add_expert_remaining(algorithms_tree, pinfo, &ei_btmesh_provisioning_rfu_not_zero, tvb, offset);
             }
@@ -368,7 +368,7 @@ dissect_btmesh_provisioning_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
             proto_tree_add_item(output_oob_action_tree, hf_btmesh_provisioning_output_oob_action_output_numeric, tvb, offset, 2, ENC_BIG_ENDIAN);
             proto_tree_add_item(output_oob_action_tree, hf_btmesh_provisioning_output_oob_action_output_alphanumeric, tvb, offset, 2, ENC_BIG_ENDIAN);
             proto_tree_add_item(output_oob_action_tree, hf_btmesh_provisioning_output_oob_action_output_rfu, tvb, offset, 2, ENC_BIG_ENDIAN);
-            rfu_uint16 = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) >> 5;
+            rfu_uint16 = tvb_get_ntohs(tvb, offset) >> 5;
             if (rfu_uint16 != 0) {
                 proto_tree_add_expert_remaining(output_oob_action_tree, pinfo, &ei_btmesh_provisioning_rfu_not_zero, tvb, offset);
             }
@@ -388,7 +388,7 @@ dissect_btmesh_provisioning_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
             proto_tree_add_item(input_oob_action_tree, hf_btmesh_provisioning_input_oob_action_input_numeric, tvb, offset, 2, ENC_BIG_ENDIAN);
             proto_tree_add_item(input_oob_action_tree, hf_btmesh_provisioning_input_oob_action_input_alphanumeric, tvb, offset, 2, ENC_BIG_ENDIAN);
             proto_tree_add_item(input_oob_action_tree, hf_btmesh_provisioning_input_oob_action_rfu, tvb, offset, 2, ENC_BIG_ENDIAN);
-            rfu_uint16 = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) >> 4;
+            rfu_uint16 = tvb_get_ntohs(tvb, offset) >> 4;
             if (rfu_uint16 != 0) {
                 proto_tree_add_expert_remaining(input_oob_action_tree, pinfo, &ei_btmesh_provisioning_rfu_not_zero, tvb, offset);
             }

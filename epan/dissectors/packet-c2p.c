@@ -1887,8 +1887,8 @@ static const int* const sti_params[STI_TYPE_LAST] = {
 static void set_tst_proto_item_info(tvbuff_t* tvb, int offset, proto_item* ti)
 {
     if((NULL != tvb) && (NULL != ti)) {
-        uint32_t tst_sec = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
-        uint32_t tst_msec = tvb_get_uint32(tvb, offset + 4, ENC_BIG_ENDIAN);
+        uint32_t tst_sec = tvb_get_ntohl(tvb, offset);
+        uint32_t tst_msec = tvb_get_ntohl(tvb, offset + 4);
 
         static const time_t TIME_2004_IN_ABSTIME = 1072915200ULL;
         time_t timestamp = tst_sec + TIME_2004_IN_ABSTIME;
@@ -2501,7 +2501,7 @@ static int dissect_sti(tvbuff_t* tvb, proto_tree* c2p_tree, packet_info* pinfo)
 {
     int offset = 0;
 
-    uint32_t length = tvb_get_uint32(tvb, 0, ENC_LITTLE_ENDIAN);
+    uint32_t length = tvb_get_letohl(tvb, 0);
 
     proto_tree_add_item(c2p_tree, hf_c2p_sti_length_desc, tvb, offset, 4, ENC_LITTLE_ENDIAN);
     offset += 4;
@@ -2518,7 +2518,7 @@ static int dissect_sti(tvbuff_t* tvb, proto_tree* c2p_tree, packet_info* pinfo)
                                                      ett_c2p,
                                                      NULL,
                                                      str_display);
-        sti_type_t sti_type = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        sti_type_t sti_type = tvb_get_letohl(tvb, offset);
 
         proto_tree_add_item(subtree,
                             hf_c2p_sti_type_desc,

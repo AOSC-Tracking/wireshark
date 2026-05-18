@@ -276,7 +276,7 @@ dlms_date_time(tvbuff_t *tvb, unsigned offset, nstime_t *date_time)
     tm.tm_yday = 0;
     tm.tm_isdst = -1;
 
-    tm.tm_year = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) - 1900;
+    tm.tm_year = tvb_get_ntohs(tvb, offset) - 1900;
     offset += 2;
 
     tm.tm_mon = tvb_get_uint8(tvb, offset) - 1; // tm.tm_mon [0-11]
@@ -1304,11 +1304,11 @@ dissect_gbcs_message_routing_header(tvbuff_t *tvb, packet_info* pinfo, proto_tre
     proto_tree_add_item(routing_header_tree, hf_gbcs_message_routing_header_general_ciphering, tvb, *offset, 1, ENC_NA);
     *offset += 1;
 
-    *originator_counter = tvb_get_uint64(tvb, *offset + 2, ENC_BIG_ENDIAN);
+    *originator_counter = tvb_get_ntoh64(tvb, *offset + 2);
     dissect_gbcs_message_element_transaction_id(routing_header_tree, pinfo,
             hf_gbcs_message_routing_header_cra_flag, hf_gbcs_message_routing_header_originator_counter, tvb, offset);
 
-    *business_originator = tvb_get_uint64(tvb, *offset + 1, ENC_BIG_ENDIAN);
+    *business_originator = tvb_get_ntoh64(tvb, *offset + 1);
     dissect_gbcs_message_element(routing_header_tree, pinfo, hf_gbcs_message_routing_header_business_originator_id, tvb, offset);
 
     dissect_gbcs_message_element(routing_header_tree, pinfo, hf_gbcs_message_routing_header_business_target_id, tvb, offset);
@@ -1365,7 +1365,7 @@ dissect_gbcs_message_gbt_header(tvbuff_t *tvb, proto_tree *tree, unsigned *offse
             ett_gbcs_message_gbt_header_block_control, block_control, ENC_BIG_ENDIAN);
     *offset += 1;
 
-    *block_number = tvb_get_uint16(tvb, *offset, ENC_BIG_ENDIAN);
+    *block_number = tvb_get_ntohs(tvb, *offset);
     proto_tree_add_item(gbt_header_tree, hf_gbcs_message_gbt_header_block_number, tvb, *offset, 2, ENC_BIG_ENDIAN);
     *offset += 2;
 

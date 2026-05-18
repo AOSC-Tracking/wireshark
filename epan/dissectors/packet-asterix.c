@@ -63,11 +63,11 @@ static unsigned asterix_get_unsigned_value(tvbuff_t *tvb, unsigned offset, unsig
         case 1:
             return tvb_get_uint8(tvb, offset);
         case 2:
-            return tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntohs(tvb, offset);
         case 3:
-            return tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntoh24(tvb, offset);
         case 4:
-            return tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntohl(tvb, offset);
         default:
             return -1;
     }
@@ -597,7 +597,7 @@ static bool check_datagram_datablocks (tvbuff_t *tvb, packet_info *pinfo, proto_
             return false;
         }
 
-        uint16_t len = tvb_get_uint16 (tvb, i+1, ENC_BIG_ENDIAN);
+        uint16_t len = tvb_get_ntohs(tvb, i+1);
         if (len < 4) {
             item = proto_tree_add_item (tree, hf_asterix_datablock, tvb, i, len, ENC_NA);
             expert_add_info_format(pinfo, item, &ei_asterix_overflow, "Datablock length less than 4B");
@@ -633,7 +633,7 @@ static void dissect_asterix_data_blocks (tvbuff_t *tvb, packet_info *pinfo, prot
     {
         while (i < n) {
             uint8_t cat = tvb_get_uint8 (tvb, i);
-            uint16_t len = tvb_get_uint16 (tvb, i+1, ENC_BIG_ENDIAN);
+            uint16_t len = tvb_get_ntohs(tvb, i+1);
 
             proto_item *datablock = proto_tree_add_item (tree, hf_asterix_datablock, tvb, i, len, ENC_NA);
             proto_tree *datablock_tree = proto_item_add_subtree (datablock, ett_asterix_record);
@@ -669,7 +669,7 @@ static int dissect_asterix (tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 static unsigned get_asterix_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
 {
     uint16_t plen;
-    plen = tvb_get_uint16 (tvb, offset + 1, ENC_BIG_ENDIAN);
+    plen = tvb_get_ntohs(tvb, offset + 1);
     return plen;
 }
 

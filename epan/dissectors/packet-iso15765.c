@@ -696,7 +696,7 @@ dissect_iso15765(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uint32_t b
             break;
         }
         case ISO15765_MESSAGE_TYPES_FIRST_FRAME: {
-            pci = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            pci = tvb_get_ntohs(tvb, offset);
             if (pci == 0x1000) {
                 /* First Frame with CAN_DL > 4095 Bytes: TTTT0000 00000000 LLLLLLLL LLLLLLLL LLLLLLLL LLLLLLLL, Type, Length */
 
@@ -830,7 +830,7 @@ dissect_iso15765(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uint32_t b
         case ISO15765_MESSAGE_TYPES_FR_FIRST_FRAME_EXT: {
             offset += 1;
 
-            full_len = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            full_len = tvb_get_ntohl(tvb, offset);
             proto_tree_add_item(iso15765_tree, hf_iso15765_frame_length_32bit, tvb, offset, 4, ENC_BIG_ENDIAN);
             offset += 4;
 

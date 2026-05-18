@@ -1566,7 +1566,7 @@ dissect_opensafety_snmt_message(tvbuff_t *message_tvb, packet_info *pinfo, proto
         else if ( ( db0 ^ OPENSAFETY_MSG_SNMT_EXT_ASSIGNED_INIT_CT) == 0 )
         {
             packet->payload.snmt->init_ct =
-                    tvb_get_uint40(message_tvb, packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1, ENC_BIG_ENDIAN);
+                    tvb_get_ntoh40(message_tvb, packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1);
             proto_tree_add_item(snmt_tree, hf_oss_snmt_ext_initct, message_tvb,
                     packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1, 5, ENC_BIG_ENDIAN );
         }
@@ -1588,7 +1588,7 @@ dissect_opensafety_snmt_message(tvbuff_t *message_tvb, packet_info *pinfo, proto
         else if ( ( db0 ^ OPENSAFETY_MSG_SNMT_EXT_ASSIGN_INIT_CT) == 0 )
         {
             packet->payload.snmt->init_ct =
-                    tvb_get_uint40(message_tvb, packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1, ENC_BIG_ENDIAN);
+                    tvb_get_ntoh40(message_tvb, packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1);
             proto_tree_add_item(snmt_tree, hf_oss_snmt_ext_initct, message_tvb,
                     packet->frame.subframe1 + OSS_FRAME_POS_DATA + 1, 5, ENC_BIG_ENDIAN );
         }

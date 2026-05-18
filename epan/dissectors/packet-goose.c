@@ -834,7 +834,7 @@ dissect_goose(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree,
         proto_item_set_len(tree_item, length);
 
 	/* Reserved 1 */
-	reserve1_val = tvb_get_uint16(tvb, offset + 4, ENC_BIG_ENDIAN);
+	reserve1_val = tvb_get_ntohs(tvb, offset + 4);
 	proto_tree_add_bitmask_value(tree, tvb, offset + 4, hf_goose_reserve1, ett_reserve1,
 						reserve1_flags, reserve1_val);
 

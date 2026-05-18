@@ -350,7 +350,7 @@ dissect_ubt(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, void* data _U_)
 
         /* reading type & length of TLVS from stream */
         type = tvb_get_uint8(tvb, offset);
-        optlen = tvb_get_uint16(tvb, offset + TYPE_SIZE, ENC_BIG_ENDIAN);
+        optlen = tvb_get_ntohs(tvb, offset + TYPE_SIZE);
 
         /* Adding TLV items to the tree */
         tlv = proto_tree_add_item(message_subtree, hf_ubt_tlv, tvb, offset, optlen + TYPE_SIZE + LENGTH_SIZE, ENC_NA);
@@ -834,7 +834,7 @@ dissect_ubt(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, void* data _U_)
             /* adding Silent Client VLANs as proto_item to the tree */
             tlv_item = proto_tree_add_item(message_subtree2, hf_ubt_dt_silentclientvlans, tvb, offset, optlen, ENC_NA);
             message_subtree3 = proto_item_add_subtree(tlv_item, ett_ubt_tlv);
-            proto_item_append_text(tlv, ": %u", tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN));
+            proto_item_append_text(tlv, ": %u", tvb_get_ntohs(tvb, offset));
 
             /* adding each silent client VLAN assigned */
             for (int i = 0; i < 200; i++) {

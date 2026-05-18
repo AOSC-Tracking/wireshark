@@ -305,14 +305,14 @@ dissect_babel_subtlvs(tvbuff_t * tvb, uint8_t type, uint16_t beg,
                 break;
             case MESSAGE_SUB_TIMESTAMP:  {
                 if (type == MESSAGE_HELLO) {
-                    uint32_t t1 = tvb_get_uint32(tvb, beg+2, ENC_BIG_ENDIAN);
+                    uint32_t t1 = tvb_get_ntohl(tvb, beg+2);
                     proto_tree_add_subtree_format(subtlv_tree, tvb, beg+2,
                                                   sublen, ett_timestamp, NULL,
                                                   "Timestamp : %s",
                                                   format_timestamp(t1));
                 } else if (type == MESSAGE_IHU) {
-                    uint32_t t1 = tvb_get_uint32(tvb, beg+2, ENC_BIG_ENDIAN);
-                    uint32_t t2 = tvb_get_uint32(tvb, beg+6, ENC_BIG_ENDIAN);
+                    uint32_t t1 = tvb_get_ntohl(tvb, beg+2);
+                    uint32_t t2 = tvb_get_ntohl(tvb, beg+6);
                     proto_tree_add_subtree_format(subtlv_tree, tvb, beg+2,
                                                   sublen, ett_timestamp, NULL,
                                                   "Timestamp origin : %s",

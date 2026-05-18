@@ -330,9 +330,9 @@ dissect_pcap_pktdata(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *
             pseudoheader_item = proto_tree_add_item(tree, hf_pcap_pktdata_pseudoheader, tvb, offset, 4, ENC_NA);
             pseudoheader_tree = proto_item_add_subtree(pseudoheader_item, ett_pcap_pktdata_pseudoheader);
             proto_tree_add_item(pseudoheader_tree, hf_pcap_pktdata_pseudoheader_bluetooth_direction, tvb, offset, 4, ENC_BIG_ENDIAN);
-            if (tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN) == 0)
+            if (tvb_get_ntohl(tvb, offset) == 0)
                 pinfo->p2p_dir = P2P_DIR_SENT;
-            else if (tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN) == 1)
+            else if (tvb_get_ntohl(tvb, offset) == 1)
                 pinfo->p2p_dir = P2P_DIR_RECV;
             else
                 pinfo->p2p_dir = P2P_DIR_UNKNOWN;
