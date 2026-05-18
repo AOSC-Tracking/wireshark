@@ -724,7 +724,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_CHAR16:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %d", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(vitem, "%s: %d", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letohis(tvb, offset));
                 proto_item_set_len(vitem, 2);
                 offset+= 2;
                 }
@@ -740,7 +740,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_SINT32:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %d", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_int32(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(vitem, "%s: %d", proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letohil(tvb, offset));
                 proto_item_set_len(vitem, 4);
                 offset+= 4;
                 }
@@ -756,7 +756,7 @@ dissect_wmio_qualifier(tvbuff_t *tvb, int offset, packet_info *pinfo,
             case CIM_TYPE_SINT64:
                 {
                 proto_item *vitem = proto_tree_add_item(tree, hf_wmio_qualifiervalue, tvb, offset, -1, ENC_ASCII);
-                proto_item_set_text(vitem, "%s: %" PRIi64, proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_int64(tvb, offset, ENC_LITTLE_ENDIAN));
+                proto_item_set_text(vitem, "%s: %" PRIi64, proto_registrar_get_name(hf_wmio_qualifiervalue), tvb_get_letohi64(tvb, offset));
                 proto_item_set_len(vitem, 8);
                 offset+= 8;
                 }

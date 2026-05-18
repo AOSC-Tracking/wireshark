@@ -80,11 +80,11 @@ static int asterix_get_signed_value(tvbuff_t *tvb, unsigned offset, unsigned byt
         case 1:
             return tvb_get_int8(tvb, offset);
         case 2:
-            return tvb_get_int16(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntohis(tvb, offset);
         case 3:
-            return tvb_get_int24(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntohi24(tvb, offset);
         case 4:
-            return tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+            return tvb_get_ntohil(tvb, offset);
         default:
             return -1;
     }

@@ -2087,7 +2087,7 @@ dissect_usbll_split(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigne
     proto_item      *split_e_u;
     proto_item      *split_s;
 
-    int32_t tmp = tvb_get_int24(tvb, offset, ENC_LITTLE_ENDIAN);
+    int32_t tmp = tvb_get_letohi24(tvb, offset);
 
     hub_address = SPLIT_BITS_GET_HUB_ADDRESS(tmp);
     hub_port = SPLIT_BITS_GET_HUB_PORT(tmp);

@@ -2243,7 +2243,7 @@ dissect_asam_cmp_data_msg_analog(tvbuff_t *tvb, proto_tree *tree) {
         switch (flags & 0x03) {
         case 0: {
             /* INT16 */
-            double sample_value = ((double)tvb_get_int16(tvb, offset, ENC_BIG_ENDIAN) * sample_scalar + sample_offset);
+            double sample_value = ((double)tvb_get_ntohis(tvb, offset) * sample_scalar + sample_offset);
             proto_item *ti = proto_tree_add_double(tree, hf_cmp_analog_sample, tvb, offset, 2, sample_value);
             if (unit_symbol == NULL) {
                 proto_item_append_text(ti, " (%.9f)", sample_value);
@@ -2261,7 +2261,7 @@ dissect_asam_cmp_data_msg_analog(tvbuff_t *tvb, proto_tree *tree) {
             break;
         }
         case 1: { /* INT32 */
-            double sample_value = ((double)tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN) * sample_scalar + sample_offset);
+            double sample_value = ((double)tvb_get_ntohil(tvb, offset) * sample_scalar + sample_offset);
             proto_item *ti = proto_tree_add_double(tree, hf_cmp_analog_sample, tvb, offset, 4, sample_value);
             if (unit_symbol == NULL) {
                 proto_item_append_text(ti, " (%.9f)", sample_value);

@@ -8381,7 +8381,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_INT16:
     {
       SHORT_ALIGN(offset);
-      const int16_t int16_value = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+      const int16_t int16_value = tvb_get_letohis(tvb, offset);
       proto_tree_add_int_format(tree, hf_rtps_dissection_int16,
         tvb, offset, sizeof(int16_t), int16_value, "%s: %d", label_prefix,
         int16_value);
@@ -8402,7 +8402,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_INT32:
     {
       LONG_ALIGN(offset);
-      const int32_t int32_value = tvb_get_int32(tvb, offset, ENC_LITTLE_ENDIAN);
+      const int32_t int32_value = tvb_get_letohil(tvb, offset);
       proto_tree_add_int_format(tree, hf_rtps_dissection_int32,
         tvb, offset, sizeof(int32_t), int32_value, "%s: %d", label_prefix,
         int32_value);
@@ -8423,7 +8423,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_INT64:
     {
       LONG_ALIGN(offset);
-      const int64_t int64_value = tvb_get_int64(tvb, offset, ENC_LITTLE_ENDIAN);
+      const int64_t int64_value = tvb_get_letohi64(tvb, offset);
       proto_tree_add_int64_format(tree, hf_rtps_dissection_int64,
         tvb, offset, sizeof(int64_t), int64_value, "%s: %" PRId64, label_prefix,
         int64_value);
@@ -10362,7 +10362,7 @@ int rtps_util_dissect_encapsulation_options(
     uint8_t extended_header_bits = 0;
 
     /* Encapsulation length (or option). Always big endian. */
-    encapsulation_options = tvb_get_int16(tvb, offset, ENC_BIG_ENDIAN);
+    encapsulation_options = tvb_get_ntohis(tvb, offset);
     if (encapsulation_options != 0) {
         compression_options_subtree = proto_tree_add_subtree_format(
                 tree,
@@ -13669,7 +13669,7 @@ int rtps_prepare_encapsulated_data(
     * and reset the offset */
     is_compressed = (encapsulation_options & ENCAPSULATION_OPTIONS_COMPRESSION_BYTES_MASK) != 0;
     if (is_compressed) {
-        uncompressed_size = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+        uncompressed_size = tvb_get_ntohil(tvb, offset);
         proto_tree_add_item(
                 tree,
                 hf_rtps_uncompressed_serialized_length,
@@ -13680,7 +13680,7 @@ int rtps_prepare_encapsulated_data(
         offset += 4;
         /* Get the compression extended options if required */
         if (extended_header_bits == ENCAPSULATION_OPTIONS_COMPRESSION_EXTENDED_HEADER_VALUE) {
-            extended_compression_options = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+            extended_compression_options = tvb_get_ntohil(tvb, offset);
             proto_tree_add_item(
                     tree,
                     hf_rtps_encapsulation_extended_compression_options,
@@ -17870,7 +17870,7 @@ static void dissect_SECURE_POSTFIX(
       offset,
       4,
       ENC_BIG_ENDIAN);
-  specific_macs_num = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+  specific_macs_num = tvb_get_ntohil(tvb, offset);
   offset += 4;
 
   /* Dissect specific macs */
