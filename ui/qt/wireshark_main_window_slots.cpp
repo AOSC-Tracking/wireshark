@@ -1829,6 +1829,10 @@ void WiresharkMainWindow::connectFileMenuActions()
     connect(main_ui_->actionFileExportAsJSON, &QAction::triggered, this,
         [this]() { exportDissections(export_type_json); });
 
+    connect(main_ui_->actionFileExportAsWBF, &QAction::triggered, this,
+            [this]()
+            { exportDissections(export_type_wbf); });
+
     connect(main_ui_->actionFileExportPacketBytes, &QAction::triggered, this,
         [this]() { exportPacketBytes(); }, Qt::QueuedConnection);
 
