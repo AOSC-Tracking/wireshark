@@ -23,6 +23,11 @@
 #include "wslua_debugger.h"
 
 WSLUA_CLASS_DEFINE(Listener,FAIL_ON_NULL("Listener"));
+
+/* The tap whose packet/draw/reset callback is currently on the C stack,
+ * or NULL when no callback is running. Used to detect self-removal,
+ * which would free the tap while it is still being dispatched (UAF). */
+static Listener current_tap;
 /*
     A `Listener` is called once for every packet that matches a certain filter or has a certain tap.
     It can read the tree, the packet's <<lua_class_Tvb,`Tvb`>> buffer as well as the tapped data, but it cannot add elements to the tree.
@@ -100,7 +105,9 @@ static tap_packet_status lua_tap_packet(void *tapdata, packet_info *pinfo, epan_
     lua_tree_tap = create_TreeItem(edt->tree, NULL);
     lua_tree = lua_tree_tap;
 
+    current_tap = tap;
     status = lua_pcall(tap->L, 3, 1, 1);
+    current_tap = NULL;
     if (status == LUA_OK) {
         /* XXX - treat 2 as TAP_PACKET_FAILED? */
         retval = luaL_optinteger(tap->L,-1,1) == 0 ? TAP_PACKET_DONT_REDRAW : TAP_PACKET_REDRAW;
@@ -153,7 +160,9 @@ static void lua_tap_reset(void *tapdata) {
     lua_pushcfunction(tap->L,tap_reset_cb_error_handler);
     lua_rawgeti(tap->L, LUA_REGISTRYINDEX, tap->reset_ref);
 
+    current_tap = tap;
     status = lua_pcall(tap->L, 0, 0, lua_gettop(tap->L)-1);
+    current_tap = NULL;
     if (status != LUA_OK) {
         wslua_debugger_after_pcall_failure(tap->L);
         switch (status) {
@@ -197,7 +206,9 @@ static void lua_tap_draw(void *tapdata) {
     lua_pushcfunction(tap->L,tap_draw_cb_error_handler);
     lua_rawgeti(tap->L, LUA_REGISTRYINDEX, tap->draw_ref);
 
+    current_tap = tap;
     status = lua_pcall(tap->L, 0, 0, lua_gettop(tap->L)-1);
+    current_tap = NULL;
     if (status != LUA_OK) {
         wslua_debugger_after_pcall_failure(tap->L);
         switch (status) {
@@ -335,8 +346,14 @@ WSLUA_CONSTRUCTOR Listener_list (lua_State *L) { /*
 }
 
 WSLUA_METHOD Listener_remove(lua_State* L) {
-    /* Removes a tap `Listener`. */
+    /* Removes a tap `Listener`.
+       This function cannot be called from inside the tap's packet(),
+       draw(), or reset() callbacks; doing so would free the tap while
+       Wireshark is still using it. */
     Listener tap = checkListener(L,1);
+
+    if (tap == current_tap)
+        return luaL_error(L, "a Listener cannot be removed from within its own callback");
 
     if (listeners && g_ptr_array_remove(listeners, tap)) {
         deregister_Listener(L, tap);
