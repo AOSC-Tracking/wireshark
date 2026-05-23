@@ -14,8 +14,6 @@
 #include <epan/register.h> /* for register_cb */
 #include <stdbool.h>
 
-#include "epan/register.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */

@@ -64,7 +64,7 @@ WSLUA_FUNCTION wslua_get_capture_file_info(lua_State *L) { /*
      * "encap" - short link-layer encapsulation name (string)
      * "encap_description" - human-readable encapsulation (string)
      * "compression" - compression type name (string)
-     * "size" - file size in bytes (integer)
+     * "size" - file size in bytes (integer, absent if unavailable, e.g. pipe captures after read)
      * "snaplen" - snapshot length in bytes, 0 if unknown (integer)
      * "packet_count" - total number of frames (integer)
      * "state" - file state string (string)
@@ -106,8 +106,11 @@ WSLUA_FUNCTION wslua_get_capture_file_info(lua_State *L) { /*
     lua_pushstring(L, compression_name ? compression_name : "none");
     lua_setfield(L, -2, "compression");
 
-    lua_pushinteger(L, (lua_Integer)wtap_file_size(cf->provider.wth, NULL));
-    lua_setfield(L, -2, "size");
+    int64_t file_size = wtap_file_size(cf->provider.wth, NULL);
+    if (file_size >= 0) {
+        lua_pushinteger(L, (lua_Integer)file_size);
+        lua_setfield(L, -2, "size");
+    }
 
     lua_pushinteger(L, (lua_Integer)cf->snap);
     lua_setfield(L, -2, "snaplen");
