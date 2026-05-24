@@ -45,7 +45,11 @@ static ws_compression_type file_get_compression_type(FILE_T stream);
 ws_compression_type
 wtap_get_compression_type(wtap *wth)
 {
-	return file_get_compression_type((wth->fh == NULL) ? wth->random_fh : wth->fh);
+	FILE_T fh = (wth->fh == NULL) ? wth->random_fh : wth->fh;
+
+	if (fh == NULL)
+		return WS_FILE_UNKNOWN_COMPRESSION;
+	return file_get_compression_type(fh);
 }
 
 /* #define GZBUFSIZE 8192 */

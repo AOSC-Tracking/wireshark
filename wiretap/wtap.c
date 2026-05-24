@@ -12,6 +12,7 @@
 #include "wtap.h"
 #include "wtap-int.h"
 
+#include <errno.h>
 #include <string.h>
 
 #include <sys/types.h>
@@ -81,9 +82,14 @@ int64_t
 wtap_file_size(wtap *wth, int *err)
 {
 	ws_statb64 statb;
+	FILE_T fh = (wth->fh == NULL) ? wth->random_fh : wth->fh;
 
-	if (file_fstat((wth->fh == NULL) ? wth->random_fh : wth->fh,
-	    &statb, err) == -1)
+	if (fh == NULL) {
+		if (err != NULL)
+			*err = EBADF;
+		return -1;
+	}
+	if (file_fstat(fh, &statb, err) == -1)
 		return -1;
 	return statb.st_size;
 }
@@ -94,8 +100,14 @@ wtap_file_size(wtap *wth, int *err)
 int
 wtap_fstat(wtap *wth, ws_statb64 *statb, int *err)
 {
-	if (file_fstat((wth->fh == NULL) ? wth->random_fh : wth->fh,
-	    statb, err) == -1)
+	FILE_T fh = (wth->fh == NULL) ? wth->random_fh : wth->fh;
+
+	if (fh == NULL) {
+		if (err != NULL)
+			*err = EBADF;
+		return -1;
+	}
+	if (file_fstat(fh, statb, err) == -1)
 		return -1;
 	return 0;
 }
