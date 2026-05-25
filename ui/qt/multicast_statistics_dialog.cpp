@@ -100,7 +100,7 @@ public:
         setText(col_buffer_alarms_, QString::number(num_buff_alarms_));
     }
 
-    bool operator< (const QTreeWidgetItem &other) const
+    bool operator< (const QTreeWidgetItem &other) const override
     {
         if (other.type() != mcast_table_type_) return QTreeWidgetItem::operator< (other);
         const MulticastStatTreeWidgetItem *other_row = static_cast<const MulticastStatTreeWidgetItem *>(&other);

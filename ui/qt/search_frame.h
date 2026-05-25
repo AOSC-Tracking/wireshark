@@ -83,14 +83,14 @@ protected:
      *        Escape to collapsing the frame.
      * @param event The key event to process.
      */
-    virtual void keyPressEvent(QKeyEvent *event);
+    virtual void keyPressEvent(QKeyEvent *event) override;
 
     /**
      * @brief Responds to language or palette change events by retranslating
      *        and refreshing the UI.
      * @param event The change event.
      */
-    void changeEvent(QEvent *event);
+    void changeEvent(QEvent *event) override;
 
     /**
      * @brief Enables or disables UI controls based on the current search type,

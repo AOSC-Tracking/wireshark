@@ -50,7 +50,7 @@ protected:
     /**
      * @brief Handles the event when the capture file is closing.
      */
-    void captureFileClosing();
+    void captureFileClosing() override;
 
 signals:
     /**

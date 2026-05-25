@@ -77,18 +77,18 @@ protected:
      * @param event The event to filter.
      * @return True if the event was handled, false otherwise.
      */
-    bool eventFilter(QObject *obj, QEvent *event);
+    bool eventFilter(QObject *obj, QEvent *event) override;
 
     /**
      * @brief Handles key press events in the dialog.
      * @param event The key event.
      */
-    void keyPressEvent(QKeyEvent *event);
+    void keyPressEvent(QKeyEvent *event) override;
 
     /**
      * @brief Slot triggered when the underlying capture file is closed.
      */
-    void captureFileClosed();
+    void captureFileClosed() override;
 
     /**
      * @brief Generates a hint label based on the current packet.
@@ -280,7 +280,7 @@ private:
     /**
      * @brief Updates the states of the dialog widgets.
      */
-    void updateWidgets() { updateWidgets(false); } // Needed for WiresharkDialog?
+    void updateWidgets() override { updateWidgets(false); } // Needed for WiresharkDialog?
 
     /**
      * @brief Appends a buffer of stream data to the text display.
