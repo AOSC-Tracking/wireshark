@@ -14449,7 +14449,7 @@ dissect_wrapped_data(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
     proto_item *ai = NULL;
     uint16_t frame_len = 0;
     tvbuff_t *new_tvb = NULL;
-    int tagged_parameter_tree_len, auth_offset;
+    unsigned tagged_parameter_tree_len, auth_offset;
 
     switch (pasn_data->pasn_seq) {
     case 1:
@@ -14460,8 +14460,7 @@ dissect_wrapped_data(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
       offset = dissect_auth_frame(auth_tree, pinfo, new_tvb);
       tagged_parameter_tree_len =
         tvb_reported_length_remaining(new_tvb, offset);
-      if (tagged_parameter_tree_len > 0)
-      {
+      if (tagged_parameter_tree_len > 0) {
         tagged_tree = get_tagged_parameter_tree(auth_tree, new_tvb, offset,
           tagged_parameter_tree_len);
         ieee_80211_add_tagged_parameters(new_tvb, offset, pinfo, tagged_tree,
@@ -14483,8 +14482,7 @@ dissect_wrapped_data(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
       offset += auth_offset;
       tagged_parameter_tree_len =
         tvb_reported_length_remaining(new_tvb, auth_offset);
-      if (tagged_parameter_tree_len > 0)
-      {
+      if (tagged_parameter_tree_len > 0) {
         tagged_tree = get_tagged_parameter_tree(auth_tree, new_tvb, auth_offset,
           tagged_parameter_tree_len);
         ieee_80211_add_tagged_parameters(new_tvb, auth_offset, pinfo, tagged_tree,
