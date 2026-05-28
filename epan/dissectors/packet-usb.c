@@ -5342,6 +5342,9 @@ static int dissect_freebsd_usb_frames(proto_tree *tree, tvbuff_t *tvb,
                                           ENC_LITTLE_ENDIAN, &frameflags);
         offset += 4;
         if (frameflags & FREEBSD_FRAMEFLAG_DATA_FOLLOWS) {
+            uint32_t max_lenght = tvb_reported_length(tvb);
+            if (framelen > max_lenght - offset)
+                framelen = max_lenght - offset;
             tvbuff_t *frame_tvb = tvb_new_subset_length(tvb, offset, framelen);
             int dissected = try_dissect_next_protocol(
                 parent, frame_tvb, pinfo, urb, urb_type, frame_tree, NULL);
