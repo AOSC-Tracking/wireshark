@@ -524,7 +524,13 @@ StratosharkMainWindow::StratosharkMainWindow(QWidget *parent) :
     action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C));
     connect(main_ui_->menuPacketComment, &QMenu::aboutToShow, this, &StratosharkMainWindow::setEditCommentsMenu);
 
-    proto_tree_ = new ProtoTree(&master_split_);
+    proto_container_ = new QWidget(&master_split_);
+    proto_container_->setObjectName(QStringLiteral("protoContainer"));
+    QVBoxLayout* proto_vbox = new QVBoxLayout(proto_container_);
+    proto_vbox->setContentsMargins(0, 0, 0, 0);
+    proto_vbox->setSpacing(0);
+
+    proto_tree_ = new ProtoTree(proto_container_);
     proto_tree_->installEventFilter(this);
 
     packet_list_->setProtoTree(proto_tree_);
