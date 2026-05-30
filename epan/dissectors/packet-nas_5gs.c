@@ -859,7 +859,9 @@ static int hf_nas_5gs_ursp_r_sel_des_cont_len;
 static int hf_nas_5gs_ursp_ursp_r_sel_desc_comp_type;
 static int hf_nas_5gs_ursp_r_sel_desc_loc_crit_len;
 static int hf_nas_5gs_ursp_r_sel_desc_loc_area_type;
-static int hf_nas_5gs_ursp_r_sel_desc_loc_num_cells;
+static int hf_nas_5gs_ursp_r_sel_desc_loc_num_eutra_cells;
+static int hf_nas_5gs_ursp_r_sel_desc_loc_num_nr_cells;
+static int hf_nas_5gs_ursp_r_sel_desc_loc_num_gnb_ids;
 static int hf_nas_5gs_ursp_r_sel_desc_loc_nr_cell_id;
 static int hf_nas_5gs_ursp_r_sel_desc_loc_eutra_cell_id;
 static int hf_nas_5gs_ursp_r_sel_desc_loc_gnb_id;
@@ -10655,10 +10657,10 @@ All other values are spare. If received they shall be interpreted as unknown.
 
 */
 static const value_string nas_5gs_ursp_r_sel_desc_loc_area_type_values[] = {
-    { 0x01, "E-UTRA cell identities" },
-    { 0x02, "NR cell identities" },
-    { 0x03, "Global RAN node identities" },
-    { 0x04, "Tracking area identities" },
+    { 0x01, "E-UTRA cell identities list" },
+    { 0x02, "NR cell identities list" },
+    { 0x03, "Global RAN node identities list" },
+    { 0x04, "TAI list" },
     { 0, NULL }
 };
 
@@ -10778,7 +10780,10 @@ de_nas_5gs_ursp_r_sel_desc(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
                 {
                     uint32_t num_cells;
                     int cell_id_len = (loc_area_type == 0x02) ? 5 : 4;
-                    proto_tree_add_item_ret_uint(tree, hf_nas_5gs_ursp_r_sel_desc_loc_num_cells, tvb, offset, 1, ENC_BIG_ENDIAN, &num_cells);
+                    int hf_num = (loc_area_type == 0x02) ? hf_nas_5gs_ursp_r_sel_desc_loc_num_nr_cells :
+                                 (loc_area_type == 0x01) ? hf_nas_5gs_ursp_r_sel_desc_loc_num_eutra_cells :
+                                 hf_nas_5gs_ursp_r_sel_desc_loc_num_gnb_ids;
+                    proto_tree_add_item_ret_uint(tree, hf_num, tvb, offset, 1, ENC_BIG_ENDIAN, &num_cells);
                     offset++;
                     for (uint32_t i = 0; i < num_cells; i++) {
                         proto_tree *cell_tree;
@@ -16306,8 +16311,18 @@ proto_register_nas_5gs(void)
             FT_UINT8, BASE_DEC, VALS(nas_5gs_ursp_r_sel_desc_loc_area_type_values), 0x0,
             NULL, HFILL }
         },
-        { &hf_nas_5gs_ursp_r_sel_desc_loc_num_cells,
-        { "Number of cell identities", "nas-5gs.ursp.r_sel_desc.loc_num_cells",
+        { &hf_nas_5gs_ursp_r_sel_desc_loc_num_eutra_cells,
+        { "Number of E-UTRA cell identities", "nas-5gs.ursp.r_sel_desc.loc_num_eutra_cells",
+            FT_UINT8, BASE_DEC, NULL, 0x0,
+            NULL, HFILL }
+        },
+        { &hf_nas_5gs_ursp_r_sel_desc_loc_num_nr_cells,
+        { "Number of NR cell identities", "nas-5gs.ursp.r_sel_desc.loc_num_nr_cells",
+            FT_UINT8, BASE_DEC, NULL, 0x0,
+            NULL, HFILL }
+        },
+        { &hf_nas_5gs_ursp_r_sel_desc_loc_num_gnb_ids,
+        { "Number of Global gNB identities", "nas-5gs.ursp.r_sel_desc.loc_num_gnb_ids",
             FT_UINT8, BASE_DEC, NULL, 0x0,
             NULL, HFILL }
         },
