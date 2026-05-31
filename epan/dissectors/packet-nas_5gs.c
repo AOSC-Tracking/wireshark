@@ -10792,7 +10792,7 @@ de_nas_5gs_ursp_r_sel_desc(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree)
                                                  (loc_area_type == 0x01) ? "E-UTRA cell id" :
                                                  "Global gNB id";
                         cell_tree = proto_tree_add_subtree_format(tree, tvb, offset, 3 + cell_id_len,
-                            ett_nas_5gs_ursp_r_sel_desc, &cell_item, "%s %u", cell_label, i + 1);
+                            ett_nas_5gs_ursp_r_sel_desc_cont, &cell_item, "%s %u", cell_label, i + 1);
                         dissect_e212_mcc_mnc(tvb, pinfo, cell_tree, offset, E212_5GSTAI, true);
                         offset += 3;
                         if (loc_area_type == 0x02) {
