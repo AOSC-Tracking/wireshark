@@ -423,6 +423,7 @@ extern void mate_analyze_frame(mate_config *mc, packet_info *pinfo, proto_tree* 
  * @return A pointer to the newly created mate_config structure, or NULL on failure.
  */
 extern mate_config* mate_make_config(const char* filename, int mate_hfid);
+extern void destroy_mate_config(mate_config* mc);
 
 /**
  * @brief Create and register a new PDU configuration in the MATE config.
