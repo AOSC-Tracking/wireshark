@@ -12,8 +12,10 @@
  * load time).
  *
  * Rules:
- *   - A 1px rounded border in the palette's shadow colour, so it
- *     reads as a subtle frame on both light and dark palettes.
+ *   - A 1px rounded border in the FieldBorder theme token — derived
+ *     as ensureContrast(palette.mid, palette.base, 3.0) so it stays
+ *     readable without the near-black overshoot palette(shadow)
+ *     produced in light mode.
  *   - A fixed-width custom drop-down indicator sourced from the
  *     stock icon set; the icon has light and dark variants picked
  *     at load time via the `%wsmode%` placeholder (expands to
@@ -23,13 +25,10 @@
  *
  * The QComboBox selector matches the host widget, and the
  * ::drop-down / ::down-arrow sub-controls style the arrow area.
- * No wstheme(...) colour tokens are needed here; the widget
- * inherits all its colours from the current QPalette (pushed by
- * ThemePaletteBuilder), so light/dark mode flips automatically.
  * =================================================================== */
 
 QComboBox {
-    border: 1px solid palette(shadow);
+    border: 1px solid wstheme(FieldBorder);
     border-radius: 3px;
     padding: 0px 0px 0px 0px;
     margin-left: 0px;
