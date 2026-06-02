@@ -42,7 +42,7 @@ class ThemedIcon : public QIcon
 public:
     /**
      * @param svg_resource_path Qt resource path of the SVG, e.g.
-     *        ":/svg_icons/x-filter-clear.svg".
+     *        ":/svg_icons/filter-clear.svg".
      * @param token Theme colour token the glyph is tinted to.
      * @param size  Nominal render size used when a caller requests a null size.
      */

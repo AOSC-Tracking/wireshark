@@ -27,6 +27,7 @@
 
 #include <QAbstractItemModel>
 #include <QMessageBox>
+#include <QStyle>
 #include <QTimer>
 
 #include "ringbuffer.h"
@@ -48,8 +49,10 @@
 
 #include <wiretap/wtap.h>
 
+#include <ui/qt/utils/font_manager.h>
 #include <ui/qt/utils/qt_ui_utils.h>
 #include <ui/qt/utils/stock_icon.h>
+#include <ui/qt/utils/themes/contrast_adapt_icon.h>
 #include <ui/qt/models/sparkline_delegate.h>
 #include "ui/qt/widgets/wireshark_file_dialog.h"
 
@@ -203,6 +206,15 @@ CaptureOptionsDialog::CaptureOptionsDialog(QWidget *parent) :
     ui->interfaceTree->sortByColumn(-1, Qt::AscendingOrder);
     ui->interfaceTree->setItemDelegateForColumn(col_extcap_, &interface_item_delegate_);
     ui->interfaceTree->setItemDelegateForColumn(col_interface_, &interface_item_delegate_);
+
+    // The extcap-config decoration is a ContrastAdaptIcon; scale the tree's
+    // icons with the application zoom level (consumer-side).
+    auto applyIconSize = [this]() {
+        const int s = qRound(style()->pixelMetric(QStyle::PM_SmallIconSize) * FontManager::zoomFactor());
+        ui->interfaceTree->setIconSize(QSize(s, s));
+    };
+    applyIconSize();
+    connect(FontManager::instance(), &FontManager::zoomChanged, this, applyIconSize);
     ui->interfaceTree->setItemDelegateForColumn(col_traffic_, new SparkLineDelegate(this));
     ui->interfaceTree->setItemDelegateForColumn(col_link_, &interface_item_delegate_);
 
@@ -857,7 +869,8 @@ void CaptureOptionsDialog::updateInterfaces(capture_options* capture_opts)
             ti->setFlags(ti->flags() | Qt::ItemIsEditable);
 
             if (device->if_info.type == IF_EXTCAP) {
-              ti->setIcon(col_extcap_,  QIcon(StockIcon("x-capture-options")));
+              ti->setIcon(col_extcap_, QIcon(ContrastAdaptIcon(
+                  QStringLiteral(":/svg_icons/capture-options.svg"), QPalette::Base, QSize(16, 16))));
               ti->setData(col_extcap_, Qt::UserRole, QString(device->if_info.name));
               ti->setToolTip(col_extcap_, tr("Extcap interface settings"));
             }
