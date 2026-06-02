@@ -57,4 +57,3 @@ protected:
 };
 
 #endif /* ADAPTIVE_HEADERVIEW_H_ */
-
