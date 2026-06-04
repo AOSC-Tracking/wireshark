@@ -203,10 +203,6 @@ void DragDropTabBar::dragEnterEvent(QDragEnterEvent *event)
 
 void DragDropTabBar::dropEvent(QDropEvent *event)
 {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     _dragDropPos = event->position().toPoint();
-#else
-    _dragDropPos = event->pos();
-#endif
     QTabBar::dropEvent(event);
 }

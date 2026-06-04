@@ -26,22 +26,12 @@
 
 // some Qt version/configuration dependent macros to include or exclude certain code paths:
 #ifdef QCUSTOMPLOT_USE_OPENGL
-#  if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-#    define QCP_OPENGL_PBUFFER
-#  else
 #    define QCP_OPENGL_FBO
-#  endif
-#  if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
 #    define QCP_OPENGL_OFFSCREENSURFACE
-#  endif
 #endif
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 4, 0)
-#  define QCP_DEVICEPIXELRATIO_SUPPORTED
-#  if QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
-#    define QCP_DEVICEPIXELRATIO_FLOAT
-#  endif
-#endif
+#define QCP_DEVICEPIXELRATIO_SUPPORTED
+#define QCP_DEVICEPIXELRATIO_FLOAT
 
 #include <QtCore/QObject>
 #include <QtCore/QPointer>
@@ -67,12 +57,9 @@
 #include <algorithm>
 #ifdef QCP_OPENGL_FBO
 #  include <QtGui/QOpenGLContext>
-#  if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#    include <QtGui/QOpenGLFramebufferObject>
-#  else
 #    include <QOpenGLFramebufferObject>
 #    include <QOpenGLPaintDevice>
-#  endif
+
 #  ifdef QCP_OPENGL_OFFSCREENSURFACE
 #    include <QtGui/QOffscreenSurface>
 #  else
@@ -82,22 +69,12 @@
 #ifdef QCP_OPENGL_PBUFFER
 #  include <QtOpenGL/QGLPixelBuffer>
 #endif
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-#  include <qnumeric.h>
-#  include <QtGui/QWidget>
-#  include <QtGui/QPrinter>
-#  include <QtGui/QPrintEngine>
-#else
-#  include <QtNumeric>
-#  include <QtWidgets/QWidget>
-#  include <QtPrintSupport/QtPrintSupport>
-#endif
-#if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
-#  include <QtCore/QElapsedTimer>
-#endif
-# if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
-#  include <QtCore/QTimeZone>
-#endif
+
+#include <QtNumeric>
+#include <QtWidgets/QWidget>
+#include <QtPrintSupport/QtPrintSupport>
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QTimeZone>
 
 class QCPPainter;
 class QCustomPlot;
@@ -1798,16 +1775,12 @@ public:
   // getters:
   QString dateTimeFormat() const { return mDateTimeFormat; }
   Qt::TimeSpec dateTimeSpec() const { return mDateTimeSpec; }
-# if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
   QTimeZone timeZone() const { return mTimeZone; }
-#endif
 
   // setters:
   void setDateTimeFormat(const QString &format);
   void setDateTimeSpec(Qt::TimeSpec spec);
-# if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
   void setTimeZone(const QTimeZone &zone);
-# endif
   void setTickOrigin(double origin); // hides base class method but calls baseclass implementation ("using" throws off IDEs and doxygen)
   void setTickOrigin(const QDateTime &origin);
 
@@ -1820,9 +1793,8 @@ protected:
   // property members:
   QString mDateTimeFormat;
   Qt::TimeSpec mDateTimeSpec;
-# if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
   QTimeZone mTimeZone;
-# endif
+
   // non-property members:
   enum DateStrategy {dsNone, dsUniformTimeInDay, dsUniformDayInMonth} mDateStrategy;
 

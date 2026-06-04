@@ -309,10 +309,6 @@ QCPPainter::QCPPainter(QPaintDevice *device) :
   mModes(pmDefault),
   mIsAntialiasing(false)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0) // before Qt5, default pens used to be cosmetic if NonCosmeticDefaultPen flag isn't set. So we set it to get consistency across Qt versions.
-  if (isActive())
-    setRenderHint(QPainter::NonCosmeticDefaultPen);
-#endif
 }
 
 /*!
@@ -417,10 +413,6 @@ void QCPPainter::setModes(QCPPainter::PainterModes modes)
 bool QCPPainter::begin(QPaintDevice *device)
 {
   bool result = QPainter::begin(device);
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0) // before Qt5, default pens used to be cosmetic if NonCosmeticDefaultPen flag isn't set. So we set it to get consistency across Qt versions.
-  if (result)
-    setRenderHint(QPainter::NonCosmeticDefaultPen);
-#endif
   return result;
 }
 
@@ -674,9 +666,6 @@ QCPPaintBufferPixmap::~QCPPaintBufferPixmap()
 QCPPainter *QCPPaintBufferPixmap::startPainting()
 {
   QCPPainter *result = new QCPPainter(&mBuffer);
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  result->setRenderHint(QPainter::Antialiasing);
-#endif
   return result;
 }
 
@@ -876,9 +865,6 @@ QCPPainter *QCPPaintBufferGlFbo::startPainting()
     context->makeCurrent(context->surface());
   mGlFrameBuffer->bind();
   QCPPainter *result = new QCPPainter(paintDevice.data());
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  result->setRenderHint(QPainter::Antialiasing);
-#endif
   return result;
 }
 
@@ -3694,9 +3680,6 @@ QList<QCPLayoutElement*> QCPLayout::elements(bool recursive) const
 {
   const int c = elementCount();
   QList<QCPLayoutElement*> result;
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
-  result.reserve(c);
-#endif
   for (int i=0; i<c; ++i)
     result.append(elementAt(i));
   if (recursive)
@@ -4677,9 +4660,6 @@ QList<QCPLayoutElement*> QCPLayoutGrid::elements(bool recursive) const
 {
   QList<QCPLayoutElement*> result;
   const int elCount = elementCount();
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
-  result.reserve(elCount);
-#endif
   for (int i=0; i<elCount; ++i)
     result.append(elementAt(i));
   if (recursive)
@@ -4916,11 +4896,7 @@ Qt::Alignment QCPLayoutInset::insetAlignment(int index) const
   else
   {
     qDebug() << Q_FUNC_INFO << "Invalid element index:" << index;
-#if QT_VERSION < QT_VERSION_CHECK(5, 2, 0)
-    return nullptr;
-#else
     return {};
-#endif
   }
 }
 
@@ -6608,7 +6584,6 @@ void QCPAxisTickerDateTime::setDateTimeSpec(Qt::TimeSpec spec)
 # endif
 }
 
-# if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
 /*!
   Sets the time zone that is used for creating the tick labels from corresponding dates/times. The
   time spec (\ref setDateTimeSpec) is set to \c Qt::TimeZone.
@@ -6620,7 +6595,6 @@ void QCPAxisTickerDateTime::setTimeZone(const QTimeZone &zone)
   mTimeZone = zone;
   mDateTimeSpec = Qt::TimeZone;
 }
-#endif
 
 /*!
   Sets the tick origin (see \ref QCPAxisTicker::setTickOrigin) in seconds since Epoch (1. Jan 1970,
@@ -6737,13 +6711,11 @@ QString QCPAxisTickerDateTime::getTickLabel(double tick, const QLocale &locale, 
   Q_UNUSED(formatChar)
 # if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
   return locale.toString(keyToDateTime(tick).toTimeZone(mTimeZone), mDateTimeFormat);
-# elif QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
+# else
   if (mDateTimeSpec == Qt::TimeZone)
     return locale.toString(keyToDateTime(tick).toTimeZone(mTimeZone), mDateTimeFormat);
   else
     return locale.toString(keyToDateTime(tick).toTimeSpec(mDateTimeSpec), mDateTimeFormat);
-# else
-  return locale.toString(keyToDateTime(tick).toTimeSpec(mDateTimeSpec), mDateTimeFormat);
 # endif
 }
 
@@ -6801,11 +6773,7 @@ QVector<double> QCPAxisTickerDateTime::createTickVector(double tickStep, const Q
 */
 QDateTime QCPAxisTickerDateTime::keyToDateTime(double key)
 {
-# if QT_VERSION < QT_VERSION_CHECK(4, 7, 0)
-  return QDateTime::fromTime_t(key).addMSecs((key-(qint64)key)*1000);
-# else
   return QDateTime::fromMSecsSinceEpoch(qint64(key*1000.0));
-# endif
 }
 
 /*! \overload
@@ -6821,11 +6789,7 @@ QDateTime QCPAxisTickerDateTime::keyToDateTime(double key)
 */
 double QCPAxisTickerDateTime::dateTimeToKey(const QDateTime &dateTime)
 {
-# if QT_VERSION < QT_VERSION_CHECK(4, 7, 0)
-  return dateTime.toTime_t()+dateTime.time().msec()/1000.0;
-# else
   return dateTime.toMSecsSinceEpoch()/1000.0;
-# endif
 }
 
 /*! \overload
@@ -6841,11 +6805,7 @@ double QCPAxisTickerDateTime::dateTimeToKey(const QDateTime &dateTime)
 */
 double QCPAxisTickerDateTime::dateTimeToKey(const QDate &date, Qt::TimeSpec timeSpec)
 {
-# if QT_VERSION < QT_VERSION_CHECK(4, 7, 0)
-  return QDateTime(date, QTime(0, 0), timeSpec).toTime_t();
-# elif QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-  return QDateTime(date, QTime(0, 0), timeSpec).toMSecsSinceEpoch()/1000.0;
-# elif QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
+# if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
   return date.startOfDay(timeSpec).toMSecsSinceEpoch()/1000.0;
 # else
   switch (timeSpec) {
@@ -7344,11 +7304,7 @@ void QCPAxisTickerText::addTick(double position, const QString &label)
 */
 void QCPAxisTickerText::addTicks(const QMap<double, QString> &ticks)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
-  mTicks.unite(ticks);
-#else
   mTicks.insert(ticks);
-#endif
 }
 
 /*! \overload
@@ -9664,17 +9620,9 @@ void QCPAxis::wheelEvent(QWheelEvent *event)
     return;
   }
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-  const double delta = event->delta();
-#else
   const double delta = event->angleDelta().y();
-#endif
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-  const QPointF pos = event->pos();
-#else
   const QPointF pos = event->position();
-#endif
 
   const double wheelSteps = delta/120.0; // a single step delta is +/-120 usually
   const double factor = qPow(mAxisRect->rangeZoomFactor(orientation()), wheelSteps);
@@ -11031,11 +10979,8 @@ void QCPScatterStyle::drawShape(QCPPainter *painter, double x, double y) const
     {
       const double widthHalf = mPixmap.width()*0.5;
       const double heightHalf = mPixmap.height()*0.5;
-#if QT_VERSION < QT_VERSION_CHECK(4, 8, 0)
-      const QRectF clipRect = painter->clipRegion().boundingRect().adjusted(-widthHalf, -heightHalf, widthHalf, heightHalf);
-#else
       const QRectF clipRect = painter->clipBoundingRect().adjusted(-widthHalf, -heightHalf, widthHalf, heightHalf);
-#endif
+
       if (clipRect.contains(x, y))
         painter->drawPixmap(qRound(x-widthHalf), qRound(y-heightHalf), mPixmap);
       break;
@@ -15166,13 +15111,8 @@ void QCustomPlot::replot(QCustomPlot::RefreshPriority refreshPriority)
   mReplotQueued = false;
   emit beforeReplot();
 
-# if QT_VERSION < QT_VERSION_CHECK(4, 8, 0)
-  QTime replotTimer;
-  replotTimer.start();
-# else
   QElapsedTimer replotTimer;
   replotTimer.start();
-# endif
 
   updateLayout();
   // draw all layered objects (grid, axes, plottables, items, legend,...) into their buffers:
@@ -15187,11 +15127,8 @@ void QCustomPlot::replot(QCustomPlot::RefreshPriority refreshPriority)
   else
     update();
 
-# if QT_VERSION < QT_VERSION_CHECK(4, 8, 0)
   mReplotTime = replotTimer.elapsed();
-# else
-  mReplotTime = replotTimer.nsecsElapsed()*1e-6;
-# endif
+
   if (!qFuzzyIsNull(mReplotTimeAverage))
     mReplotTimeAverage = mReplotTimeAverage*0.9 + mReplotTime*0.1; // exponential moving average with a time constant of 10 last replots
   else
@@ -15297,17 +15234,13 @@ bool QCustomPlot::savePdf(const QString &fileName, int width, int height, QCP::E
   printer.printEngine()->setProperty(QPrintEngine::PPK_DocumentName, pdfTitle);
   QRect oldViewport = viewport();
   setViewport(QRect(0, 0, newWidth, newHeight));
-#if QT_VERSION < QT_VERSION_CHECK(5, 3, 0)
-  printer.setFullPage(true);
-  printer.setPaperSize(viewport().size(), QPrinter::DevicePixel);
-#else
   QPageLayout pageLayout;
   pageLayout.setMode(QPageLayout::FullPageMode);
   pageLayout.setOrientation(QPageLayout::Portrait);
   pageLayout.setMargins(QMarginsF(0, 0, 0, 0));
   pageLayout.setPageSize(QPageSize(viewport().size(), QPageSize::Point, QString(), QPageSize::ExactMatch));
   printer.setPageLayout(pageLayout);
-#endif
+
   QCPPainter printpainter;
   if (printpainter.begin(&printer))
   {
@@ -15520,9 +15453,6 @@ void QCustomPlot::paintEvent(QPaintEvent *event)
   QCPPainter painter(this);
   if (painter.isActive())
   {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  painter.setRenderHint(QPainter::Antialiasing); // to make Antialiasing look good if using the OpenGL graphicssystem
-#endif
     if (mBackgroundBrush.style() != Qt::NoBrush)
       painter.fillRect(mViewport, mBackgroundBrush);
     drawBackground(&painter);
@@ -15742,11 +15672,7 @@ void QCustomPlot::wheelEvent(QWheelEvent *event)
 {
   emit mouseWheel(event);
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-  const QPointF pos = event->pos();
-#else
   const QPointF pos = event->position();
-#endif
 
   // forward event to layerable under cursor:
   foreach (QCPLayerable *candidate, layerableListAt(pos, false))
@@ -16771,11 +16697,7 @@ void QCPColorGradient::colorize(const double *data, const QCPRange &range, QRgb 
         if (index < 0)
           index += mLevelCount;
       }
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-      scanLine[i] = mColorBuffer.at(static_cast<int>(index));
-#else
       scanLine[i] = mColorBuffer.at(index);
-#endif
     } else
     {
       switch(mNanHandling)
@@ -16838,18 +16760,10 @@ void QCPColorGradient::colorize(const double *data, const unsigned char *alpha, 
       }
       if (alpha[dataIndexFactor*i] == 255)
       {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        scanLine[i] = mColorBuffer.at(static_cast<int>(index));
-#else
         scanLine[i] = mColorBuffer.at(index);
-#endif
       } else
       {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        const QRgb rgb = mColorBuffer.at(static_cast<int>(index));
-#else
         const QRgb rgb = mColorBuffer.at(index);
-#endif
         const float alphaF = alpha[dataIndexFactor*i]/255.0f;
         scanLine[i] = qRgba(int(qRed(rgb)*alphaF), int(qGreen(rgb)*alphaF), int(qBlue(rgb)*alphaF), int(qAlpha(rgb)*alphaF)); // also multiply r,g,b with alpha, to conform to Format_ARGB32_Premultiplied
       }
@@ -18704,17 +18618,8 @@ void QCPAxisRect::mouseReleaseEvent(QMouseEvent *event, const QPointF &startPos)
 */
 void QCPAxisRect::wheelEvent(QWheelEvent *event)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-  const double delta = event->delta();
-#else
   const double delta = event->angleDelta().y();
-#endif
-
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-  const QPointF pos = event->pos();
-#else
   const QPointF pos = event->position();
-#endif
 
   // Mouse range zooming interaction:
   if (mParentPlot->interactions().testFlag(QCP::iRangeZoom))
@@ -20391,11 +20296,7 @@ void QCPColorScale::setRangeDrag(bool enabled)
     mAxisRect.data()->setRangeDrag(QCPAxis::orientation(mType));
   } else
   {
-#if QT_VERSION < QT_VERSION_CHECK(5, 2, 0)
-    mAxisRect.data()->setRangeDrag(nullptr);
-#else
     mAxisRect.data()->setRangeDrag({});
-#endif
   }
 }
 
@@ -20418,11 +20319,7 @@ void QCPColorScale::setRangeZoom(bool enabled)
     mAxisRect.data()->setRangeZoom(QCPAxis::orientation(mType));
   } else
   {
-#if QT_VERSION < QT_VERSION_CHECK(5, 2, 0)
-    mAxisRect.data()->setRangeDrag(nullptr);
-#else
     mAxisRect.data()->setRangeZoom({});
-#endif
   }
 }
 
@@ -34180,17 +34077,8 @@ void QCPPolarAxisAngular::wheelEvent(QWheelEvent *event)
   // Mouse range zooming interaction:
   if (mParentPlot->interactions().testFlag(QCP::iRangeZoom))
   {
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-    const double delta = event->delta();
-#else
     const double delta = event->angleDelta().y();
-#endif
-
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    const QPointF pos = event->pos();
-#else
     const QPointF pos = event->position();
-#endif
     const double wheelSteps = delta/120.0; // a single step delta is +/-120 usually
     if (mRangeZoom)
     {
