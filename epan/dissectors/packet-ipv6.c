@@ -140,6 +140,7 @@ void proto_reg_handoff_ipv6(void);
 /* Protocol specific data indices */
 #define IPV6_PROTO_VALUE            1
 #define IPV6_PROTO_PINFO            2
+#define IPV6_PROTO_GLOBAL_PINFO     3
 
 static int ipv6_tap;
 
@@ -614,6 +615,11 @@ static bool ipv6_track_conv_id = true;
 extern const ws_in6_addr *tvb_get_ptr_ipv6(tvbuff_t tvb, int offset);
 #define tvb_get_ptr_ipv6(tvb, offset) \
     ((const ws_in6_addr *)tvb_get_ptr(tvb, offset, IPv6_ADDR_SIZE))
+
+ipv6_pinfo_t *p_get_ipv6_layer_pinfo(packet_info *pinfo, int layer_num)
+{
+    return (ipv6_pinfo_t *)p_get_proto_data(pinfo->pool, pinfo, proto_ipv6, (layer_num << 8) | IPV6_PROTO_GLOBAL_PINFO);
+}
 
 ipv6_pinfo_t *p_get_ipv6_pinfo(packet_info *pinfo)
 {
@@ -3826,6 +3832,7 @@ dissect_ipv6(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
         ipv6_pinfo->ipv6_item_len = IPv6_HDR_SIZE;
     }
     p_add_proto_data(pinfo->pool, pinfo, proto_ipv6, (pinfo->curr_proto_layer_num << 8) | IPV6_PROTO_PINFO, ipv6_pinfo);
+    p_add_proto_data(pinfo->pool, pinfo, proto_ipv6, (pinfo->curr_layer_num << 8) | IPV6_PROTO_GLOBAL_PINFO, ipv6_pinfo);
 
     /* Adjust the length of this tvbuff to include only the IPv6 datagram. */
     set_actual_length(tvb, IPv6_HDR_SIZE + plen);

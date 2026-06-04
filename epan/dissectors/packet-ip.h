@@ -112,6 +112,8 @@ typedef struct {
 
 ipv6_pinfo_t *p_get_ipv6_pinfo(packet_info *pinfo);
 
+ipv6_pinfo_t *p_get_ipv6_layer_pinfo(packet_info *pinfo, int layer_num);
+
 proto_tree *p_ipv6_pinfo_select_root(packet_info *pinfo, proto_tree *tree);
 
 ipv6_pinfo_t *p_ipv6_pinfo_add_len(packet_info *pinfo, int exthdr_len);
