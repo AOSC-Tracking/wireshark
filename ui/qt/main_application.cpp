@@ -478,7 +478,11 @@ MainApplication::MainApplication(int &argc,  char **argv) :
     connect(this, &MainApplication::appInitialized, &tap_update_timer_, [&]() { tap_update_timer_.start(); });
     connect(&tap_update_timer_, &QTimer::timeout, this, &MainApplication::updateTaps);
 
+#ifdef Q_OS_WIN
+    setStyle(new ThemeStyler(QStringLiteral("windowsvista")));
+#else
     setStyle(new ThemeStyler);
+#endif
 
     connect(qApp, &QApplication::aboutToQuit, this, &MainApplication::cleanup);
 }
