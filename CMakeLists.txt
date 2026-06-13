@@ -2975,6 +2975,7 @@ endif()
 if(BUILD_stratoshark AND QT_FOUND)
 	set(STRATOSHARK_SRC
 		file.c
+		f5_tls_prescan.c
 		fileset.c
 		${PLATFORM_UI_SRC}
 		app/stratoshark_flavor.c
