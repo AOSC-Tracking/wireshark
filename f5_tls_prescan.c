@@ -16,6 +16,7 @@
 #include <wiretap/wtap.h>
 #include <wiretap/secrets-types.h>
 #include <epan/secrets.h>
+#include <wsutil/wmem/wmem_strutl.h>
 
 #include "f5_tls_prescan.h"
 
@@ -33,15 +34,7 @@ buffer_contains_string(const wtap_rec *rec, const char *needle)
     data_len = ws_buffer_length(&rec->data);
     needle_len = strlen(needle);
 
-    if (data_len < needle_len)
-        return false;
-
-    for (size_t i = 0; i <= data_len - needle_len; i++) {
-        if (memcmp(data + i, needle, needle_len) == 0)
-            return true;
-    }
-
-    return false;
+    return ws_memmem(data, data_len, needle, needle_len) != NULL;
 }
 
 /*
