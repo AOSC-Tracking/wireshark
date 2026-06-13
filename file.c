@@ -47,6 +47,7 @@
 
 #include <epan/cfile.h>
 #include "file.h"
+#include "f5_tls_prescan.h"
 #include "fileset.h"
 
 #include "ui/simple_dialog.h"
@@ -585,6 +586,8 @@ cf_read(capture_file *cf, bool reloading)
     start_time = g_get_monotonic_time();
 
     epan_dissect_init(&edt, cf->epan, create_proto_tree, false);
+
+    cf_prescan_f5_tls_keylog(cf);
 
     /* If the display filter or any tap listeners require the columns,
      * construct them. */

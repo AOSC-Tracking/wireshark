@@ -3125,6 +3125,59 @@ typedef enum {
     EARLY_TRAFFIC_SECRET,
 } keylog_t;
 
+/*
+ * During a pre-dissection scan, file.c can ask this dissector to collect the
+ * generated NSS keylog entries.  This intentionally reuses the existing F5 TLS
+ * DPT parsing code instead of duplicating the F5 trailer parser elsewhere.
+ */
+static GString *f5tls_keylog_blob;
+static GHashTable *f5tls_keylog_seen;
+
+WS_DLL_PUBLIC void
+f5eth_tls_keylog_reset(void)
+{
+    if (f5tls_keylog_blob == NULL) {
+        f5tls_keylog_blob = g_string_new(NULL);
+    } else {
+        g_string_truncate(f5tls_keylog_blob, 0);
+    }
+
+    if (f5tls_keylog_seen == NULL) {
+        f5tls_keylog_seen = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    } else {
+        g_hash_table_remove_all(f5tls_keylog_seen);
+    }
+}
+
+WS_DLL_PUBLIC const char *
+f5eth_tls_keylog_get(size_t *len)
+{
+    if (len != NULL) {
+        *len = (f5tls_keylog_blob != NULL) ? f5tls_keylog_blob->len : 0;
+    }
+    return (f5tls_keylog_blob != NULL && f5tls_keylog_blob->len > 0) ? f5tls_keylog_blob->str : NULL;
+}
+
+static void
+f5eth_tls_keylog_append(const char *line)
+{
+    if (line == NULL || line[0] == '\0') {
+        return;
+    }
+
+    if (f5tls_keylog_blob == NULL || f5tls_keylog_seen == NULL) {
+        f5eth_tls_keylog_reset();
+    }
+
+    if (g_hash_table_contains(f5tls_keylog_seen, line)) {
+        return;
+    }
+
+    g_hash_table_add(f5tls_keylog_seen, g_strdup(line));
+    g_string_append(f5tls_keylog_blob, line);
+    g_string_append_c(f5tls_keylog_blob, '\n');
+}
+
 /* Create a field of zeros.  We need to check if the secrets, randoms, etc are all zeros and memcmp
  * looks like the best way to do it.  So, create a single, global field of zeros at file scope.
  * That should cut down on some overhead...
@@ -3168,31 +3221,41 @@ f5eth_add_tls_keylog(packet_info *pinfo, keylog_t keylog_type, f5tls_element_t *
 {
     char *xxxx_hex;
     char *yyyy_hex;
+    char *keylog = NULL;
 
     xxxx_hex = f5eth_bytes_to_hexstrnz(pinfo->pool, xxxx->data, xxxx->len);
     yyyy_hex = f5eth_bytes_to_hexstrnz(pinfo->pool, yyyy->data, yyyy->len);
 
     switch (keylog_type) {
     case CLIENT_RANDOM:
-        return wmem_strdup_printf(wmem_file_scope(), "CLIENT_RANDOM %s %s", xxxx_hex, yyyy_hex);
+        keylog = wmem_strdup_printf(wmem_file_scope(), "CLIENT_RANDOM %s %s", xxxx_hex, yyyy_hex);
+        break;
     case CLIENT_TRAFFIC_SECRET_0:
-        return wmem_strdup_printf(
+        keylog = wmem_strdup_printf(
             wmem_file_scope(), "CLIENT_TRAFFIC_SECRET_0 %s %s", xxxx_hex, yyyy_hex);
+        break;
     case SERVER_TRAFFIC_SECRET_0:
-        return wmem_strdup_printf(
+        keylog = wmem_strdup_printf(
             wmem_file_scope(), "SERVER_TRAFFIC_SECRET_0 %s %s", xxxx_hex, yyyy_hex);
+        break;
     case CLIENT_HANDSHAKE_TRAFFIC_SECRET:
-        return wmem_strdup_printf(
+        keylog = wmem_strdup_printf(
             wmem_file_scope(), "CLIENT_HANDSHAKE_TRAFFIC_SECRET %s %s", xxxx_hex, yyyy_hex);
+        break;
     case SERVER_HANDSHAKE_TRAFFIC_SECRET:
-        return wmem_strdup_printf(
+        keylog = wmem_strdup_printf(
             wmem_file_scope(), "SERVER_HANDSHAKE_TRAFFIC_SECRET %s %s", xxxx_hex, yyyy_hex);
+        break;
     case EARLY_TRAFFIC_SECRET:
-        return wmem_strdup_printf(
+        keylog = wmem_strdup_printf(
             wmem_file_scope(), "CLIENT_EARLY_TRAFFIC_SECRET %s %s", xxxx_hex, yyyy_hex);
+        break;
     default:
         DISSECTOR_ASSERT_NOT_REACHED();
     }
+
+    f5eth_tls_keylog_append(keylog);
+    return keylog;
 } /* f5eth_add_tls_keylog() */
 
 /*-----------------------------------------------------------------------------------------------*/

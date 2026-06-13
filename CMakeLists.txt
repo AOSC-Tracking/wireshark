@@ -2959,6 +2959,7 @@ target_compile_options(cli_main PRIVATE ${WERROR_COMMON_FLAGS})
 if(BUILD_wireshark AND QT_FOUND)
 	set(WIRESHARK_SRC
 		file.c
+		f5_tls_prescan.c
 		fileset.c
 		${PLATFORM_UI_SRC}
 		app/wireshark_flavor.c
