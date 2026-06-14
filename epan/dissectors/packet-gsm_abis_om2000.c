@@ -781,7 +781,7 @@ dissect_om2k_mo_record(tvbuff_t *tvb, packet_info *pinfo, int base_offset, int l
 		uint16_t attr_id;
 		uint8_t attr_len;
 
-		attr_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		attr_id = tvb_get_ntohs(tvb, offset);
 		offset += 2;
 		attr_len = tvb_get_uint8(tvb, offset++);
 		offset += dissect_om2k_attr_unkn(tvb, pinfo, offset, attr_len, attr_id, tree);

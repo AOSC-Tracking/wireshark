@@ -3500,7 +3500,7 @@ dissect_subclv_ext_admin_group(tvbuff_t *tvb, proto_tree *tree,
 
     /* Number of Extended Admin Groups */
     for (i = 0; i < (sublen / 4); i++) {
-        admin_group = tvb_get_uint32(tvb, offset + (i * 4), ENC_BIG_ENDIAN);
+        admin_group = tvb_get_ntohl(tvb, offset + (i * 4));
         proto_tree_add_uint_format(tree, hf_isis_lsp_clv_ext_admin_group,
                                    tvb, offset + (i * 4), 4, admin_group,
                                    "Extended Admin Group[%d]: 0x%08x",
@@ -3796,7 +3796,7 @@ dissect_sub_clv_tlv_22_22_23_141_222_223(tvbuff_t *tvb, packet_info* pinfo, prot
                                        unidir_link_flags, ENC_NA);
                 ti = proto_tree_add_item(subtree, hf_isis_lsp_ext_is_reachability_unidir_link_loss, tvb, sub_tlv_offset+1, 3, ENC_BIG_ENDIAN);
                 if (ti) {
-                    percentage = (float)tvb_get_uint24(tvb, sub_tlv_offset+1, ENC_BIG_ENDIAN);
+                    percentage = (float)tvb_get_ntoh24(tvb, sub_tlv_offset+1);
                     proto_item_append_text(ti, " (%f %%)", percentage * 0.000003);
                 }
             break;

@@ -561,8 +561,8 @@ static void dissect_safety_supervisor_safety_reset(proto_tree* cmd_data_tree, tv
 static void detect_cancel_propose_apply_operation(tvbuff_t* tvb, int offset, packet_info* pinfo, proto_item* item)
 {
    // Check for all FFs.
-   uint64_t part1 = tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN);
-   uint16_t part2 = tvb_get_uint16(tvb, offset + 8, ENC_LITTLE_ENDIAN);
+   uint64_t part1 = tvb_get_letoh64(tvb, offset);
+   uint16_t part2 = tvb_get_letohs(tvb, offset + 8);
    if (part1 == 0xFFFFFFFFFFFFFFFF && part2 == 0xFFFF)
    {
       expert_add_info(pinfo, item, &ei_info_ssupervisor_tunid_cancel);

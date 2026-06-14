@@ -731,7 +731,7 @@ dissect_bmp_peer_down_notification(tvbuff_t *tvb, proto_tree *tree, packet_info 
             tlv_item = proto_tree_add_item(tree, hf_peer_state_tlv, tvb, offset, 2 + 2, ENC_NA);
             tlv_tree = proto_item_add_subtree(tlv_item, ett_bmp_peer_state_tlv);
 
-            type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            type = tvb_get_ntohs(tvb, offset);
 
             /* unknown tlv type, and we support other types with version 4 so let v4 dissect it */
             if (try_val_to_str(type, peer_down_tlv_typevals) == NULL && is_v4) {

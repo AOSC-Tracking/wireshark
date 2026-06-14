@@ -342,7 +342,7 @@ dissect_rfc5424_syslog_message(proto_tree* tree, tvbuff_t* tvb, packet_info *pin
     return offset;
 
   /* Check for BOM and read in the rest of msg*/
-  if (tvb_reported_length_remaining(tvb, offset) > 3 && tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN) == MSG_BOM) {
+  if (tvb_reported_length_remaining(tvb, offset) > 3 && tvb_get_ntoh24(tvb, offset) == MSG_BOM) {
     proto_tree_add_item(tree, hf_syslog_bom, tvb, offset, 3, ENC_BIG_ENDIAN);
     offset += 3;
 

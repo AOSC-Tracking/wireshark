@@ -4022,7 +4022,7 @@ dissect_any_map (tvbuff_t * tvb, packet_info * pinfo, proto_tree * tree, uint8_t
     pos = 8;
     for (i = 0; i < numie; i++)
     {
-      ie = tvb_get_uint32(tvb, pos, ENC_BIG_ENDIAN);
+      ie = tvb_get_ntohl(tvb, pos);
       if ((ie & (MAP_PROBE_IE_PW_MASK | MAP_PROBE_IE_ST_MASK)) == 0)
         proto_tree_add_bitmask_with_flags(map_tree, tvb, pos, hf_docsis_map_probe_ie, ett_docsis_map_probe_ie, probe_ies_ect, ENC_BIG_ENDIAN, BMT_NO_FLAGS);
       else

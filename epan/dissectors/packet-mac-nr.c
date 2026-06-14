@@ -2091,7 +2091,7 @@ static unsigned dissect_ulsch_or_dlsch(tvbuff_t *tvb, packet_info *pinfo, proto_
         int32_t elcid= -1;
         switch (lcid) {
             case TWO_OCTET_ELCID_FIELD:
-                elcid = tvb_get_uint16(tvb, offset+1, ENC_BIG_ENDIAN);
+                elcid = tvb_get_ntohs(tvb, offset+1);
                 fixed_len = true;
                 break;
             case ONE_OCTET_ELCID_FIELD:
@@ -2126,7 +2126,7 @@ static unsigned dissect_ulsch_or_dlsch(tvbuff_t *tvb, packet_info *pinfo, proto_
         /* Show eLCID, if present */
         switch (lcid) {
             case TWO_OCTET_ELCID_FIELD:
-                elcid = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                elcid = tvb_get_ntohs(tvb, offset);
                 proto_tree_add_uint(subheader_tree,
                     (p_mac_nr_info->direction == DIRECTION_UPLINK) ?
                     hf_mac_nr_ulsch_elcid_2oct : hf_mac_nr_dlsch_elcid_2oct,

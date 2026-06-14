@@ -296,7 +296,7 @@ dissect_net_dm_attrs(tvbuff_t *tvb, void *data, struct packet_netlink_data *nl_d
 			*
 			* If it's too short to be Ethernet, then for sure we don't have an Ethernet payload.
 			*/
-			if (len >= 14 && tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN) == info->protocol) {
+			if (len >= 14 && tvb_get_ntohs(tvb, offset + 12) == info->protocol) {
 				protocol = LINUX_SLL_P_ETHERNET;
 			} else {
 				dissector_table = ethertype_table;

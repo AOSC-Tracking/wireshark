@@ -357,12 +357,12 @@ pn_sxp_heuristic_check(tvbuff_t *tvb, int offset, int remaining, packet_info *pi
         return false;
     }
 
-    block_type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    block_type = tvb_get_ntohs(tvb, offset);
     if (block_type != SXP_BLOCK_TYPE_INITIATOR && block_type != SXP_BLOCK_TYPE_RESPONDER) {
         return false;
     }
 
-    block_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+    block_length = tvb_get_ntohs(tvb, offset + 2);
     if (block_length < 8) {
         return false;
     }
@@ -372,7 +372,7 @@ pn_sxp_heuristic_check(tvbuff_t *tvb, int offset, int remaining, packet_info *pi
         return false;
     }
 
-    arid = tvb_get_uint16(tvb, offset + 6, ENC_BIG_ENDIAN);
+    arid = tvb_get_ntohs(tvb, offset + 6);
     if (arid == 0x0000 || arid > 0xEFFF) {
         return false;
     }
@@ -994,7 +994,7 @@ dissect_sxp_service_payload(tvbuff_t *tvb, int offset, packet_info *pinfo, proto
         return offset;
     }
 
-    block_type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    block_type = tvb_get_ntohs(tvb, offset);
     is_response = (block_type & 0x8000) != 0;
     service_name = get_sxp_service_name(block_type);
 
@@ -1147,7 +1147,7 @@ dissect_sxp_packet(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_tree *tr
         return offset + remaining;
     }
 
-    block_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+    block_length = tvb_get_ntohs(tvb, offset + 2);
     total_len = block_length + 4;
 
     sxp_item = proto_tree_add_protocol_format(tree, proto_pn_sxp, tvb, offset, total_len,
@@ -1291,7 +1291,7 @@ dissect_sxp_from_offset(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_tre
 
     while (remaining >= 12) {
         int start_offset = offset;
-        uint16_t block_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+        uint16_t block_length = tvb_get_ntohs(tvb, offset + 2);
         int total_len = block_length + 4;
 
         if (!pn_sxp_heuristic_check(tvb, offset, remaining, pinfo, tree)) {
@@ -1429,9 +1429,9 @@ dissect_sxp_rta_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
     payload_offset = offset;
 
     if (payload_len >= 6) {
-        uint16_t block_type = tvb_get_uint16(tvb, payload_offset, ENC_BIG_ENDIAN);
+        uint16_t block_type = tvb_get_ntohs(tvb, payload_offset);
         if (block_type == SXP_ENDPOINT_ENTITY_BLOCK_TYPE) {
-            uint16_t block_length = tvb_get_uint16(tvb, payload_offset + 2, ENC_BIG_ENDIAN);
+            uint16_t block_length = tvb_get_ntohs(tvb, payload_offset + 2);
             int total_len = block_length + 4;
 
             int station_len = total_len;
@@ -1498,7 +1498,7 @@ get_pn_sxp_tcp_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *
 {
     uint16_t block_length;
 
-    block_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+    block_length = tvb_get_ntohs(tvb, offset + 2);
     return (unsigned)block_length + 4;
 }
 

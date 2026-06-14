@@ -2869,7 +2869,7 @@ dissect_usb_endpoint_descriptor(packet_info *pinfo, proto_tree *parent_tree,
     offset += 1;
 
     /* wMaxPacketSize */
-    max_packet_size = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    max_packet_size = tvb_get_letohs(tvb, offset);
     max_packet_size_str = usb_max_packet_size_str(pinfo->pool, max_packet_size);
     ep_pktsize_item = proto_tree_add_uint_format_value(tree, hf_usb_wMaxPacketSize,
         tvb, offset, 2, max_packet_size, "%s", max_packet_size_str);
@@ -4581,7 +4581,7 @@ dissect_usbpcap_buffer_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     uint8_t  tmp_val8;
 
     proto_tree_add_item(tree, hf_usb_win32_header_len, tvb, 0, 2, ENC_LITTLE_ENDIAN);
-    *irp_id = tvb_get_uint64(tvb, 2, ENC_LITTLE_ENDIAN);
+    *irp_id = tvb_get_letoh64(tvb, 2);
     proto_tree_add_uint64(tree, hf_usb_irp_id, tvb, 2, 8, *irp_id);
     proto_tree_add_item(tree, hf_usb_usbd_status, tvb, 10, 4, ENC_LITTLE_ENDIAN);
     proto_tree_add_item_ret_uint(tree, hf_usb_function, tvb, 14, 2, ENC_LITTLE_ENDIAN, &function_code);
@@ -4665,7 +4665,7 @@ dissect_darwin_buffer_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 
     proto_tree_add_item(tree, hf_usb_darwin_iso_num_packets, tvb, 12, 4, ENC_LITTLE_ENDIAN);
 
-    *id = tvb_get_uint64(tvb, 16, ENC_LITTLE_ENDIAN);
+    *id = tvb_get_letoh64(tvb, 16);
     proto_tree_add_uint64(tree, hf_usb_darwin_io_id, tvb, 16, 8, *id);
 
     proto_tree_add_item(tree, hf_usb_darwin_device_location, tvb, 24, 4, ENC_LITTLE_ENDIAN);
@@ -5110,8 +5110,8 @@ dissect_darwin_usb_iso_transfer(packet_info *pinfo _U_, proto_tree *tree, usb_he
     tii = proto_tree_add_uint(tree, hf_usb_bInterfaceClass, tvb, offset, 0, urb->conv->interfaceClass);
     proto_item_set_generated(tii);
 
-    status      = tvb_get_uint32(tvb, 8, ENC_LITTLE_ENDIAN);
-    iso_numdesc = tvb_get_uint32(tvb, 12, ENC_LITTLE_ENDIAN);
+    status      = tvb_get_letohl(tvb, 8);
+    iso_numdesc = tvb_get_letohl(tvb, 12);
 
     iso_tree_start = offset;
     for (i = 0; (i < iso_numdesc) && (len > 8 /* header len + frame len */); i++) {
@@ -5119,8 +5119,8 @@ dissect_darwin_usb_iso_transfer(packet_info *pinfo _U_, proto_tree *tree, usb_he
         proto_tree   *iso_desc_tree;
 
         /* Fetch ISO descriptor fields stored in little-endian byte order. */
-        frame_header_length = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-        frame_length        = tvb_get_uint32(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+        frame_header_length = tvb_get_letohl(tvb, offset);
+        frame_length        = tvb_get_letohl(tvb, offset + 4);
 
         if ((len < frame_header_length) || (frame_header_length < 20)) {
             break;

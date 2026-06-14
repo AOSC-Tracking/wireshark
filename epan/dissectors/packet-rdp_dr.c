@@ -603,7 +603,7 @@ dissect_rdpdr(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree _U_, vo
 			offset += 4;
 
 			for (uint32_t i = 0; i < deviceCount; i++) {
-				uint32_t deviceDataLen = tvb_get_uint32(tvb, offset + 16, ENC_LITTLE_ENDIAN);
+				uint32_t deviceDataLen = tvb_get_letohl(tvb, offset + 16);
 				char dosName[8];
 				tvb_get_raw_bytes_as_string(tvb, offset + 8, dosName, 8);
 
@@ -830,8 +830,8 @@ dissect_rdpdr(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree _U_, vo
 
 
 			for (uint32_t i = 0; i < ncapa; i++) {
-				uint32_t capaType = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
-				uint32_t capaLen = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+				uint32_t capaType = tvb_get_letohs(tvb, offset);
+				uint32_t capaLen = tvb_get_letohs(tvb, offset + 2);
 
 
 				tvbuff_t *capaTvb = tvb_new_subset_length(tvb, offset, capaLen);

@@ -2431,7 +2431,7 @@ dissect_h264_bytestream(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, voi
         if (tvb_reported_length(tvb) < 4) {
             return 0;
         }
-        dword = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        dword = tvb_get_ntohl(tvb, offset);
         if ((dword >> 8) == 1 || dword == 1) {
             break;
         } else if (dword != 0) {
@@ -2445,7 +2445,7 @@ dissect_h264_bytestream(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, voi
     h264_tree = proto_item_add_subtree(item, ett_h264);
 
     while (tvb_reported_length_remaining(tvb, offset)) {
-        dword = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        dword = tvb_get_ntohl(tvb, offset);
         if ((dword >> 8) != 1) {
             /* zero_byte */
             offset++;

@@ -126,7 +126,7 @@ static void
 dissect_nsh_md_type_2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *nsh_tree, int offset, int nsh_bytes_len)
 {
 	while (offset < nsh_bytes_len) {
-		uint16_t tlv_class = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		uint16_t tlv_class = tvb_get_ntohs(tvb, offset);
 		uint8_t  tlv_type = tvb_get_uint8(tvb, offset + 2);
 		uint8_t  tlv_len = tvb_get_uint8(tvb, offset + 3) & 0x7F;
 

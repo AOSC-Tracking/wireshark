@@ -96,7 +96,7 @@ dissect_r09(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
     } else {
         /* Infobyte 3, Zusatzbyte 1 */
         proto_tree_add_item(r09_tree, hf_r09_mp16, tvb, 2, 2, ENC_BIG_ENDIAN);
-        mp = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);
+        mp = tvb_get_ntohs(tvb, 2);
     }
     col_append_fstr(pinfo->cinfo, COL_INFO, " MP=%u", mp);
 

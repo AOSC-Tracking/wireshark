@@ -4978,12 +4978,12 @@ dissect_btmesh_model_layer(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         appkeylist_tree = proto_tree_add_subtree(sub_tree, tvb, offset, tvb_reported_length_remaining(tvb, offset), ett_btmesh_config_model_appkey_list, NULL, "AppKeyIndexes");
         while (tvb_reported_length_remaining(tvb, offset) >= 2) {
             if (tvb_reported_length_remaining(tvb, offset) >= 3) {
-                appkeyindexes = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letoh24(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_appkey_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x000FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_appkey_list_appkeyindex, tvb, offset + 1, 2, (appkeyindexes >> 12 ) & 0x000FFF);
                 offset+=3;
             } else {
-                appkeyindexes = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letohs(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_appkey_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x0FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_appkey_list_appkeyindex_rfu, tvb, offset, 2, (appkeyindexes >> 12 ) & 0xF);
                 offset+=2;
@@ -5506,12 +5506,12 @@ dissect_btmesh_model_layer(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         netkeylist_tree = proto_tree_add_subtree(sub_tree, tvb, offset, tvb_reported_length_remaining(tvb, offset), ett_btmesh_config_model_netkey_list, NULL, "NetKeyIndexes");
         while (tvb_reported_length_remaining(tvb, offset) >= 2) {
             if (tvb_reported_length_remaining(tvb, offset) >= 3) {
-                netkeyindexes = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+                netkeyindexes = tvb_get_letoh24(tvb, offset);
                 proto_tree_add_uint(netkeylist_tree, hf_btmesh_config_netkey_list_netkeyindex, tvb, offset, 2, netkeyindexes & 0x000FFF);
                 proto_tree_add_uint(netkeylist_tree, hf_btmesh_config_netkey_list_netkeyindex, tvb, offset + 1, 2, (netkeyindexes >> 12 ) & 0x000FFF);
                 offset+=3;
             } else {
-                netkeyindexes = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                netkeyindexes = tvb_get_letohs(tvb, offset);
                 proto_tree_add_uint(netkeylist_tree, hf_btmesh_config_netkey_list_netkeyindex, tvb, offset, 2, netkeyindexes & 0x0FFF);
                 proto_tree_add_uint(netkeylist_tree, hf_btmesh_config_netkey_list_netkeyindex_rfu, tvb, offset, 2, (netkeyindexes >> 12 ) & 0xF);
                 offset+=2;
@@ -5583,12 +5583,12 @@ dissect_btmesh_model_layer(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         appkeylist_tree = proto_tree_add_subtree(sub_tree, tvb, offset, tvb_reported_length_remaining(tvb, offset), ett_btmesh_config_model_appkey_list, NULL, "AppKeyIndexes");
         while (tvb_reported_length_remaining(tvb, offset) >= 2) {
             if (tvb_reported_length_remaining(tvb, offset) >= 3) {
-                appkeyindexes = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letoh24(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_sig_model_app_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x000FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_sig_model_app_list_appkeyindex, tvb, offset + 1, 2, (appkeyindexes >> 12 ) & 0x000FFF);
                 offset+=3;
             } else {
-                appkeyindexes = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letohs(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_sig_model_app_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x0FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_sig_model_app_list_appkeyindex_rfu, tvb, offset, 2, (appkeyindexes >> 12 ) & 0xF);
                 offset+=2;
@@ -5611,12 +5611,12 @@ dissect_btmesh_model_layer(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
         appkeylist_tree = proto_tree_add_subtree(sub_tree, tvb, offset, tvb_reported_length_remaining(tvb, offset), ett_btmesh_config_model_appkey_list, NULL, "AppKeyIndexes");
         while (tvb_reported_length_remaining(tvb, offset) >= 2) {
             if (tvb_reported_length_remaining(tvb, offset) >= 3) {
-                appkeyindexes = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letoh24(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_vendor_model_app_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x000FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_vendor_model_app_list_appkeyindex, tvb, offset + 1, 2, (appkeyindexes >> 12 ) & 0x000FFF);
                 offset+=3;
             } else {
-                appkeyindexes = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                appkeyindexes = tvb_get_letohs(tvb, offset);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_vendor_model_app_list_appkeyindex, tvb, offset, 2, appkeyindexes & 0x0FFF);
                 proto_tree_add_uint(appkeylist_tree, hf_btmesh_config_vendor_model_app_list_appkeyindex_rfu, tvb, offset, 2, (appkeyindexes >> 12 ) & 0xF);
                 offset+=2;

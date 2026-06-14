@@ -211,7 +211,7 @@ dissect_ehdlc(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U
 		bool        is_response   = false, is_extended = true;
 		int         header_length = 2; /* Address + Length field */
 
-		hdr2 = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		hdr2 = tvb_get_ntohs(tvb, offset);
 		len = hdr2 & 0x1FF;
 		csapi = hdr2 >> 13;
 		sapi = sapi_from_csapi(csapi);

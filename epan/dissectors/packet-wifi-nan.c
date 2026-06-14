@@ -1752,7 +1752,7 @@ dissect_attr_availability(proto_tree* attr_tree, tvbuff_t* tvb, int offset, uint
                 proto_tree* channel_tree = proto_tree_add_subtree(entries_tree, tvb, offset,
                     channel_entry_len, ett_availability_entry_entries_channel, NULL, "Channel Entry");
                 uint8_t op_class = tvb_get_uint8(tvb, offset);
-                uint16_t bitmap = tvb_get_uint16(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+                uint16_t bitmap = tvb_get_letohs(tvb, offset + 1);
                 proto_tree* op_class_tree = proto_tree_add_subtree(channel_tree, tvb, offset, 1, ett_availability_op_class, NULL, "Operating Class");
                 proto_tree_add_item(op_class_tree, hf_nan_attr_availability_entry_entries_start_freq, tvb, offset, 1, ENC_LITTLE_ENDIAN);
                 proto_tree_add_item(op_class_tree, hf_nan_attr_availability_entry_entries_bandwidth, tvb, offset, 1, ENC_LITTLE_ENDIAN);
@@ -2353,7 +2353,7 @@ dissect_attr_extended_mesh(proto_tree* attr_tree, tvbuff_t* tvb, int offset, uin
     }
 
     unsigned sub_offset = offset + 3;
-    unsigned length = tvb_get_uint16(tvb, sub_offset - 2, ENC_LITTLE_ENDIAN);
+    unsigned length = tvb_get_letohs(tvb, sub_offset - 2);
     proto_tree_add_item(attr_tree, hf_nan_mac_address, tvb, sub_offset, 6, ENC_NA);
     sub_offset += 6;
 
@@ -2427,7 +2427,7 @@ dissect_attr_security_context_info(proto_tree* attr_tree, tvbuff_t* tvb, int off
 
     while (dissected_len < attr_len)
     {
-        unsigned field_length = tvb_get_uint16(tvb, sub_offset, ENC_LITTLE_ENDIAN);
+        unsigned field_length = tvb_get_letohs(tvb, sub_offset);
         proto_item* sub_attr_tree = proto_tree_add_subtree(attr_tree, tvb, sub_offset, field_length + 4,
             ett_attributes, NULL, "Security Context Identifier");
         proto_tree_add_item(sub_attr_tree, hf_nan_attr_security_context_identifier_len, tvb, sub_offset, 2, ENC_LITTLE_ENDIAN);

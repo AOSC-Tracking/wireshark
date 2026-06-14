@@ -607,7 +607,7 @@ decode_params_OcaBlob(tvbuff_t *tvb, unsigned offset, proto_tree *tree, char *fn
     proto_item *ti;
 
     unsigned offset_m = offset;
-    uint16_t datasize = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t datasize = tvb_get_ntohs(tvb, offset);
 
     ti = proto_tree_add_item(tree, hf_ocp1_params_blob, tvb, offset_m, 2 + datasize, ENC_NA);
     proto_item_prepend_text(ti, "%s: ", fname);
@@ -640,7 +640,7 @@ decode_params_OcaString(tvbuff_t *tvb, packet_info* pinfo, unsigned offset, prot
     proto_item *ti;
 
     unsigned offset_m = offset;
-    uint16_t length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t length = tvb_get_ntohs(tvb, offset);
 
     ti = proto_tree_add_item(tree, hf_ocp1_params_string, tvb, offset_m, 2 + length, ENC_NA);
     l_tree = proto_item_add_subtree(ti, ett_ocp1_params_string);
@@ -730,7 +730,7 @@ decode_params_OcaClassID(tvbuff_t *tvb, unsigned offset, proto_tree *tree)
     unsigned offset_m = offset;
 
     proto_tree_add_item(tree, hf_ocp1_params_classid_fields, tvb, offset_m, 2, ENC_BIG_ENDIAN);
-    uint16_t fields = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+    uint16_t fields = tvb_get_ntohs(tvb, offset_m);
     offset_m += 2;
 
     ti = proto_tree_add_item(tree, hf_ocp1_params_classid, tvb, offset_m, fields*2, ENC_ASCII);
@@ -738,9 +738,9 @@ decode_params_OcaClassID(tvbuff_t *tvb, unsigned offset, proto_tree *tree)
 
     for(int i=0; i<fields; i++) {
         if(i == fields-1)
-            proto_item_append_text(ti, "%d", tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN));
+            proto_item_append_text(ti, "%d", tvb_get_ntohs(tvb, offset_m));
         else
-            proto_item_append_text(ti, "%d.", tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN));
+            proto_item_append_text(ti, "%d.", tvb_get_ntohs(tvb, offset_m));
 
         offset_m += 2;
     }
@@ -867,10 +867,10 @@ decode_params_OcaVersion(tvbuff_t *tvb, unsigned offset, proto_tree *tree)
 
     v_tree = proto_tree_add_subtree_format(tree, tvb, offset_m, 14, ett_ocp1_params_ocaver, &ti,
         "Version %d.%d.%d.%d",
-        tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN),
-        tvb_get_uint32(tvb, offset + 4, ENC_BIG_ENDIAN),
-        tvb_get_uint32(tvb, offset + 8, ENC_BIG_ENDIAN),
-        tvb_get_uint16(tvb, offset + 12, ENC_BIG_ENDIAN));
+        tvb_get_ntohl(tvb, offset),
+        tvb_get_ntohl(tvb, offset + 4),
+        tvb_get_ntohl(tvb, offset + 8),
+        tvb_get_ntohs(tvb, offset + 12));
 
     proto_tree_add_item(v_tree, hf_ocp1_params_ocaver_major, tvb, offset_m, 4, ENC_BIG_ENDIAN);
     offset_m += 4;
@@ -1048,7 +1048,7 @@ decode_params_OcaRoot(tvbuff_t *tvb, packet_info* pinfo, int offset, int length,
         proto_tree *p1_tree;
         proto_item *t1;
 
-        unsigned len = 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN)*2 + 2;
+        unsigned len = 2 + tvb_get_ntohs(tvb, offset_m)*2 + 2;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, len, ett_ocp1_params, &t1, "Parameter 1 (Class Identification)");
         offset_m += decode_params_OcaClassIdentification(tvb, offset_m, p1_tree);
@@ -1066,7 +1066,7 @@ decode_params_OcaRoot(tvbuff_t *tvb, packet_info* pinfo, int offset, int length,
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Role)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Role)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Role");
     }
     else {
@@ -1104,7 +1104,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Serial Number)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Serial Number)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Serial Number");
     }
     else if(m_idx == 0x04 && !request && pcount == 1) {
@@ -1112,7 +1112,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Name)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Name)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Name");
     }
     else if(m_idx == 0x05 && request && pcount == 1) {
@@ -1120,7 +1120,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Name)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Name)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Name");
     }
     else if(m_idx == 0x06 && !request && pcount == 1) {
@@ -1128,7 +1128,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Description)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Description)");
         offset_m += decode_params_OcaModelDescription(tvb, pinfo, offset_m, p1_tree);
     }
     else if(m_idx == 0x07 && !request && pcount == 1) {
@@ -1136,7 +1136,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Role)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Role)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Role");
     }
     else if(m_idx == 0x08 && request && pcount == 1) {
@@ -1144,7 +1144,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Role)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Role)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Role");
     }
     else if(m_idx == 0x09 && !request && pcount == 1) {
@@ -1152,7 +1152,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Code)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Code)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Code");
     }
     else if(m_idx == 0x0A && request && pcount == 1) {
@@ -1160,7 +1160,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Code)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Code)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Code");
     }
     else if(m_idx == 0x0B && !request && pcount == 1) {
@@ -1195,7 +1195,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 16, ett_ocp1_params, &t1, "Parameter 1 (Key)");
         offset_m += decode_params_OcaBlobFixedLen(tvb, offset_m, 16, p1_tree, "Key");
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (Address)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (Address)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Address");
 
     }
@@ -1212,7 +1212,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Message)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Message)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Message");
     }
     else if(m_idx == 0x12 && request && pcount == 1) {
@@ -1220,7 +1220,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Message)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Message)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Message");
     }
     else if(m_idx == 0x13 && !request && pcount == 1) {
@@ -1230,11 +1230,11 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
 
         /* Determine the full length */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         for(int i = 0; i < item_count; i++) { /* Loop list items */
             plen_total += 4; /* ono */
-            plen_total += tvb_get_uint16(tvb, offset_m + plen_total, ENC_BIG_ENDIAN) + 2;   /* string length + length field (uint16) */
-            plen_total += tvb_get_uint16(tvb, offset_m + plen_total, ENC_BIG_ENDIAN)*2 + 2; /* ClassID field count (uint16) + count x ID (uint16) */
+            plen_total += tvb_get_ntohs(tvb, offset_m + plen_total) + 2;   /* string length + length field (uint16) */
+            plen_total += tvb_get_ntohs(tvb, offset_m + plen_total)*2 + 2; /* ClassID field count (uint16) + count x ID (uint16) */
             plen_total += 2; /* OcaClassVersionNumber */
         }
 
@@ -1246,8 +1246,8 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
             int plen = 0;
             proto_tree *list_tree;
             plen += 4; /* ono */
-            plen += tvb_get_uint16(tvb, offset_m + plen, ENC_BIG_ENDIAN) + 2;   /* string length + length field (uint16) */
-            plen += tvb_get_uint16(tvb, offset_m + plen, ENC_BIG_ENDIAN)*2 + 2; /* ClassID field count (uint16) + count x ID (uint16) */
+            plen += tvb_get_ntohs(tvb, offset_m + plen) + 2;   /* string length + length field (uint16) */
+            plen += tvb_get_ntohs(tvb, offset_m + plen)*2 + 2; /* ClassID field count (uint16) + count x ID (uint16) */
             plen += 2; /* OcaClassVersionNumber */
             list_tree = proto_tree_add_subtree_format(p1_tree, tvb, offset_m, plen, ett_ocp1_params_manager_desc, NULL, "Manager Descriptor Item %d", i+1 );
             offset_m += decode_params_OcaManagerDescriptor(tvb, pinfo, offset_m, list_tree);
@@ -1259,7 +1259,7 @@ decode_params_OcaDeviceManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (ID)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (ID)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Revision");
     }
     else {
@@ -1280,9 +1280,9 @@ decode_params_OcaSecurityManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         proto_tree *p1_tree, *p2_tree;
         proto_item *t1, *t2;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Identity");
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (New Key)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (New Key)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Key");
     }
     else if(m_idx == 0x04 && request && pcount == 2) {
@@ -1290,9 +1290,9 @@ decode_params_OcaSecurityManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         proto_tree *p1_tree, *p2_tree;
         proto_item *t1, *t2;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Identity");
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (Key)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (Key)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Key");
     }
     else if(m_idx == 0x05 && request && pcount == 1) {
@@ -1300,7 +1300,7 @@ decode_params_OcaSecurityManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Identity)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Identity");
     }
     else {
@@ -1324,7 +1324,7 @@ decode_params_OcaFirmwareManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         /* Determine the full length */
         /* Each OcaVersion item length = major uint32 + minor uint32 + build uint32 + component uint16 = 14 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 14;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Component Versions)");
@@ -1355,7 +1355,7 @@ decode_params_OcaFirmwareManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 4, ett_ocp1_params, &t1, "Parameter 1 (ID)");
         proto_tree_add_item(p1_tree, hf_ocp1_params_imageid, tvb, offset_m, 4, ENC_BIG_ENDIAN);
         offset += 4;
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (Image Data)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (Image Data)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Image Data");
     }
     else if(m_idx == 0x05 && request && pcount == 1) {
@@ -1363,7 +1363,7 @@ decode_params_OcaFirmwareManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Verify Data)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Verify Data)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p1_tree, "Data");
     }
     else if(m_idx == 0x07 && request && pcount == 3) {
@@ -1373,9 +1373,9 @@ decode_params_OcaFirmwareManager(tvbuff_t *tvb, packet_info* pinfo, int offset, 
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2, ett_ocp1_params, &t1, "Parameter 1 (Component)");
         offset_m += decode_params_OcaComponent(tvb, offset_m, p1_tree);
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (Server Address)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (Server Address)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Server Address");
-        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t3, "Parameter 3 (Update File Name)");
+        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t3, "Parameter 3 (Update File Name)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p3_tree, "File Name");
     }
     else {
@@ -1400,11 +1400,11 @@ decode_params_OcaSubscriptionManager(tvbuff_t *tvb, int offset, int length, uint
         offset_m += decode_params_OcaEvent(tvb, offset_m, p1_tree);
         p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 8, ett_ocp1_params, &t2, "Parameter 2 (Subscriber)");
         offset_m += decode_params_OcaMethod(tvb, offset_m, p2_tree);
-        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t3, "Parameter 3 (Subscriber Context)");
+        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t3, "Parameter 3 (Subscriber Context)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p3_tree, "Subscriber Context");
         p4_tree = proto_tree_add_subtree(tree, tvb, offset_m, 1, ett_ocp1_params, &t4, "Parameter 4 (Notification Delivery Mode)");
         offset_m += decode_params_OcaNotificationDeliveryMode(tvb, offset_m, p4_tree);
-        p5_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t5, "Parameter 5 (Destination Information)");
+        p5_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t5, "Parameter 5 (Destination Information)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p5_tree, "Destination Information");
 
     }
@@ -1430,11 +1430,11 @@ decode_params_OcaSubscriptionManager(tvbuff_t *tvb, int offset, int length, uint
         offset_m += decode_params_OcaPropertyID(tvb, offset_m, p2_tree);
         p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 8, ett_ocp1_params, &t3, "Parameter 3 (Subscriber)");
         offset_m += decode_params_OcaMethod(tvb, offset_m, p3_tree);
-        p4_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t4, "Parameter 4 (SubscriberContext)");
+        p4_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t4, "Parameter 4 (SubscriberContext)");
         offset += decode_params_OcaBlob(tvb, offset_m, p4_tree, "Context");
         p5_tree = proto_tree_add_subtree(tree, tvb, offset_m, 1, ett_ocp1_params, &t5, "Parameter 5 (Notification Delivery Mode)");
         offset_m += decode_params_OcaNotificationDeliveryMode(tvb, offset_m, p5_tree);
-        p6_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t6, "Parameter 6 (Destination Information)");
+        p6_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t6, "Parameter 6 (Destination Information)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p6_tree, "Address");
     }
     else if(m_idx == 0x06 && request && pcount == 3) {
@@ -1496,7 +1496,7 @@ decode_params_OcaPowerManager(tvbuff_t *tvb, int offset, int length, uint16_t m_
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (PSU List)");
@@ -1517,7 +1517,7 @@ decode_params_OcaPowerManager(tvbuff_t *tvb, int offset, int length, uint16_t m_
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (PSU List)");
@@ -1571,7 +1571,7 @@ decode_params_OcaNetworkManager(tvbuff_t *tvb, int offset, int length, uint16_t 
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Networks)");
@@ -1592,7 +1592,7 @@ decode_params_OcaNetworkManager(tvbuff_t *tvb, int offset, int length, uint16_t 
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Stream Networks)");
@@ -1613,7 +1613,7 @@ decode_params_OcaNetworkManager(tvbuff_t *tvb, int offset, int length, uint16_t 
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Control Networks)");
@@ -1634,7 +1634,7 @@ decode_params_OcaNetworkManager(tvbuff_t *tvb, int offset, int length, uint16_t 
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Media Transport Networks)");
@@ -1668,7 +1668,7 @@ decode_params_OcaMediaClockManager(tvbuff_t *tvb, int offset, int length, uint16
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Clocks)");
@@ -1689,7 +1689,7 @@ decode_params_OcaMediaClockManager(tvbuff_t *tvb, int offset, int length, uint16
         /* Determine the full length */
         /* Each OcaMediaClockType item has length 1 byte */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Media Clock Types)");
@@ -1710,7 +1710,7 @@ decode_params_OcaMediaClockManager(tvbuff_t *tvb, int offset, int length, uint16
         /* Determine the full length */
         /* Each ONo item has length 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Clocks)");
@@ -1796,7 +1796,7 @@ decode_params_OcaLibraryManager(tvbuff_t *tvb, int offset, int length, uint16_t 
          *   - Type (authority = fixed len blob 3, id = 4 bytes)
          *   - ONo = 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 11;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Library Identifier)");
@@ -1874,7 +1874,7 @@ decode_params_OcaDeviceTimeManager(tvbuff_t *tvb, int offset, int length, uint16
         /* Determine the full length */
         /* Each Item is an ONo = 4 bytes */
         int plen_total = 2; /* start with len=2, this is the list count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         plen_total += item_count * 4;
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Time Sources)");
@@ -1947,7 +1947,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 1, ett_ocp1_params, &t1, "Parameter 1 (Command)");
         offset_m += decode_params_OcaTaskCommand(tvb, offset_m, p1_tree);
-        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t2, "Parameter 2 (Application Task Parameter)");
+        p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t2, "Parameter 2 (Application Task Parameter)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p2_tree, "Task Parameter");
     }
     else if(m_idx == 0x03 && request && pcount == 3) {
@@ -1959,7 +1959,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
         offset_m += decode_params_OcaTaskGroupID(tvb, offset_m, p1_tree);
         p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 1, ett_ocp1_params, &t2, "Parameter 2 (Command)");
         offset_m += decode_params_OcaTaskCommand(tvb, offset_m, p2_tree);
-        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t3, "Parameter 3 (Application Task Parameter)");
+        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t3, "Parameter 3 (Application Task Parameter)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p3_tree, "Task Parameter");
     }
     else if(m_idx == 0x04 && request && pcount == 3) {
@@ -1971,7 +1971,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
         offset_m += decode_params_OcaTaskID(tvb, offset_m, p1_tree);
         p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, 1, ett_ocp1_params, &t2, "Parameter 2 (Task Command)");
         offset_m += decode_params_OcaTaskCommand(tvb, offset_m, p2_tree);
-        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t3, "Parameter 3 (Application Task Parameter)");
+        p3_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t3, "Parameter 3 (Application Task Parameter)");
         offset_m += decode_params_OcaBlob(tvb, offset_m, p3_tree, "Task Parameter");
     }
     else if(m_idx == 0x05 && !request && pcount == 1) {
@@ -2013,7 +2013,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
         /* Determine length */
         /* ID (4) + Label (OcaString) + ProgramID (8) + GroupID (2) + TimeMode (1) + */
-        unsigned len = 4 + 2 + tvb_get_uint16(tvb, offset_m + 4, ENC_BIG_ENDIAN) + 8 + 2 + 1;
+        unsigned len = 4 + 2 + tvb_get_ntohs(tvb, offset_m + 4) + 8 + 2 + 1;
         /* TimeUnits (1) + ClockONo (4) + StartTime (13 if TimeUnits=1 (seconds, PTP Time), 8 if TimeUnits=2 (samples)) + Duration (4) + */
         if(tvb_get_uint8(tvb, offset_m + len)==1) { /* 1 = PTP Time, 13 byte */
             len += 1 + 4 + 13 + 4;
@@ -2023,7 +2023,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
             return offset_m - offset;
         }
         /* ApplicationSpecificParameters (blob) */
-        len += 2 + tvb_get_uint16(tvb, offset_m + len, ENC_BIG_ENDIAN);
+        len += 2 + tvb_get_ntohs(tvb, offset_m + len);
 
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, len, ett_ocp1_params, &t1, "Parameter 1 (Task)");
@@ -2036,12 +2036,12 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
         /* Determine the full length */
         int plen_total = 2; /* start with len=2, this is the map item count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         for(int i = 0; i < item_count; i++) { /* Loop map items */
             plen_total += 4;    /* Map Key -> OcaTaskID, Uint32 */
 
             plen_total += 4; /* ID */
-            plen_total += 2 + tvb_get_uint16(tvb, offset_m + plen_total, ENC_BIG_ENDIAN); /* Label OCA String */
+            plen_total += 2 + tvb_get_ntohs(tvb, offset_m + plen_total); /* Label OCA String */
             plen_total += 11; /* ProgramID, GroupId, TimeMode */
             /* TimeUnits (1) + ClockONo (4) + StartTime (13 if TimeUnits=1 (seconds, PTP Time), 8 if TimeUnits=2 (samples)) + Duration (4) + */
             if(tvb_get_uint8(tvb, offset_m + plen_total)==1) { /* 1 = PTP Time, 13 byte */
@@ -2052,7 +2052,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
                 return offset_m - offset;
             }
             /* ApplicationSpecificParameters (blob) */
-            plen_total += 2 + tvb_get_uint16(tvb, offset_m + plen_total, ENC_BIG_ENDIAN);
+            plen_total += 2 + tvb_get_ntohs(tvb, offset_m + plen_total);
         }
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Task Map)");
@@ -2064,7 +2064,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
             /* Determine length */
             /* Task ID (4) (Key) + ID (4) + Label (OcaString) + ProgramID (8) + GroupID (2) + TimeMode (1) + */
-            unsigned len = 4 + 4 + 2 + tvb_get_uint16(tvb, offset_m + 4, ENC_BIG_ENDIAN) + 8 + 2 + 1;
+            unsigned len = 4 + 4 + 2 + tvb_get_ntohs(tvb, offset_m + 4) + 8 + 2 + 1;
             /* TimeUnits (1) + ClockONo (4) + StartTime (13 if TimeUnits=1 (seconds, PTP Time), 8 if TimeUnits=2 (samples)) + Duration (4) + */
             if(tvb_get_uint8(tvb, offset_m + len)==1) { /* 1 = PTP Time, 13 byte */
                 len += 1 + 4 + 13 + 4;
@@ -2074,7 +2074,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
                 return offset_m - offset;
             }
             /* ApplicationSpecificParameters (blob) */
-            len += 2 + tvb_get_uint16(tvb, offset_m + len, ENC_BIG_ENDIAN);
+            len += 2 + tvb_get_ntohs(tvb, offset_m + len);
 
             list_tree = proto_tree_add_subtree_format(p1_tree, tvb, offset_m, len, ett_ocp1_params_compversion, NULL, "Task Item %d", i+1 );
             offset_m += decode_params_OcaTaskID(tvb, offset_m, list_tree);
@@ -2096,7 +2096,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
         /* Determine length */
         /* ID (4) + Label (OcaString) + ProgramID (8) + GroupID (2) + TimeMode (1) + */
-        unsigned len = 4 + 2 + tvb_get_uint16(tvb, offset_m + 4, ENC_BIG_ENDIAN) + 8 + 2 + 1;
+        unsigned len = 4 + 2 + tvb_get_ntohs(tvb, offset_m + 4) + 8 + 2 + 1;
         /* TimeUnits (1) + ClockONo (4) + StartTime (13 if TimeUnits=1 (seconds, PTP Time), 8 if TimeUnits=2 (samples)) + Duration (4) + */
         if(tvb_get_uint8(tvb, offset_m + len)==1) { /* 1 = PTP Time, 13 byte */
             len += 1 + 4 + 13 + 4;
@@ -2106,7 +2106,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
             return offset_m - offset;
         }
         /* ApplicationSpecificParameters (blob) */
-        len += 2 + tvb_get_uint16(tvb, offset_m + len, ENC_BIG_ENDIAN);
+        len += 2 + tvb_get_ntohs(tvb, offset_m + len);
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, len, ett_ocp1_params, &t1, "Parameter 1 (Task)");
         offset_m += decode_params_OcaTask(tvb, pinfo, offset_m, p1_tree);
@@ -2121,7 +2121,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
 
         /* Determine length */
         /* ID (4) + Label (OcaString) + ProgramID (8) + GroupID (2) + TimeMode (1) + */
-        unsigned len = 4 + 2 + tvb_get_uint16(tvb, offset_m + 4, ENC_BIG_ENDIAN) + 8 + 2 + 1;
+        unsigned len = 4 + 2 + tvb_get_ntohs(tvb, offset_m + 4) + 8 + 2 + 1;
         /* TimeUnits (1) + ClockONo (4) + StartTime (13 if TimeUnits=1 (seconds, PTP Time), 8 if TimeUnits=2 (samples)) + Duration (4) + */
         if(tvb_get_uint8(tvb, offset_m + len)==1) { /* 1 = PTP Time, 13 byte */
             len += 1 + 4 + 13 + 4;
@@ -2131,7 +2131,7 @@ decode_params_OcaTaskManager(tvbuff_t *tvb, packet_info* pinfo, int offset, int 
             return offset_m - offset;
         }
         /* ApplicationSpecificParameters (blob) */
-        len += 2 + tvb_get_uint16(tvb, offset_m + len, ENC_BIG_ENDIAN);
+        len += 2 + tvb_get_ntohs(tvb, offset_m + len);
 
         p2_tree = proto_tree_add_subtree(tree, tvb, offset_m, len, ett_ocp1_params, &t2, "Parameter 2 (Task)");
         offset_m += decode_params_OcaTask(tvb, pinfo, offset_m, p2_tree);
@@ -2165,11 +2165,11 @@ decode_params_OcaCodingManager(tvbuff_t *tvb, packet_info* pinfo, int offset, in
 
         /* Determine the full length */
         int plen_total = 2; /* start with len=2, this is the map item count field */
-        uint16_t item_count = tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN);
+        uint16_t item_count = tvb_get_ntohs(tvb, offset_m);
         for(int i = 0; i < item_count; i++) { /* Loop map items */
             plen_total += 4;    /* Map Key -> OcaMediaCodingSchemeID, Uint16 */
 
-            plen_total += 2 + tvb_get_uint16(tvb, offset_m + plen_total, ENC_BIG_ENDIAN); /* Value, String */
+            plen_total += 2 + tvb_get_ntohs(tvb, offset_m + plen_total); /* Value, String */
         }
 
         p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, plen_total, ett_ocp1_params, &t1, "Parameter 1 (Schemes)");
@@ -2209,7 +2209,7 @@ decode_params_OcaDiagnosticManager(tvbuff_t *tvb, packet_info* pinfo, int offset
         proto_tree *p1_tree;
         proto_item *t1;
 
-        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN), ett_ocp1_params, &t1, "Parameter 1 (Status Description)");
+        p1_tree = proto_tree_add_subtree(tree, tvb, offset_m, 2 + tvb_get_ntohs(tvb, offset_m), ett_ocp1_params, &t1, "Parameter 1 (Status Description)");
         offset_m += decode_params_OcaString(tvb, pinfo, offset_m, p1_tree, "Description");
     }
     else {
@@ -2414,7 +2414,7 @@ dissect_ocp1_msg_notification(tvbuff_t *tvb, packet_info* pinfo, proto_tree *tre
     proto_tree_add_item_ret_uint8(message_tree, hf_ocp1_message_parameter_count, tvb, offset_m, 1, ENC_BIG_ENDIAN, &parameter_count);
     offset_m += 1;
 
-    ti_context = proto_tree_add_item(message_tree, hf_ocp1_notification_parameter_context, tvb, offset_m, tvb_get_uint16(tvb, offset_m, ENC_BIG_ENDIAN) + 2, ENC_NA);
+    ti_context = proto_tree_add_item(message_tree, hf_ocp1_notification_parameter_context, tvb, offset_m, tvb_get_ntohs(tvb, offset_m) + 2, ENC_NA);
     context_tree = proto_item_add_subtree(ti_context, ett_ocp1_context);
     offset_m += decode_params_OcaBlob(tvb, offset_m, context_tree, "Context");
 
@@ -2521,7 +2521,7 @@ dissect_ocp1_pdu(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree *tree
     if (tvb_captured_length_remaining(tvb, offset) < OCP1_FRAME_HEADER_LEN)
         return offset;
 
-    uint32_t header_pdu_size = tvb_get_uint32(tvb, offset + 3, ENC_BIG_ENDIAN);
+    uint32_t header_pdu_size = tvb_get_ntohl(tvb, offset + 3);
     uint8_t pdu_type        = tvb_get_uint8(tvb, offset + 7);
 
     proto_tree *pdu_tree;
@@ -2583,7 +2583,7 @@ dissect_ocp1_pdu(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree *tree
 
             while (offset_m < (offset + header_pdu_size + 1)) {
                 /* first 4 byte of message is command size (incl. these 4 bytes) */
-                message_size = tvb_get_uint32(tvb, offset_m, ENC_BIG_ENDIAN);
+                message_size = tvb_get_ntohl(tvb, offset_m);
                 if(message_size < OCP1_MESSAGE_SIZE_LEN) {
                     expert_add_info(pinfo, pdu_tree, &ei_ocp1_invalid_length);
                     return 0;
@@ -2599,7 +2599,7 @@ dissect_ocp1_pdu(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree *tree
 
             while (offset_m < (offset + header_pdu_size + 1)) {
                 /* first 4 byte of message is command size (incl. these 4 bytes) */
-                message_size = tvb_get_uint32(tvb, offset_m, ENC_BIG_ENDIAN);
+                message_size = tvb_get_ntohl(tvb, offset_m);
                 if(message_size < OCP1_MESSAGE_SIZE_LEN) {
                     expert_add_info(pinfo, pdu_tree, &ei_ocp1_invalid_length);
                     return 0;
@@ -2615,7 +2615,7 @@ dissect_ocp1_pdu(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree *tree
 
             while (offset_m < (offset + header_pdu_size + 1)) {
                 /* first 4 byte of message is response size (incl. these 4 bytes) */
-                message_size = tvb_get_uint32(tvb, offset_m, ENC_BIG_ENDIAN);
+                message_size = tvb_get_ntohl(tvb, offset_m);
                 if(message_size < OCP1_MESSAGE_SIZE_LEN) {
                     expert_add_info(pinfo, pdu_tree, &ei_ocp1_invalid_length);
                     return 0;
@@ -2629,7 +2629,7 @@ dissect_ocp1_pdu(tvbuff_t *tvb, packet_info *pinfo, int offset, proto_tree *tree
         case OCP1_PDU_TYPE_OCA_KEEPALIVE:
 
             /* Keep-Alive shall only contain one message */
-            if (tvb_get_uint16(tvb, offset + 8, ENC_BIG_ENDIAN) != 0x01)
+            if (tvb_get_ntohs(tvb, offset + 8) != 0x01)
                 return 0;
 
             /* Message length possible are 2 bytes (sec) or 4 bytes (msec) */
@@ -2694,7 +2694,7 @@ get_ocp1_message_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *da
     /* concat multiple PDUs into one protocol tree */
     while(another_pdu) {
 
-        unsigned pdu_size = tvb_get_uint32(tvb, offset + 3, ENC_BIG_ENDIAN) + 1;
+        unsigned pdu_size = tvb_get_ntohl(tvb, offset + 3) + 1;
         size += pdu_size;
 
         if (!(tvb_captured_length_remaining(tvb, offset + pdu_size) >= OCP1_FRAME_HEADER_LEN + 1) || pdu_size < OCP1_FRAME_HEADER_LEN - 1)
@@ -2730,7 +2730,7 @@ test_ocp1(tvbuff_t *tvb)
         return false;
 
     /* PDU size must be larger than header size (without SyncVal) */
-    if (tvb_get_uint32(tvb, 3, ENC_BIG_ENDIAN) < OCP1_FRAME_HEADER_LEN - 1)
+    if (tvb_get_ntohl(tvb, 3) < OCP1_FRAME_HEADER_LEN - 1)
         return false;
 
     /* SyncVal must be the first byte */
@@ -2738,7 +2738,7 @@ test_ocp1(tvbuff_t *tvb)
         return false;
 
     /* Protocol version must be 0x0001 */
-    if (tvb_get_uint16(tvb, 1, ENC_BIG_ENDIAN) != OCP1_PROTO_VER)
+    if (tvb_get_ntohs(tvb, 1) != OCP1_PROTO_VER)
         return false;
 
     /* PDU type can be 0x00-0x04 */
@@ -2752,7 +2752,7 @@ test_ocp1(tvbuff_t *tvb)
         *   for at least a header, then it smells like OCP.1, really...but don't iterate through every possible PDU
         *   (Header's PDU size field includes header and message length but excludes SyncVal (1 byte))
     */
-    unsigned header_pdu_size = tvb_get_uint32(tvb, 3, ENC_BIG_ENDIAN);
+    unsigned header_pdu_size = tvb_get_ntohl(tvb, 3);
     if (tvb_captured_length(tvb) > header_pdu_size + 1) {
         if (
             tvb_get_uint8(tvb, header_pdu_size + 1) != OCP1_SYNC_VAL &&

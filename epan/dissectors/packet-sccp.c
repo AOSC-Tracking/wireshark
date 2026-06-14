@@ -899,7 +899,7 @@ sccp_reassemble_fragments(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     fragment_len = tvb_get_uint8(tvb, length_offset);
     break;
   case POINTER_LENGTH_LONG:
-    fragment_len = tvb_get_uint16(tvb, length_offset, ENC_LITTLE_ENDIAN);
+    fragment_len = tvb_get_letohs(tvb, length_offset);
     break;
   default:
     ws_assert_not_reached();

@@ -899,7 +899,7 @@ dissect_sapms_property(tvbuff_t *tvb, proto_tree *tree, uint32_t offset){
 	proto_tree_add_item(tree, hf_sapms_property_client, tvb, offset, 40, ENC_ASCII);
 	offset+=40;
 
-	property_id = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+	property_id = tvb_get_ntohl(tvb, offset);
 	proto_tree_add_item(tree, hf_sapms_property_id, tvb, offset, 4, ENC_BIG_ENDIAN);
 	offset+=4;
 

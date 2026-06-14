@@ -700,7 +700,7 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     col_set_str(pinfo->cinfo, COL_PROTOCOL, "BT BR/EDR RF");
 
     if (tvb_captured_length(tvb) >= 21) {
-        flags = tvb_get_uint16(tvb, 20, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, 20);
     } else {
         flags = 0;
     }
@@ -750,7 +750,7 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     offset += 2;
 
     proto_tree_add_item(btbredr_rf_tree, hf_lower_address_part, tvb, offset, 4, ENC_LITTLE_ENDIAN);
-    lap = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) & 0xffffff;
+    lap = tvb_get_letohl(tvb, offset) & 0xffffff;
     offset += 4;
 
     if (!is_reserved_lap(lap)) {
@@ -789,7 +789,7 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     offset += 1;
 
     {
-        uint32_t hdr = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        uint32_t hdr = tvb_get_letohl(tvb, offset);
         bool have_uap = device_info || !!(flags & FLAGS_REFERENCE_UPPER_ADDRESS_PART_VALID);
         bool is_inquiry = is_reserved_lap(lap);
         bool is_inquiry_fhs = is_inquiry && (((hdr >> 3) & 0x0f) == 2);
@@ -821,9 +821,9 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
 
         proto_tree_add_item(header_tree, hf_packet_header_reserved, tvb, offset, 4, ENC_LITTLE_ENDIAN);
         proto_tree_add_item(header_tree, hf_packet_header_broken_lt_addr, tvb, offset, 4, ENC_LITTLE_ENDIAN);
-        ltaddr = (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 15) & 7;
-        arqn = (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 9) & 1;
-        seqn = (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 8) & 1;
+        ltaddr = (tvb_get_letohl(tvb, offset) >> 15) & 7;
+        arqn = (tvb_get_letohl(tvb, offset) >> 9) & 1;
+        seqn = (tvb_get_letohl(tvb, offset) >> 8) & 1;
 
         if (payload_and_transport == (TRANSPORT_SCO | PAYLOAD_BR)) {
             proto_tree_add_item(header_tree, hf_packet_header_broken_type_sco_br, tvb, offset, 4, ENC_LITTLE_ENDIAN);
@@ -886,9 +886,9 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
         header_tree = proto_item_add_subtree(header_item, ett_bluetooth_header);
 
         proto_tree_add_item(header_tree, hf_packet_header_lt_addr, tvb, offset, 4, ENC_LITTLE_ENDIAN);
-        ltaddr = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) & 7;
-        arqn = (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 8) & 1;
-        seqn = (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) >> 9) & 1;
+        ltaddr = tvb_get_letohl(tvb, offset) & 7;
+        arqn = (tvb_get_letohl(tvb, offset) >> 8) & 1;
+        seqn = (tvb_get_letohl(tvb, offset) >> 9) & 1;
 
         if (payload_and_transport == (TRANSPORT_SCO | PAYLOAD_BR)) {
             proto_tree_add_item(header_tree, hf_packet_header_type_sco_br, tvb, offset, 4, ENC_LITTLE_ENDIAN);
@@ -996,7 +996,7 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
     flags_item = proto_tree_add_item(btbredr_rf_tree, hf_flags, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     flags_tree = proto_item_add_subtree(flags_item, ett_flags);
 
-    flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    flags = tvb_get_letohs(tvb, offset);
 
     reserved_item = proto_tree_add_item(flags_tree, hf_flags_reserved_15_14, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     if (flags & 0xC000) {
@@ -1578,7 +1578,7 @@ dissect_btbredr_rf(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
                                else
                                    data_length = hdr;
                            } else if (data_header == 2) {
-                               uint16_t hdr = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                               uint16_t hdr = tvb_get_letohs(tvb, offset);
                                llid = hdr & 3;
                                hdr >>= 3;
                                hdr &= 0x3ff;
@@ -1859,7 +1859,7 @@ dissect_btbredr_fhs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *d
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_reserved, tvb, offset, 8, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_sr, tvb, offset, 8, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_sp, tvb, offset, 8, ENC_LITTLE_ENDIAN);
-    parity_lap_eir_sp_sr = tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN);
+    parity_lap_eir_sp_sr = tvb_get_letoh64(tvb, offset);
     lap = (parity_lap_eir_sp_sr >> 34) & 0xffffff;
     offset += 8;
     proto_tree_add_item_ret_uint8(btbredr_fhs_tree, hf_fhs_uap, tvb, offset, 1, ENC_LITTLE_ENDIAN, &uap);
@@ -1871,7 +1871,7 @@ dissect_btbredr_fhs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *d
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_ltaddr, tvb, offset, 4, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_clk, tvb, offset, 4, ENC_LITTLE_ENDIAN);
     proto_tree_add_item(btbredr_fhs_tree, hf_fhs_pagescanmode, tvb, offset, 4, ENC_LITTLE_ENDIAN);
-    ltaddr_clk_pgscan = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+    ltaddr_clk_pgscan = tvb_get_letohl(tvb, offset);
     offset += 4;
     ltaddr = ltaddr_clk_pgscan & 0x00000007;
 

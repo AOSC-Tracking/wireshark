@@ -248,12 +248,12 @@ test_mndp(tvbuff_t *tvb)
 		return false;
 	}
 	offset += 4;
-	type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	type = tvb_get_ntohs(tvb, offset);
 	if (type != 1) {
 		return false;
 	}
 	offset += 2;
-	length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	length = tvb_get_ntohs(tvb, offset);
 	if (length != 6) {
 		return false;
 	}

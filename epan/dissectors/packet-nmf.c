@@ -310,7 +310,7 @@ nmf_get_pdu_len(packet_info *pinfo, tvbuff_t *parent_tvb, int parent_offset, voi
 			return 0;
 		}
 
-		len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		len = tvb_get_letohl(tvb, offset);
 
 		needed = 4 + len;
 		return needed;
@@ -327,7 +327,7 @@ nmf_get_pdu_len(packet_info *pinfo, tvbuff_t *parent_tvb, int parent_offset, voi
 
 		offset += 3;
 
-		len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		len = tvb_get_ntohs(tvb, offset);
 
 		needed = 5 + len;
 		return needed;
@@ -441,7 +441,7 @@ dissect_nmf_pdu(tvbuff_t *tvb, packet_info *pinfo,
 		int ver_len;
 		gssapi_encrypt_info_t gssapi_encrypt;
 
-		len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+		len = tvb_get_letohl(tvb, offset);
 		proto_tree_add_item(tree, hf_nmf_negotiate_length,
 				    tvb, offset, 4, ENC_LITTLE_ENDIAN);
 		offset += 4;
@@ -538,7 +538,7 @@ dissect_nmf_pdu(tvbuff_t *tvb, packet_info *pinfo,
 
 		offset += 2;
 
-		len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+		len = tvb_get_ntohs(tvb, offset);
 		proto_tree_add_item(tree, hf_nmf_negotiate_length,
 				    tvb, offset, 2, ENC_BIG_ENDIAN);
 		offset += 2;

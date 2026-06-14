@@ -1653,7 +1653,7 @@ dissect_asam_cmp_data_msg_can(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
         NULL
     };
 
-    uint16_t can_flags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t can_flags = tvb_get_ntohs(tvb, offset);
     if (tx) {
         proto_tree_add_bitmask(tree, tvb, offset, hf_cmp_can_flags, ett_asam_cmp_payload_flags, asam_cmp_can_flags_tx, ENC_BIG_ENDIAN);
     } else {
@@ -1664,7 +1664,7 @@ dissect_asam_cmp_data_msg_can(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     proto_tree_add_item(tree, hf_cmp_can_reserved, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    uint32_t can_id_field = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t can_id_field = tvb_get_ntohl(tvb, offset);
     bool can_id_29bit = (can_id_field & CMP_CAN_ID_IDE) == CMP_CAN_ID_IDE;
     uint32_t can_id = 0;
     if (can_id_29bit) {
@@ -1804,7 +1804,7 @@ dissect_asam_cmp_data_msg_canfd(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
         NULL
     };
 
-    uint16_t canfd_flags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t canfd_flags = tvb_get_ntohs(tvb, offset);
     if (tx) {
         proto_tree_add_bitmask(tree, tvb, offset, hf_cmp_canfd_flags, ett_asam_cmp_payload_flags, asam_cmp_canfd_flags_tx, ENC_BIG_ENDIAN);
     } else {
@@ -1815,7 +1815,7 @@ dissect_asam_cmp_data_msg_canfd(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     proto_tree_add_item(tree, hf_cmp_canfd_reserved, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    uint32_t can_id_field = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t can_id_field = tvb_get_ntohl(tvb, offset);
     bool can_id_29bit = (can_id_field & CMP_CANFD_ID_IDE) == CMP_CANFD_ID_IDE;
     uint32_t can_id = 0;
     if (can_id_29bit) {
@@ -1981,7 +1981,7 @@ dissect_asam_cmp_data_msg_flexray(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
         NULL
     };
 
-    uint16_t flags = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t flags = tvb_get_ntohs(tvb, offset);
     if (tx) {
         proto_tree_add_bitmask(tree, tvb, offset, hf_cmp_flexray_flags, ett_asam_cmp_payload_flags, asam_cmp_flexray_flags_tx, ENC_BIG_ENDIAN);
     } else {
@@ -2917,7 +2917,7 @@ dissect_asam_cmp_data_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *root_tr
     asam_cmp_data_msg_header_tree = proto_item_add_subtree(ti_msg_header, ett_asam_cmp_header);
     proto_item_append_text(ti_msg_header, " %s", "- Data Message");
 
-    uint64_t ns = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    uint64_t ns = tvb_get_ntoh64(tvb, offset);
     nstime_t timestamp = { .secs = (time_t)(ns / 1000000000), .nsecs = (int)(ns % 1000000000) };
 
     ti = proto_tree_add_time(asam_cmp_data_msg_header_tree, hf_cmp_msg_timestamp, tvb, offset, 8, &timestamp);
@@ -3009,7 +3009,7 @@ dissect_asam_cmp_ctrl_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
     asam_cmp_ctrl_msg_header_tree = proto_item_add_subtree(ti_msg_header, ett_asam_cmp_header);
     proto_item_append_text(ti_msg_header, " %s", "- Control Message");
 
-    uint64_t ns = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    uint64_t ns = tvb_get_ntoh64(tvb, offset);
     nstime_t timestamp = { .secs = (time_t)(ns / 1000000000), .nsecs = (int)(ns % 1000000000) };
 
     ti = proto_tree_add_time(asam_cmp_ctrl_msg_header_tree, hf_cmp_msg_timestamp, tvb, offset, 8, &timestamp);
@@ -3293,7 +3293,7 @@ dissect_asam_cmp_status_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     asam_cmp_status_msg_header_tree = proto_item_add_subtree(ti_msg_header, ett_asam_cmp_header);
     proto_item_append_text(ti_msg_header, " %s", "- Status Message");
 
-    uint64_t ns = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    uint64_t ns = tvb_get_ntoh64(tvb, offset);
     nstime_t timestamp = { .secs = (time_t)(ns / 1000000000), .nsecs = (int)(ns % 1000000000) };
 
     ti = proto_tree_add_time(asam_cmp_status_msg_header_tree, hf_cmp_msg_timestamp, tvb, offset, 8, &timestamp);
@@ -3583,7 +3583,7 @@ dissect_asam_cmp_vendor_msg(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *t
     asam_cmp_vendor_msg_header_tree = proto_item_add_subtree(ti_msg_header, ett_asam_cmp_header);
     proto_item_append_text(ti_msg_header, " %s", "- Vendor-Defined Message");
 
-    uint64_t ns = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    uint64_t ns = tvb_get_ntoh64(tvb, offset);
     nstime_t timestamp = { .secs = (time_t)(ns / 1000000000), .nsecs = (int)(ns % 1000000000) };
 
     ti = proto_tree_add_time(asam_cmp_vendor_msg_header_tree, hf_cmp_msg_timestamp, tvb, offset, 8, &timestamp);

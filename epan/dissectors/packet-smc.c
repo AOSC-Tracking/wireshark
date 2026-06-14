@@ -1002,7 +1002,7 @@ dissect_smc_decline(tvbuff_t *tvb, proto_tree *tree)
 	offset = CLC_MSG_START_OFFSET;
 	proto_tree_add_item(tree, hf_smc_length, tvb, offset,
 		LENGTH_BYTE_LEN, ENC_BIG_ENDIAN);
-	smc_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	smc_length = tvb_get_ntohs(tvb, offset);
 	offset += LENGTH_BYTE_LEN;
 
 	decline_flag_item = proto_tree_add_item(tree, hf_smc_decline_flags, tvb, offset,
@@ -1133,7 +1133,7 @@ dissect_smcr_add_link(tvbuff_t *tvb, proto_tree *tree, bool is_smc_v2)
 	proto_tree_add_item(tree, hf_smc_reserved, tvb, offset, 8, ENC_NA);
 	offset += 8; /* reserved */
 	proto_tree_add_item(tree, hf_smcr_add_link_rkey_count, tvb, offset, 2, ENC_BIG_ENDIAN);
-	rkey_count = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+	rkey_count = tvb_get_ntohs(tvb, offset);
 	offset += 2;
 	while (rkey_count > 0) {
 		proto_tree_add_item(tree, hf_smcr_add_link_rkey, tvb, offset, RKEY_LEN, ENC_BIG_ENDIAN);
@@ -1581,7 +1581,7 @@ dissect_smcr_infiniband(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, voi
 		col_set_str(pinfo->cinfo, COL_PROTOCOL, "SMC-R");
 		col_append_str(pinfo->cinfo, COL_INFO, "[SMC-R] ");
 	} else {
-		msg_len = tvb_get_uint16(tvb, LLC_LEN_OFFSET, ENC_BIG_ENDIAN);
+		msg_len = tvb_get_ntohs(tvb, LLC_LEN_OFFSET);
 		col_set_str(pinfo->cinfo, COL_PROTOCOL, "SMC-Rv2");
 		col_append_str(pinfo->cinfo, COL_INFO, "[SMC-Rv2] ");
 	}
@@ -1728,7 +1728,7 @@ dissect_smcr_infiniband_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
 	if (v1_check)
 		msg_len = tvb_get_uint8(tvb, LLC_LEN_OFFSET);
 	else
-		msg_len = tvb_get_uint16(tvb, LLC_LEN_OFFSET, ENC_BIG_ENDIAN);
+		msg_len = tvb_get_ntohs(tvb, LLC_LEN_OFFSET);
 	if (msg_len != tvb_reported_length_remaining(tvb, LLC_CMD_OFFSET))
 		return false;
 

@@ -532,7 +532,7 @@ dissect_esmc_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *treex)
                         offset += 1;
 
                         /* Reserved */
-                        reserved = tvb_get_uint40(tvb, offset, ENC_BIG_ENDIAN);
+                        reserved = tvb_get_ntoh40(tvb, offset);
                         item_c = proto_tree_add_item(tree_b, hf_esmc_tlv_ext_ql_reserved, tvb, offset, 5, ENC_BIG_ENDIAN);
                         if (reserved != 0x0)
                         {

@@ -1423,7 +1423,7 @@ dissect_periodic_sync_ind(tvbuff_t *tvb, proto_tree *btle_tree, int offset, pack
     offset += 2;
 
     /* Sync Info */
-    sf = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    sf = tvb_get_letohs(tvb, offset);
 
     item = proto_tree_add_item_ret_uint(btle_tree, hf_control_sync_info_offset, tvb, offset, 2, ENC_LITTLE_ENDIAN, &sync_offset);
     proto_tree_add_item(btle_tree, hf_control_sync_info_offset_units, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -2527,7 +2527,7 @@ dissect_ad_eir(tvbuff_t *tvb, uint32_t interface_id, uint32_t adapter_id, uint32
             break;
         opcode = tvb_get_uint8(tvb, offset);
         if (opcode == 0x2c && length >= 34) {
-            unsigned seed_access_address = tvb_get_uint32(tvb, offset + 14, ENC_LITTLE_ENDIAN);
+            unsigned seed_access_address = tvb_get_letohl(tvb, offset + 14);
             uint32_t trunc_seed_access_address = seed_access_address & 0x0041ffff;
             broadcastiso_connection_info_t *nconnection_info;
             wmem_tree_key_t key[5];
@@ -3139,7 +3139,7 @@ dissect_btle_adv(tvbuff_t *tvb,
             if (!pinfo->fd->visited) {
                 connection_parameter_info_t *connection_parameter_info;
 
-                connection_access_address = tvb_get_uint32(tvb, offset + 9, ENC_LITTLE_ENDIAN);
+                connection_access_address = tvb_get_letohl(tvb, offset + 9);
 
                 key[0].length = 1;
                 key[0].key = &interface_id;
@@ -3174,7 +3174,7 @@ dissect_btle_adv(tvbuff_t *tvb,
                 wmem_tree_insert32_array(connection_parameter_info_tree, key, connection_parameter_info);
             }
 
-            sf = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            sf = tvb_get_letohs(tvb, offset);
 
             item = proto_tree_add_item_ret_uint(sync_info_tree, hf_extended_advertising_sync_info_offset, tvb, offset, 2, ENC_LITTLE_ENDIAN, &sync_offset);
             proto_tree_add_item(sync_info_tree, hf_extended_advertising_sync_info_offset_units, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -4733,7 +4733,7 @@ dissect_btle_acl(tvbuff_t *tvb,
             if (!pinfo->fd->visited) {
                 connectediso_connection_info_t *nconnection_info;
 
-                connection_access_address = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+                connection_access_address = tvb_get_letohl(tvb, offset);
 
                 key[0].length = 1;
                 key[0].key = &interface_id;

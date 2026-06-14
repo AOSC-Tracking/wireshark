@@ -334,7 +334,7 @@ static const value_string gssenc_response_vals[] = {
 static void
 dissect_pg_epoch(tvbuff_t *tvb, int n, proto_tree *tree, int hfindex)
 {
-    uint64_t system_clock = tvb_get_uint64(tvb, n, ENC_BIG_ENDIAN);
+    uint64_t system_clock = tvb_get_ntoh64(tvb, n);
     /* PostgreSQL epoch starts at 2000-01-01, which translates to a timestamp of 946681200 */
     nstime_t system_time = NSTIME_INIT_SECS_USECS(system_clock / 1000000 + 946681200, system_clock % 1000000);
     proto_tree_add_time(tree, hfindex, tvb, n, 8, &system_time);
@@ -345,7 +345,7 @@ get_tuple_data_length(tvbuff_t *tvb, int start)
 {
     int number_columns;
     int n = start;
-    number_columns = tvb_get_uint16(tvb, n, ENC_BIG_ENDIAN);
+    number_columns = tvb_get_ntohs(tvb, n);
     n += 2;
     for (int i = 0; i < number_columns; i++) {
         unsigned char tuple_type;

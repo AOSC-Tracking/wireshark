@@ -1575,8 +1575,8 @@ static int dissect_routing6_crh(tvbuff_t* tvb, packet_info* pinfo, proto_tree* t
             tvb, offset + (octets_per_sid * segments_left), octets_per_sid, ENC_BIG_ENDIAN);
         proto_item_set_generated(current_sid_item);
     }
-    sid = is_crh16 ? tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN)
-                   : tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    sid = is_crh16 ? tvb_get_ntohs(tvb, offset)
+                   : tvb_get_ntohl(tvb, offset);
     proto_tree* segment_ids
         = proto_tree_add_subtree(tree, tvb, 0, -1, 0, NULL, "Segment Identifiers");
     for (unsigned i = 0; i < sid_count && sid; i++) {
@@ -1588,8 +1588,8 @@ static int dissect_routing6_crh(tvbuff_t* tvb, packet_info* pinfo, proto_tree* t
                 octets_per_sid, sid, "SID[%d] = %d", i, sid);
         }
         offset += octets_per_sid;
-        sid = is_crh16 ? tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN)
-                       : tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        sid = is_crh16 ? tvb_get_ntohs(tvb, offset)
+                       : tvb_get_ntohl(tvb, offset);
     }
 
     return tvb_captured_length(tvb);
@@ -3154,7 +3154,7 @@ ipv6_get_jumbo_plen(tvbuff_t *tvb, int offset)
         opt_len = tvb_get_uint8(tvb, offset);
         offset += 1;
         if (opt_type == IP6OPT_JUMBO && opt_len == 4) {
-            jumbo_plen = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            jumbo_plen = tvb_get_ntohl(tvb, offset);
             if (jumbo_plen > UINT16_MAX) {
                 return jumbo_plen;
             }
@@ -3677,7 +3677,7 @@ dissect_ipv6(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
     proto_tree_add_item_ret_uint(ipv6_tree, hf_ipv6_flow, tvb,
                         offset + IP6H_CTL_FLOW + 1, 3, ENC_BIG_ENDIAN, &ip6_flow);
 
-    ip6_plen = tvb_get_uint16(tvb, offset + IP6H_CTL_PLEN, ENC_BIG_ENDIAN);
+    ip6_plen = tvb_get_ntohs(tvb, offset + IP6H_CTL_PLEN);
 
     ip6_nxt = tvb_get_uint8(tvb, offset + IP6H_CTL_NXT);
 

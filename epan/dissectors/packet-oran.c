@@ -1980,7 +1980,7 @@ addPcOrRtcid(tvbuff_t *tvb, proto_tree *tree, int *offset, int hf, uint16_t *eAx
     unsigned bit_offset = *offset * 8;
 
     /* N.B. For sequence analysis / tapping, just interpret these 2 bytes as eAxC ID... */
-    *eAxC = tvb_get_uint16(tvb, *offset, ENC_BIG_ENDIAN);
+    *eAxC = tvb_get_ntohs(tvb, *offset);
 
     /* DU Port ID */
     proto_tree_add_bits_ret_val(oran_pcid_tree, hf_oran_du_port_id, tvb, bit_offset, pref_du_port_id_bits, &duPortId, ENC_BIG_ENDIAN);

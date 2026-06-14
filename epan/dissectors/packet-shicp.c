@@ -154,7 +154,7 @@ test_shicp(packet_info* pinfo, tvbuff_t* tvb, int offset, void* data _U_)
     }
 
     /* Check that the header tag starts with 0xABC0. */
-    if ((tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & 0xFFF8) != 0xABC0) {
+    if ((tvb_get_letohs(tvb, offset) & 0xFFF8) != 0xABC0) {
         return false;
     }
 
@@ -215,7 +215,7 @@ dissect_shicp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     offset += SHICP_FLAGS_SIZE;
     proto_tree_add_item_ret_uint(shicp_tree, hf_shicp_msgtype, tvb, offset, SHICP_MSG_TYPE_SIZE, ENC_LITTLE_ENDIAN, &msgtype_value);
     offset += SHICP_MSG_TYPE_SIZE;
-    payload_length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    payload_length = tvb_get_letohs(tvb, offset);
     offset += 1;
     if (flags_value & SHICP_ERROR_FLAG) {
         proto_item_set_text(flags_pi,

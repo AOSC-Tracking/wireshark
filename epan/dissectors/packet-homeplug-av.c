@@ -4925,7 +4925,7 @@ dissect_homeplug_av_gp_cm_slac_match_req(ptvcursor_t *cursor) {
     sectype = tvb_get_uint8(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
     ptvcursor_add(cursor, hf_homeplug_av_gp_cm_slac_match_sectype, 1, ENC_NA);
 
-    /* length = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor), ENC_LITTLE_ENDIAN); */
+    /* length = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor)); */
     ptvcursor_add(cursor, hf_homeplug_av_gp_cm_slac_match_length, 2, ENC_LITTLE_ENDIAN);
 
     if (sectype == HOMEPLUG_AV_GP_SECURITY_TYPE_PUBLIC_KEY) {
@@ -4956,7 +4956,7 @@ dissect_homeplug_av_gp_cm_slac_match_cnf(ptvcursor_t *cursor) {
     sectype = tvb_get_uint8(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
     ptvcursor_add(cursor, hf_homeplug_av_gp_cm_slac_match_sectype, 1, ENC_NA);
 
-    //length = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor), ENC_LITTLE_ENDIAN);
+    //length = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
     ptvcursor_add(cursor, hf_homeplug_av_gp_cm_slac_match_length, 2, ENC_LITTLE_ENDIAN);
 
     if (sectype == HOMEPLUG_AV_GP_SECURITY_TYPE_PUBLIC_KEY) {
@@ -4986,7 +4986,7 @@ dissect_homeplug_av_gp_cm_slac_user_data(ptvcursor_t *cursor) {
 
     for (;;) {
         /* Get Length and Type from TLV Header */
-        TypeLen = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor),ENC_LITTLE_ENDIAN);
+        TypeLen = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
         Length = TypeLen & HOMEPLUG_AV_GP_CM_SLAC_USER_DATA_TLV_LENGTH_MASK;
         Type = TypeLen & HOMEPLUG_AV_GP_CM_SLAC_USER_DATA_TLV_TYPE_MASK;
         /* If type and length is null_type - don't add anything and exit */
@@ -5067,7 +5067,7 @@ dissect_homeplug_av_st_iotecha_stp_discover_tlv(ptvcursor_t *cursor) {
 
     for (;;) {
         /* Get Length and Type from TLV Header */
-        TypeLen = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor),ENC_LITTLE_ENDIAN);
+        TypeLen = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
         Length = TypeLen & HOMEPLUG_AV_ST_IOTECHA_STP_DISCOVER_TLV_LENGTH_MASK;
         Type = TypeLen & HOMEPLUG_AV_ST_IOTECHA_STP_DISCOVER_TLV_TYPE_MASK;
         /* If type is null_type - don't add anything and exit */
@@ -5107,7 +5107,7 @@ dissect_homeplug_av_st_iotecha_stp_get_bss_tlv(ptvcursor_t *cursor, uint8_t coun
                 while (Type != HOMEPLUG_AV_ST_IOTECHA_STP_GET_BSS_TYPE_END_BSS) {
                     Type = tvb_get_uint8(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
                     it = ptvcursor_add(cursor, hf_homeplug_av_st_iotecha_bss_type, 1, ENC_NA);
-                    Length = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor), ENC_LITTLE_ENDIAN);
+                    Length = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
                     /* If no data - skip fields */
                     if (Length) {
                         proto_item_append_text(it," Length: %d",Length);
@@ -5319,7 +5319,7 @@ dissect_homeplug_av_st_iotecha_stp_mfct_update_stage_req(ptvcursor_t *cursor) {
     ptvcursor_add(cursor, hf_homeplug_av_st_iotecha_mfct_total_length, 2, ENC_LITTLE_ENDIAN);
     ptvcursor_add(cursor, hf_homeplug_av_st_iotecha_mfct_offset, 2, ENC_LITTLE_ENDIAN);
 
-    Length = tvb_get_uint16(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor),ENC_LITTLE_ENDIAN);
+    Length = tvb_get_letohs(ptvcursor_tvbuff(cursor),ptvcursor_current_offset(cursor));
     ptvcursor_add(cursor, hf_homeplug_av_st_iotecha_mfct_length, 2, ENC_LITTLE_ENDIAN);
     ptvcursor_add(cursor, hf_homeplug_av_st_iotecha_mfct_data, Length, ENC_NA);
 }

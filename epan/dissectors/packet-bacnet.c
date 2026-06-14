@@ -431,7 +431,7 @@ bacnet_dissect_sec_wrapper(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tr
 
 			/* extra authentication data present if authentication mechanism != 0 */
 			if (bacnet_dlen != 0) {
-				bacnet_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+				bacnet_len = tvb_get_ntohs(tvb, offset);
 				proto_tree_add_item(tree, hf_bacnet_wrapper_auth_len,
 					tvb, offset, 2, ENC_BIG_ENDIAN);
 				offset += 2;
@@ -741,7 +741,7 @@ dissect_bacnet_npdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int off
 				return tvb_captured_length(tvb);
 			}
 			/* get payload length */
-			bacnet_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+			bacnet_len = tvb_get_ntohs(tvb, offset);
 			proto_tree_add_item(tree, hf_bacnet_security_msg_len,
 				tvb, offset, 2, ENC_BIG_ENDIAN);
 			offset += 2;

@@ -936,7 +936,7 @@ static int decode_wisun_phr_type(tvbuff_t *tvb, unsigned offset, uint8_t phr_len
   if (phr_len == 2)
   {
     /* If PHR length is 2, PHR is either SUN FSK or WISUN FSK MS based on Mode Switch bit*/
-    uint16_t phr = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint16_t phr = tvb_get_letohs(tvb, offset);
     if ((phr & 0x01) && (ota_payload_len == phr_len))
     {
       phr_type = PHR_WISUN_FSK_MS;
@@ -948,7 +948,7 @@ static int decode_wisun_phr_type(tvbuff_t *tvb, unsigned offset, uint8_t phr_len
   }
   if ((phr_len == 4) && (phy_mode_id >= 0x20))
   {
-    uint32_t phr = tvb_get_uint24(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+    uint32_t phr = tvb_get_letoh24(tvb, offset + 1);
     uint16_t frame_length = (uint16_t)((phr & 0x0001FFC0) >> 6);
     frame_length = reverse_bits_uint16(frame_length) >> 5;
     if ((ota_payload_len) == frame_length)

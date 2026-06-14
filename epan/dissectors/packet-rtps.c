@@ -5461,7 +5461,7 @@ static int rtps_util_add_locator_t(proto_tree *tree, packet_info *pinfo, tvbuff_
         expert_add_info(pinfo, ti, &ei_rtps_locator_port);
       ip_kind = tvb_get_uint16(tvb, offset+16, encoding);
       if (ip_kind == 0xFFFF) { /* IPv4 format */
-        uint16_t public_address_port = tvb_get_uint16(tvb, offset + 18, ENC_BIG_ENDIAN);
+        uint16_t public_address_port = tvb_get_ntohs(tvb, offset + 18);
         proto_tree_add_item(locator_tree, hf_rtps_locator_public_address_port,
                 tvb, offset+18, 2, ENC_BIG_ENDIAN);
         proto_tree_add_item(locator_tree, hf_rtps_locator_ipv4, tvb, offset+20,
@@ -7882,7 +7882,7 @@ static int rtps_util_add_xcdr2_enhanced_mutable_header(proto_tree* tree,
    */
 
   LONG_ALIGN(offset);
-  const uint32_t header = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t header = tvb_get_letohl(tvb, offset);
 
   if (enable_debug_info)
   {
@@ -7916,7 +7916,7 @@ static int rtps_util_add_xcdr2_enhanced_mutable_header(proto_tree* tree,
     /* LC == 4 has an additional 32-bit length after NEXTINT */
     if (enable_debug_info)
     {
-      const uint32_t len4 = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+      const uint32_t len4 = tvb_get_letohl(tvb, offset);
       proto_tree_add_uint_format_value(tree, hf_rtps_xcdr2_nextint, tvb, offset, 4,
         len4, "length (LC=4): %u", len4);
     }
@@ -8058,7 +8058,7 @@ static int rtps_util_add_type_id_v2(proto_tree *tree, packet_info *pinfo,
     /* array_bound_seq (sequence of SBound, 1 byte each) */
     {
       LONG_ALIGN(offset);
-      const uint32_t bound_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+      const uint32_t bound_seq_len = tvb_get_letohl(tvb, offset);
       proto_tree* arr_tree = proto_tree_add_subtree_format(ti_tree, tvb, offset,
         4 + bound_seq_len, ett_rtps_type_bound_seq, NULL, "Array Bounds [%u]",
         bound_seq_len);
@@ -8092,7 +8092,7 @@ static int rtps_util_add_type_id_v2(proto_tree *tree, packet_info *pinfo,
     /* array_bound_seq (sequence of LBound, 4 bytes each) */
     {
       LONG_ALIGN(offset);
-      const uint32_t bound_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+      const uint32_t bound_seq_len = tvb_get_letohl(tvb, offset);
       proto_tree* arr_tree = proto_tree_add_subtree_format(ti_tree, tvb, offset,
         4 + (bound_seq_len * 4), ett_rtps_type_bound_seq, NULL, "Array Bounds [%u]",
         bound_seq_len);
@@ -8391,8 +8391,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_UINT16:
     {
       SHORT_ALIGN(offset);
-      const uint16_t uint16_value = tvb_get_uint16(tvb, offset,
-        ENC_LITTLE_ENDIAN);
+      const uint16_t uint16_value = tvb_get_letohs(tvb, offset);
       proto_tree_add_uint_format(tree, hf_rtps_dissection_uint16,
         tvb, offset, sizeof(uint16_t), uint16_value, "%s: %u", label_prefix,
         uint16_value);
@@ -8412,8 +8411,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_UINT32:
     {
       LONG_ALIGN(offset);
-      const uint32_t uint32_value = tvb_get_uint32(tvb, offset,
-        ENC_LITTLE_ENDIAN);
+      const uint32_t uint32_value = tvb_get_letohl(tvb, offset);
       proto_tree_add_uint_format(tree, hf_rtps_dissection_uint32,
         tvb, offset, sizeof(uint32_t), uint32_value, "%s: %u", label_prefix,
         uint32_value);
@@ -8433,8 +8431,7 @@ static int rtps_util_dissect_annotation_parameter_value(
   case TK_UINT64:
     {
       LONG_ALIGN(offset);
-      const uint64_t uint64_value = tvb_get_uint64(tvb, offset,
-        ENC_LITTLE_ENDIAN);
+      const uint64_t uint64_value = tvb_get_letoh64(tvb, offset);
       proto_tree_add_uint64_format(tree, hf_rtps_dissection_uint64,
         tvb, offset, sizeof(uint64_t), uint64_value, "%s: %" PRIu64, label_prefix,
         uint64_value);
@@ -8522,7 +8519,7 @@ static int rtps_util_dissect_applied_builtin_member_annotations(
    * Peek object size before consuming the header (assumed LE here; consider
    * using encapsulation endianness)
    */
-  const uint32_t objectSize = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t objectSize = tvb_get_letohl(tvb, offset);
 
   /*
    * Consume the XCDR2 delimited header, which should also account for the size
@@ -8712,7 +8709,7 @@ static int rtps_util_add_type_object_v2_struct(proto_tree *tree,
   offset = rtps_util_add_xcdr2_delimited_header(structure_tree, tvb, offset);
 
   /* CompleteStructMemberSeq/MinimalStructMemberSeq member_seq */
-  const uint32_t member_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t member_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   if (member_seq_len > 0)
@@ -8869,7 +8866,7 @@ static int rtps_util_add_type_object_v2_union(proto_tree* tree,
   offset = rtps_util_add_xcdr2_delimited_header(union_tree, tvb, offset);
 
   /* CompleteUnionMemberSeq/MinimalUnionMemberSeq member_seq */
-  const uint32_t member_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t member_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   if (member_seq_len > 0)
@@ -8930,7 +8927,7 @@ static int rtps_util_add_type_object_v2_union(proto_tree* tree,
 
       /* UnionCaseLabelSeq label_seq sequence<long> */
       LONG_ALIGN(offset);
-      const uint32_t union_label_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+      const uint32_t union_label_seq_len = tvb_get_letohl(tvb, offset);
       offset += 4;
 
       if (union_label_seq_len > 0)
@@ -9021,7 +9018,7 @@ static int rtps_util_add_type_object_v2_enum(proto_tree *tree, tvbuff_t *tvb,
   offset = rtps_util_add_xcdr2_delimited_header(enum_tree, tvb, offset);
 
   /* CompleteEnumeratedLiteralSeq/MinimalEnumeratedLiteralSeq literal_seq */
-  const uint32_t literal_seq_len = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t literal_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
   if (literal_seq_len > 0)
   {
@@ -9229,8 +9226,7 @@ static int rtps_util_add_type_id_w_dependencies(proto_tree* tree,
   /* Delimited header */
   offset = rtps_util_add_xcdr2_delimited_header(typeid_deps_tree, tvb, offset);
 
-  const uint32_t dependent_typeid_seq_len = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t dependent_typeid_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   /* sequence<TypeIdentifierWithSize> dependent_typeids */
@@ -9358,8 +9354,7 @@ static int rtps_util_dissect_get_type_dependencies_out(proto_tree* tree,
   offset = rtps_util_add_xcdr2_delimited_header(tree, tvb, offset);
 
   /* reply header - discriminator - always 0 - DDS_RETCODE_OK*/
-  uint32_t type_lookup_result_discriminator = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  uint32_t type_lookup_result_discriminator = tvb_get_letohl(tvb, offset);
   proto_tree_add_uint(tree, hf_rtps_type_deps_result, tvb, offset, 4,
     type_lookup_result_discriminator);
   offset += 4;
@@ -9373,8 +9368,7 @@ static int rtps_util_dissect_get_type_dependencies_out(proto_tree* tree,
   offset = rtps_util_add_xcdr2_enhanced_mutable_header(
     tree, tvb, offset);
 
-  uint32_t dependent_typeids_seq_len = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  uint32_t dependent_typeids_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   /* sequence<TypeIdentifierWithSize> dependent_typeids */
@@ -9428,8 +9422,7 @@ static int rtps_util_dissect_get_types_out(proto_tree* tree, packet_info* pinfo,
   offset = rtps_util_add_xcdr2_delimited_header(tree, tvb, offset);
 
   /* reply header - discriminator - always 0 */
-  const uint32_t type_lookup_result_discriminator = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t type_lookup_result_discriminator = tvb_get_letohl(tvb, offset);
   proto_tree_add_uint(tree, hf_rtps_type_deps_result, tvb, offset, 4,
     type_lookup_result_discriminator);
   offset += 4;
@@ -9443,8 +9436,7 @@ static int rtps_util_dissect_get_types_out(proto_tree* tree, packet_info* pinfo,
   offset = rtps_util_add_xcdr2_enhanced_mutable_header(tree, tvb, offset);
 
   /* sequence<TypeIdentifierTypeObjectPair> types */
-  const uint32_t ti_to_pair_seq_len = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t ti_to_pair_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   if (ti_to_pair_seq_len == 0)
@@ -9486,8 +9478,7 @@ static int rtps_util_dissect_get_types_out(proto_tree* tree, packet_info* pinfo,
   /* Enhanced Mutable Header for complete_to_minimal */
   offset = rtps_util_add_xcdr2_enhanced_mutable_header(tree, tvb, offset);
 
-  const uint32_t complete_minimal_seq_len = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t complete_minimal_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   /* sequence<TypeIdentifierPair> complete_to_minimal */
@@ -9628,7 +9619,7 @@ static void rtps_util_dissect_type_lookup_reply(proto_tree* tree,
   offset = rtps_util_add_xcdr2_delimited_header(type_lookup_reply_data_tree, tvb, offset);
 
   /* reply header - reply type GET_TYPES or GET_TYPE_DEPENDENCIES */
-  const uint32_t reply_discriminator = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+  const uint32_t reply_discriminator = tvb_get_letohl(tvb, offset);
   proto_tree_add_item(type_lookup_reply_data_tree,
     hf_rtps_type_lookup_reply_discriminator, tvb, offset, 4, ENC_LITTLE_ENDIAN);
   offset += 4;
@@ -9715,8 +9706,7 @@ static void rtps_util_dissect_type_lookup_request(proto_tree* tree,
     tvb, offset);
 
   /* request_type discriminator - GET_TYPES or GET_TYPE_DEPENDENCIES */
-  const uint32_t request_type_discriminator = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t request_type_discriminator = tvb_get_letohl(tvb, offset);
   proto_tree_add_item(type_lookup_request_data_tree,
     hf_rtps_type_lookup_request_discriminator, tvb, offset, 4, ENC_LITTLE_ENDIAN);
   offset += 4;
@@ -9734,8 +9724,7 @@ static void rtps_util_dissect_type_lookup_request(proto_tree* tree,
     type_lookup_request_data_tree, tvb, offset);
 
   /* long type_ids sequence length */
-  const uint32_t requested_typeid_seq_len = tvb_get_uint32(tvb, offset,
-    ENC_LITTLE_ENDIAN);
+  const uint32_t requested_typeid_seq_len = tvb_get_letohl(tvb, offset);
   offset += 4;
 
   /* sequence<TypeIdentifier> type_ids */
@@ -14736,7 +14725,7 @@ static void dissect_HEADER_EXTENSION(tvbuff_t* tvb, packet_info* pinfo, uint8_t 
         switch (checksum_type) {
           case RTPS_HE_CHECKSUM_CRC32:
             /* Checksum is always big endian */
-            he_checksum.crc32c = tvb_get_uint32(he_tvb, offset, ENC_BIG_ENDIAN);
+            he_checksum.crc32c = tvb_get_ntohl(he_tvb, offset);
             calculated_checksum.crc32c = crc32c_calculate_no_swap(
                 tvb_zero_checksum,
                 rtps_root->tvb_len,
@@ -17342,10 +17331,9 @@ static int rtps_util_look_for_secure_tag(
 
   while (tvb_remaining_len > 4) {
     submessage_id = tvb_get_uint8(tvb, submessage_offset);
-    submessage_len = tvb_get_uint16(
+    submessage_len = tvb_get_letohs(
         tvb,
-        submessage_offset + 2,
-        ENC_LITTLE_ENDIAN);
+        submessage_offset + 2);
     tvb_remaining_len -= submessage_len;
     if (submessage_id == SUBMESSAGE_SRTPS_POSTFIX
         || submessage_id == SUBMESSAGE_SEC_POSTFIX) {

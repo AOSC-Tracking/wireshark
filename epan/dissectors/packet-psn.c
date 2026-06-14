@@ -204,7 +204,7 @@ static proto_tree* dissect_psn_chunk_header(tvbuff_t *tvb, proto_tree *tree, pro
     proto_tree_add_item_ret_uint(chunk_tree, hf_chunk_id, tvb, *offset, 2, ENC_LITTLE_ENDIAN, chunk_id);
     *offset+=2;
 
-    *chunk_data_len = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN) & 0x7FFF;
+    *chunk_data_len = tvb_get_letohs(tvb, *offset) & 0x7FFF;
     proto_item_set_len(*ti, (*chunk_data_len)+4);
     proto_tree_add_bitmask_with_flags(chunk_tree, tvb, *offset, hf_psn_chunk_data_field, ett_psn_chunk_data_field, chunk_data_fields, ENC_LITTLE_ENDIAN, BMT_NO_FLAGS);
     *offset+=2;
@@ -516,7 +516,7 @@ dissect_psn(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
         return 0;
     }
 
-    uint16_t chunk_id = tvb_get_uint16(tvb, 0, ENC_LITTLE_ENDIAN);
+    uint16_t chunk_id = tvb_get_letohs(tvb, 0);
     if (try_val_to_str(chunk_id, psn_base_chunk_id_names) == NULL) {
         return 0;
     }
@@ -536,7 +536,7 @@ dissect_psn(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
             proto_tree_add_item(psn_tree, hf_psn_base_chunk_id, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset+=2;
 
-            uint16_t chunk_data_len = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & 0x7FFF;
+            uint16_t chunk_data_len = tvb_get_letohs(tvb, offset) & 0x7FFF;
             proto_item_set_len(ti, chunk_data_len+4);
             proto_tree_add_bitmask_with_flags(psn_tree, tvb, offset, hf_psn_chunk_data_field, ett_psn_chunk_data_field, chunk_data_fields, ENC_LITTLE_ENDIAN, BMT_NO_FLAGS);
             offset+=2;

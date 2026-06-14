@@ -296,7 +296,7 @@ dissect_rdp_rail(tvbuff_t *tvb _U_, packet_info *pinfo, proto_tree *parent_tree 
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "RAIL");
 	col_clear(pinfo->cinfo, COL_INFO);
 
-	pduLength = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+	pduLength = tvb_get_letohs(tvb, offset + 2);
 	item = proto_tree_add_item(parent_tree, proto_rdp_rail, tvb, offset, pduLength, ENC_NA);
 	tree = proto_item_add_subtree(item, ett_rdp_rail);
 

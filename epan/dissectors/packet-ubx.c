@@ -1075,7 +1075,7 @@ static int dissect_ubx(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void
     col_set_str(pinfo->cinfo, COL_PROTOCOL, "UBX");
     col_clear(pinfo->cinfo, COL_INFO);
 
-    payload_len = tvb_get_uint16(tvb, 4, ENC_LITTLE_ENDIAN);
+    payload_len = tvb_get_letohs(tvb, 4);
 
     proto_item *ti = proto_tree_add_item(tree, proto_ubx, tvb, 0,
             UBX_HEADER_SIZE + payload_len + UBX_CHKSUM_SIZE, ENC_NA);
@@ -1665,7 +1665,7 @@ static int dissect_ubx_nav_sat(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     for (unsigned i = 0; i < num_svs; i++) {
         const uint8_t gnss_id = tvb_get_uint8(tvb, 8 + 12 * i);
         const uint8_t sv_id = tvb_get_uint8(tvb, 9 + 12 * i);
-        const uint32_t used = (tvb_get_uint32(tvb, 16 + 12 * i, ENC_LITTLE_ENDIAN) & 0x0008) >> 3;
+        const uint32_t used = (tvb_get_letohl(tvb, 16 + 12 * i) & 0x0008) >> 3;
 
         proto_tree *sv_info_tree = proto_tree_add_subtree_format(ubx_nav_sat_tree,
                 tvb, 8 + 12 * i, 12, ett_ubx_nav_sat_sv_info[i], NULL,
@@ -1765,7 +1765,7 @@ static int dissect_ubx_nav_timegps(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     proto_tree *ubx_nav_timegps_tree = proto_item_add_subtree(ti, ett_ubx_nav_timegps);
 
     // dissect the registered fields
-    itow = tvb_get_uint32(tvb, 0, ENC_LITTLE_ENDIAN);
+    itow = tvb_get_letohl(tvb, 0);
     ftow = tvb_get_int32(tvb, 4, ENC_LITTLE_ENDIAN);
     ftow = (itow % 1000) * 1000000 + ftow;
     itow = itow / 1000;
@@ -2073,7 +2073,7 @@ static int dissect_ubx_rxm_sfrbx(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
         // convenient for dissection, map to big endian and add as new data source.
         buf = wmem_alloc(pinfo->pool, numwords * 4);
         for (unsigned i = 0; i < numwords; i++) {
-            phtonu32(buf + 4 * i, tvb_get_uint32(tvb, 8 + i * 4, ENC_LITTLE_ENDIAN));
+            phtonu32(buf + 4 * i, tvb_get_letohl(tvb, 8 + i * 4));
         }
         next_tvb = tvb_new_child_real_data(tvb, (uint8_t *)buf, numwords * 4, numwords * 4);
         add_new_data_source(pinfo, next_tvb, "GNSS navigation message");

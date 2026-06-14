@@ -932,7 +932,7 @@ dissect_ttl_eth_bus_data_entry(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
     unsigned    offset = 0;
     bool        valid;
 
-    status = tvb_get_uint16(status_tvb, TVB_STATUS_POS, ENC_LITTLE_ENDIAN);
+    status = tvb_get_letohs(status_tvb, TVB_STATUS_POS);
 
     if (status != TTL_ETH_STATUS_PHY_STATUS) {
         proto_tree_add_item(tree, hf_ttl_trace_data_entry_eth_unused, tvb, offset, 2, ENC_NA);
@@ -998,7 +998,7 @@ dissect_ttl_can_bus_data_entry(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tr
     proto_item_prepend_text(ti, "CAN ");
 
     if (pref_dissect_next_layer) {
-        uint16_t status = tvb_get_uint16(status_tvb, TVB_STATUS_POS, ENC_LITTLE_ENDIAN);
+        uint16_t status = tvb_get_letohs(status_tvb, TVB_STATUS_POS);
         if (status & TTL_CAN_STATUS_IDE_BIT_MASK) id |= CAN_EFF_FLAG;
 
         const char* iface_name = g_hash_table_lookup(address_to_name_ht, GUINT_TO_POINTER(src));
@@ -1067,7 +1067,7 @@ dissect_ttl_flexray_bus_data_entry(tvbuff_t* tvb, packet_info* pinfo _U_, proto_
     uint8_t     type;
     unsigned    offset = 0, size;
 
-    status = tvb_get_uint16(status_tvb, TVB_STATUS_POS, ENC_LITTLE_ENDIAN);
+    status = tvb_get_letohs(status_tvb, TVB_STATUS_POS);
 
     type = status & TTL_FLEXRAY_ITEM_MASK;
 
@@ -1176,7 +1176,7 @@ dissect_ttl_segmented_message_entry(tvbuff_t* tvb, packet_info* pinfo, proto_tre
     unsigned        offset = 0;
     bool            update_col_info, more_frag;
 
-    status = tvb_get_uint16(status_tvb, TVB_STATUS_POS, ENC_LITTLE_ENDIAN);
+    status = tvb_get_letohs(status_tvb, TVB_STATUS_POS);
 
     if (status == 0xFFFF) {
         expert_add_info(pinfo, root, &ei_ttl_segmented_entry_status_reserved);
@@ -1289,7 +1289,7 @@ dissect_ttl_common(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, bool ttl
         return offset;  // Can't even read the first two bytes telling us the size and type
     }
 
-    entry_size_type = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    entry_size_type = tvb_get_letohs(tvb, offset);
     type = entry_size_type >> 12;
     size = entry_size_type & TTL_SIZE_MASK;
 

@@ -662,8 +662,8 @@ dissect_rttrp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U
         return 0;
     }
 
-    uint16_t int_sig = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
-    uint16_t float_sig = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);
+    uint16_t int_sig = tvb_get_ntohs(tvb, 0);
+    uint16_t float_sig = tvb_get_ntohs(tvb, 2);
 
     unsigned endianness_int;
     unsigned endianness_float;
@@ -757,12 +757,12 @@ dissect_rttrp_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *da
         return false;
 
     /* Check Int Signature */
-    val = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
+    val = tvb_get_ntohs(tvb, 0);
     if (val != RTTRP_INT_SIG_BE && val != RTTRP_INT_SIG_LE)
         return false;
 
     /* Check Float Signature */
-    val = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);
+    val = tvb_get_ntohs(tvb, 2);
     if (val != RTTRP_FLOAT_SIG_LIGHTING_BE && val != RTTRP_FLOAT_SIG_LIGHTING_LE
         && val != RTTRP_FLOAT_SIG_MOTION_BE && val != RTTRP_FLOAT_SIG_MOTION_LE)
         return false;

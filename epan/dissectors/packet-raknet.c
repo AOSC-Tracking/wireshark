@@ -853,7 +853,7 @@ raknet_dissect_ACK(tvbuff_t *tvb, packet_info *pinfo,
         }
 
         if (tvb_get_uint8(tvb, offset)) { /* maxEqualToMin */
-            min = tvb_get_uint24(tvb, offset + 1, ENC_LITTLE_ENDIAN);
+            min = tvb_get_letoh24(tvb, offset + 1);
 
             col_append_fstr(pinfo->cinfo, COL_INFO, "#%" PRIu32, min);
 
@@ -872,8 +872,8 @@ raknet_dissect_ACK(tvbuff_t *tvb, packet_info *pinfo,
             offset += 3;
         }
         else {
-            min = tvb_get_uint24(tvb, offset + 1    , ENC_LITTLE_ENDIAN);
-            max = tvb_get_uint24(tvb, offset + 1 + 3, ENC_LITTLE_ENDIAN);
+            min = tvb_get_letoh24(tvb, offset + 1);
+            max = tvb_get_letoh24(tvb, offset + 1 + 3);
 
             col_append_fstr(pinfo->cinfo, COL_INFO,
                             "#%" PRIu32 "..%" PRIu32,

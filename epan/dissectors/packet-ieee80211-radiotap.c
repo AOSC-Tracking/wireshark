@@ -2335,7 +2335,7 @@ dissect_radiotap_eht(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 	uint32_t known = 0;
 	uint32_t ru_alloc_1_known;
 	uint32_t ru_x_alloc;
-	uint16_t len = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+	uint16_t len = tvb_get_letohs(tvb, offset - 2);
 	proto_item *data = NULL, *item = NULL;
 	proto_tree *sub_tree = NULL, *user_info_tree = NULL;
 	bool data_ru_mru_size_known = false;
@@ -2352,7 +2352,7 @@ dissect_radiotap_eht(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 
 	add_tlv_items(eht_tree, tvb, offset);
 
-	known = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+	known = tvb_get_letohl(tvb, offset);
 	proto_tree_add_bitmask(eht_tree, tvb, offset,
 			       hf_radiotap_eht_known,
 			       ett_radiotap_eht_known,
@@ -3738,7 +3738,7 @@ dissect_radiotap(tvbuff_t * tvb, packet_info * pinfo, proto_tree * tree, void* u
 			proto_tree_add_item(ven_tree, hf_radiotap_ven_subns,
 					    tvb, offset + 3, 1, ENC_LITTLE_ENDIAN);
 			/* Get OUI and sub namespace as UINT32 */
-			ven_ns_id = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+			ven_ns_id = tvb_get_ntohl(tvb, offset);
 			if (iter.tlv_mode) {
 				proto_tree_add_item(ven_tree, hf_radiotap_ven_item, tvb,
 						    offset + 4, 2, ENC_LITTLE_ENDIAN);

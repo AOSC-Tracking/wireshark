@@ -1575,7 +1575,7 @@ dissect_dsmcc_un_session_resources(
                 break;
             /* User Defined - Headend ID */
             case RSRC_HEADEND_ID:
-                tmp = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                tmp = tvb_get_ntohs(tvb, offset);
                 pi = proto_tree_add_item(sub_sub_sub_tree, hf_dsmcc_un_sess_rsrc_headend_flag, tvb, offset, 2, ENC_BIG_ENDIAN);
                 if ((tmp == 0) || (tmp > 4)) {
                     expert_add_info_format(pinfo, pi, &ei_dsmcc_invalid_value, "Invalid value - should be values 1 to 4");
@@ -1605,7 +1605,7 @@ dissect_dsmcc_un_session_resources(
                 rsrc_tree = proto_tree_add_subtree(sub_sub_sub_tree, tvb, offset, 0, ett_dsmcc_heading, NULL, "Client CA System ID:");
                 offset += dissect_dsmcc_un_session_resource_value(tvb, offset, pinfo, rsrc_tree, 2);
                 proto_tree_add_item(sub_sub_sub_tree, hf_dsmcc_un_sess_rsrc_client_ca_info_length, tvb, offset, 2, ENC_BIG_ENDIAN);
-                counter_ca = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                counter_ca = tvb_get_ntohs(tvb, offset);
                 offset += 2;
                 if (counter_ca > 0)
                 {

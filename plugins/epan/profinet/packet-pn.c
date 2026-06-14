@@ -2311,12 +2311,12 @@ pn_is_valid_security_metadata(tvbuff_t *tvb, unsigned security_meta_data_offset,
         return false;
 
     /* Bytes 2-5: SecurityCounter - value 0 is reserved per spec */
-    u32SecurityCounter = tvb_get_uint32(tvb, security_meta_data_offset + 2, ENC_BIG_ENDIAN);
+    u32SecurityCounter = tvb_get_ntohl(tvb, security_meta_data_offset + 2);
     if (u32SecurityCounter == 0)
         return false;
 
     /* Bytes 6-7: SecurityLength - bits 11-15 must be reserved (0) */
-    u16SecurityLengthRaw = tvb_get_uint16(tvb, security_meta_data_offset + 6, ENC_BIG_ENDIAN);
+    u16SecurityLengthRaw = tvb_get_ntohs(tvb, security_meta_data_offset + 6);
     if ((u16SecurityLengthRaw & 0xF800) != 0)
         return false;
 

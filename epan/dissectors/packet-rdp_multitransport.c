@@ -80,7 +80,7 @@ dissect_rdpmt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void *
 	proto_tree_add_item(tree, hf_rdpmt_flags, tvb, offset, 1, ENC_NA);
 	offset++;
 
-	payload_len	= tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+	payload_len	= tvb_get_letohs(tvb, offset);
 	proto_tree_add_item(tree, hf_rdpmt_payload_len, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 
@@ -205,7 +205,7 @@ rdpmt_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
 	if (action > 2)
 		return false;
 
-	payload_len = tvb_get_uint16(tvb, 1, ENC_LITTLE_ENDIAN);
+	payload_len = tvb_get_letohs(tvb, 1);
 	header_len = tvb_get_uint8(tvb, 3);
 
 	if ((header_len < 4UL) || (tvb_reported_length_remaining(tvb, header_len) < payload_len))

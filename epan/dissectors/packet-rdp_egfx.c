@@ -355,7 +355,7 @@ dissect_rdp_egfx_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_t
 	col_clear(pinfo->cinfo, COL_INFO);
 
 	while (tvb_captured_length_remaining(tvb, offset) > 8) {
-		pduLength = tvb_get_uint32(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+		pduLength = tvb_get_letohl(tvb, offset + 4);
 
 		item = proto_tree_add_item(parent_tree, proto_rdp_egfx, tvb, offset, pduLength, ENC_NA);
 		tree = proto_item_add_subtree(item, ett_rdp_egfx);
@@ -377,7 +377,7 @@ dissect_rdp_egfx_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_t
 		int nextOffset = offset + (pduLength - 8);
 		switch (cmdId) {
 		case RDPGFX_CMDID_CAPSADVERTISE: {
-			uint16_t capsSetCount = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+			uint16_t capsSetCount = tvb_get_letohs(tvb, offset);
 
 			col_append_sep_str(pinfo->cinfo, COL_INFO, ",", "Caps advertise");
 			proto_tree_add_item(tree, hf_egfx_caps_capsSetCount, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -386,8 +386,8 @@ dissect_rdp_egfx_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_t
 			offset += 2;
 
 			for (i = 0; i < capsSetCount; i++) {
-				uint32_t version = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-				uint32_t capsDataLength = tvb_get_uint32(tvb, offset + 4, ENC_LITTLE_ENDIAN);
+				uint32_t version = tvb_get_letohl(tvb, offset);
+				uint32_t capsDataLength = tvb_get_letohl(tvb, offset + 4);
 				proto_tree* vtree = proto_tree_add_subtree(subtree, tvb, offset, 8 + capsDataLength, ett_egfx_cap_version, NULL, /*find_egfx_version(version)*/
 						val_to_str_const(version, rdp_egfx_caps_version_vals, "<unknown>"));
 
@@ -438,10 +438,10 @@ dissect_rdp_egfx_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_t
 			for (i = 0; i < nmonitor; i++) {
 				proto_item *monitor_tree;
 				uint32_t left, top, right, bottom;
-				left = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
-				top = tvb_get_uint32(tvb, offset+4, ENC_LITTLE_ENDIAN);
-				right = tvb_get_uint32(tvb, offset+8, ENC_LITTLE_ENDIAN);
-				bottom = tvb_get_uint32(tvb, offset+12, ENC_LITTLE_ENDIAN);
+				left = tvb_get_letohl(tvb, offset);
+				top = tvb_get_letohl(tvb, offset+4);
+				right = tvb_get_letohl(tvb, offset+8);
+				bottom = tvb_get_letohl(tvb, offset+12);
 
 				monitor_tree = proto_tree_add_subtree_format(monitors_tree, tvb, offset, 20, ett_egfx_monitordef, NULL,
 						"(%d,%d) - (%d,%d)", left, top, right, bottom);

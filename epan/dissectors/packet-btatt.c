@@ -4754,7 +4754,7 @@ dissect_handle(proto_tree *tree, packet_info *pinfo, int hf,
 
     if (handle == HANDLE_TVB) {
         handle_item = proto_tree_add_item(tree, hf, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-        handle = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        handle = tvb_get_letohs(tvb, offset);
     } else if (handle >= 0 && handle <= UINT16_MAX) {
         handle_item = proto_tree_add_uint(tree, hf, tvb, 0, 0, handle);
         proto_item_set_generated(handle_item);
@@ -4811,7 +4811,7 @@ dissect_handle(proto_tree *tree, packet_info *pinfo, int hf,
         *uuid = attribute_uuid;
 
     if (p_handle_value) {
-        *p_handle_value = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        *p_handle_value = tvb_get_letohs(tvb, offset);
     }
     return offset + 2;
 }
@@ -4969,7 +4969,7 @@ add_item_btatt_timestamp(proto_tree *tree, int hf_index, tvbuff_t *tvb, unsigned
     sub_tree = proto_item_add_subtree(sub_item, ett_btatt_list);
 
     proto_item_append_text(sub_item, ": %04u-%02u-%02u %02u:%02u:%02u",
-        tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN),
+        tvb_get_letohs(tvb, offset),
         tvb_get_uint8(tvb, offset + 2),
         tvb_get_uint8(tvb, offset + 3),
         tvb_get_uint8(tvb, offset + 4),
@@ -5130,7 +5130,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
         if (tvb_reported_length_remaining(tvb, offset) == 16) {
             proto_tree_add_item(tree, hf_btatt_uuid128, tvb, offset, 16, ENC_NA);
             sub_uuid = get_bluetooth_uuid(tvb, offset, 16);
-            proto_item_append_text(patron_item, ", Characteristic Handle: 0x%04x, UUID128: %s", tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN), print_bluetooth_uuid(&sub_uuid));
+            proto_item_append_text(patron_item, ", Characteristic Handle: 0x%04x, UUID128: %s", tvb_get_letohs(tvb, offset - 2), print_bluetooth_uuid(&sub_uuid));
             offset += 16;
 
             col_append_fstr(pinfo->cinfo, COL_INFO, ", %s", print_bluetooth_uuid(&sub_uuid));
@@ -5193,7 +5193,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_characteristic_configuration_client, ett_btatt_value, hfx_btatt_characteristic_configuration_client, ENC_LITTLE_ENDIAN);
-        value = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        value = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         {
@@ -5635,7 +5635,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
         if (bluetooth_gatt_has_no_parameter(att_data->opcode))
             break;
 
-        switch ((tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & 0xFFC0) >> 6) {
+        switch ((tvb_get_letohs(tvb, offset) & 0xFFC0) >> 6) {
         case 0x003: /* Watch */
             hfs = hfx_btatt_appearance_watch;
             break;
@@ -6361,7 +6361,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             offset += 1;
 
             list_length_item = proto_tree_add_item(sub_tree, hf_btatt_regulatory_certification_data_list_item_body_structure_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-            item_length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            item_length = tvb_get_letohs(tvb, offset);
             list_length += 2 + item_length;
             offset += 2;
 
@@ -7504,7 +7504,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_plx_features_supported_features, ett_btatt_value, hfx_btatt_plx_features_supported_features, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         if (flags & 0x01) {
@@ -7528,7 +7528,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_cycling_power_measurement_flags, ett_btatt_value, hfx_btatt_cycling_power_measurement_flags, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         proto_tree_add_item(tree, hf_btatt_cycling_power_measurement_instantaneous_power, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -7806,7 +7806,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_location_and_speed_flags, ett_btatt_value, hfx_btatt_location_and_speed_flags, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         if (flags & 0x01) {
@@ -7857,7 +7857,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_navigation_flags, ett_btatt_value, hfx_btatt_navigation_flags, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         proto_tree_add_item(tree, hf_btatt_navigation_bearing, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -7894,7 +7894,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_position_quality_flags, ett_btatt_value, hfx_btatt_position_quality_flags, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         if (flags & 0x01) {
@@ -8847,7 +8847,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_body_composition_measurement_flags, ett_btatt_value, hfx_btatt_body_composition_measurement_flags, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letohs(tvb, offset);
         offset += 2;
 
         proto_tree_add_item(tree, hf_btatt_body_composition_measurement_body_fat_percentage, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -9132,7 +9132,7 @@ dissect_attribute_value(proto_tree *tree, proto_item *patron_item, packet_info *
             break;
 
         proto_tree_add_bitmask(tree, tvb, offset, hf_btatt_bond_management_feature, ett_btatt_value, hfx_btatt_bond_management_feature, ENC_LITTLE_ENDIAN);
-        flags = tvb_get_uint24(tvb, offset, ENC_LITTLE_ENDIAN);
+        flags = tvb_get_letoh24(tvb, offset);
         offset += 3;
 
         if (flags & 0x800000) {
@@ -11117,7 +11117,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
         if (!pinfo->fd->visited && l2cap_data) {
             union request_parameters_union  request_parameters;
 
-            request_parameters.mtu.mtu = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+            request_parameters.mtu.mtu = tvb_get_letohs(tvb, offset - 2);
 
             save_request(pinfo, opcode, request_parameters, l2cap_data);
         }
@@ -11130,7 +11130,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
         if (!pinfo->fd->visited && request_data && l2cap_data) {
             unsigned new_mtu;
 
-            new_mtu = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+            new_mtu = tvb_get_letohs(tvb, offset);
             if (new_mtu > request_data->parameters.mtu.mtu)
                 new_mtu = request_data->parameters.mtu.mtu;
             save_mtu(pinfo, l2cap_data, new_mtu);
@@ -11150,8 +11150,8 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
         if (!pinfo->fd->visited && l2cap_data) {
             union request_parameters_union  request_parameters;
 
-            request_parameters.find_information.starting_handle = tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN);
-            request_parameters.find_information.ending_handle   = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+            request_parameters.find_information.starting_handle = tvb_get_letohs(tvb, offset - 4);
+            request_parameters.find_information.ending_handle   = tvb_get_letohs(tvb, offset - 2);
 
             save_request(pinfo, opcode, request_parameters, l2cap_data);
         }
@@ -11229,8 +11229,8 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
         if (!pinfo->fd->visited && l2cap_data) {
             union request_parameters_union  request_parameters;
 
-            request_parameters.read_by_type.starting_handle = tvb_get_uint16(tvb, offset - 6, ENC_LITTLE_ENDIAN);
-            request_parameters.read_by_type.ending_handle   = tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN);
+            request_parameters.read_by_type.starting_handle = tvb_get_letohs(tvb, offset - 6);
+            request_parameters.read_by_type.ending_handle   = tvb_get_letohs(tvb, offset - 4);
             request_parameters.read_by_type.uuid = uuid;
 
             save_request(pinfo, opcode, request_parameters, l2cap_data);
@@ -11255,7 +11255,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
 
             if (request_data)
                 save_handle(pinfo, request_data->parameters.read_by_type.uuid,
-                        tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN),
+                        tvb_get_letohs(tvb, offset - 4),
                         ATTRIBUTE_TYPE_OTHER, l2cap_data);
 
         }
@@ -11279,8 +11279,8 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
             if (!pinfo->fd->visited && l2cap_data) {
                 union request_parameters_union  request_parameters;
 
-                request_parameters.read_by_type.starting_handle = tvb_get_uint16(tvb, offset - 6, ENC_LITTLE_ENDIAN);
-                request_parameters.read_by_type.ending_handle   = tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN);
+                request_parameters.read_by_type.starting_handle = tvb_get_letohs(tvb, offset - 6);
+                request_parameters.read_by_type.ending_handle   = tvb_get_letohs(tvb, offset - 4);
                 request_parameters.read_by_type.uuid = get_bluetooth_uuid(tvb, offset - 2, 2);
 
                 save_request(pinfo, opcode, request_parameters, l2cap_data);
@@ -11294,8 +11294,8 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
             if (!pinfo->fd->visited && l2cap_data) {
                 union request_parameters_union  request_parameters;
 
-                request_parameters.read_by_type.starting_handle = tvb_get_uint16(tvb, offset - 20, ENC_LITTLE_ENDIAN);
-                request_parameters.read_by_type.ending_handle   = tvb_get_uint16(tvb, offset - 18, ENC_LITTLE_ENDIAN);
+                request_parameters.read_by_type.starting_handle = tvb_get_letohs(tvb, offset - 20);
+                request_parameters.read_by_type.ending_handle   = tvb_get_letohs(tvb, offset - 18);
                 request_parameters.read_by_type.uuid = get_bluetooth_uuid(tvb, offset - 16, 16);
 
                 save_request(pinfo, opcode, request_parameters, l2cap_data);
@@ -11329,14 +11329,14 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
 
                     if (request_data) {
                         save_handle(pinfo, request_data->parameters.read_by_type.uuid,
-                                tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN),
+                                tvb_get_letohs(tvb, offset),
                                 ATTRIBUTE_TYPE_OTHER, l2cap_data);
                     }
 
                     offset = dissect_handle(sub_tree, pinfo, hf_btatt_handle, tvb, offset, l2cap_data, NULL, HANDLE_TVB, opcode, NULL);
 
                     if (request_data) {
-                        offset = dissect_attribute_value(sub_tree, sub_item, pinfo, tvb, offset, length - 2, tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN), request_data->parameters.read_by_type.uuid, &att_data);
+                        offset = dissect_attribute_value(sub_tree, sub_item, pinfo, tvb, offset, length - 2, tvb_get_letohs(tvb, offset - 2), request_data->parameters.read_by_type.uuid, &att_data);
                     } else {
                         proto_tree_add_item(sub_tree, hf_btatt_value, tvb, offset, length - 2, ENC_NA);
                         offset += length - 2;
@@ -11409,7 +11409,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
             union request_parameters_union  request_parameters;
 
             request_parameters.read_write.handle = handle;
-            request_parameters.read_write.offset = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+            request_parameters.read_write.offset = tvb_get_letohs(tvb, offset - 2);
 
             save_request(pinfo, opcode, request_parameters, l2cap_data);
         }
@@ -11500,7 +11500,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
                     uint16_t length;
                     if (remain < 2)
                         break;
-                    length = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                    length = tvb_get_letohs(tvb, offset);
                     offset+=2;
                     remain-=2;
                     if (remain < length)
@@ -11562,7 +11562,7 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
     case 0x1b: /* Handle Value Notification */
         offset = dissect_handle(main_tree, pinfo, hf_btatt_handle, tvb, offset, l2cap_data, &uuid, HANDLE_TVB, opcode, &handle);
         col_append_info_by_handle(pinfo, handle, opcode, l2cap_data);
-        offset = dissect_attribute_value(main_tree, NULL, pinfo, tvb, offset, tvb_captured_length_remaining(tvb, offset), tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN), uuid, &att_data);
+        offset = dissect_attribute_value(main_tree, NULL, pinfo, tvb, offset, tvb_captured_length_remaining(tvb, offset), tvb_get_letohs(tvb, offset - 2), uuid, &att_data);
         if (!pinfo->fd->visited && l2cap_data && (opcode == 0x12 || opcode == 0x1d)) {
             union request_parameters_union  request_parameters;
 
@@ -11605,8 +11605,8 @@ dissect_btatt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data)
         }
         if (!pinfo->fd->visited && request_data && l2cap_data && opcode == 0x16)
             save_value_fragment(pinfo, tvb, offset,
-                    tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN),
-                    tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN),
+                    tvb_get_letohs(tvb, offset - 4),
+                    tvb_get_letohs(tvb, offset - 2),
                     l2cap_data);
 
         /* XXX: How to detect there is max data in frame and it is last fragment?

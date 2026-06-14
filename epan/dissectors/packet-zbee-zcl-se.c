@@ -6768,7 +6768,7 @@ dissect_zcl_met_get_sampled_data_rsp(tvbuff_t *tvb, proto_tree *tree, unsigned *
     /* Samples */
     rem_len = tvb_reported_length_remaining(tvb, *offset);
     while (rem_len >= 3) {
-        uint32_t val = tvb_get_uint24(tvb, *offset, ENC_LITTLE_ENDIAN);
+        uint32_t val = tvb_get_letoh24(tvb, *offset);
         proto_tree_add_uint(tree, hf_zbee_zcl_met_get_sampled_data_rsp_sample_samples, tvb, *offset, 3, val);
         *offset += 3;
         rem_len -= 3;
@@ -6918,7 +6918,7 @@ dissect_zcl_met_get_notified_msg(tvbuff_t *tvb, proto_tree *tree, unsigned *offs
     *offset += 1;
 
     /* Notification Flag attribute ID */
-    noti_flags_number = tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN);
+    noti_flags_number = tvb_get_letohs(tvb, *offset);
     proto_tree_add_item(tree, hf_zbee_zcl_met_get_notified_msg_notification_flag_attribute_id, tvb, *offset, 2, ENC_LITTLE_ENDIAN);
     *offset += 2;
 
@@ -14118,7 +14118,7 @@ dissect_zcl_events_publish_event_log(tvbuff_t *tvb, proto_tree *tree, unsigned *
         }
 
         /* Event ID */
-        proto_item_append_text(event_log_tree, ", Event ID: 0x%04x", tvb_get_uint16(tvb, *offset, ENC_LITTLE_ENDIAN));
+        proto_item_append_text(event_log_tree, ", Event ID: 0x%04x", tvb_get_letohs(tvb, *offset));
         proto_tree_add_item(event_log_tree, hf_zbee_zcl_events_publish_event_log_event_id, tvb, *offset, 2, ENC_LITTLE_ENDIAN);
         *offset += 2;
 

@@ -75,10 +75,10 @@ dissect_ap(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *data _
     uint8_t comcls = tvb_get_uint8(tvb, 2);
 
     int offset = 16;
-    uint16_t pdulg = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t pdulg = tvb_get_ntohs(tvb, offset);
     offset += 4;
 
-    uint16_t datlg = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t datlg = tvb_get_ntohs(tvb, offset);
     offset += 2;
 
     ws_assert(offset == 22);

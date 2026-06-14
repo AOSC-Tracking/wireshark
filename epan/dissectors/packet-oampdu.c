@@ -1737,7 +1737,7 @@ dissect_oampdu_event_notification(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
                         uint32_t event_oui;
                         uint32_t cable_labs_oui = (OUI_CL_0 << 16) + (OUI_CL_1 << 8) + OUI_CL_2;
 
-                        event_oui = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+                        event_oui = tvb_get_ntoh24(tvb, offset);
                         if (event_oui == cable_labs_oui)
                         {
                             dissect_cablelabs_event_notification(tvb, event_tree, raw_octet, offset);
@@ -2115,7 +2115,7 @@ dissect_oampdu_vendor_specific(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
                                 char date[16];
 
                                 /* ONU vendors do not all encode the year properly. Make a best guess as to how the year is encoded*/
-                                year = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                                year = tvb_get_ntohs(tvb, offset);
                                 yearh = (year >> 8) & 0xff;
                                 yearl = year & 0xff;
                                 month = tvb_get_uint8(tvb, offset+2);
@@ -2494,7 +2494,7 @@ dissect_cablelabs_event_notification(tvbuff_t *tvb, proto_tree *tree, uint8_t by
 
     if (bytes >= 3) {
         oui_item = proto_tree_add_item(tree, hf_oampdu_info_oui, tvb, offset, 3, ENC_BIG_ENDIAN);
-        oui = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+        oui = tvb_get_ntoh24(tvb, offset);
         offset += 3;
 
         if (oui == oui_cl) {

@@ -345,9 +345,9 @@ static int dissect_rtps_virtual_transport_rtps_type(
      * of those parameters and parse only the ones we know about.
      */
     do {
-        param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        param_id = tvb_get_ntohs(tvb, offset);
         offset += 2;
-        param_length = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        param_length = tvb_get_ntohs(tvb, offset);
         offset += 2;
         if (param_id == PARAM_ID_MAIN_FRAME) {
             proto_tree *rtpsvt_tree_frame;
@@ -417,8 +417,8 @@ static int dissect_parameter_transport_rtps_type(
      * That is why value of the parameter is now at offset + 4
      * (i.e. offset + sizeof(param_id) + sizeof(param_length))
      */
-    uint16_t param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
-    uint16_t param_length = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
+    uint16_t param_id = tvb_get_ntohs(tvb, offset);
+    uint16_t param_length = tvb_get_ntohs(tvb, offset + 2);
     const int OFFSET_TO_VAL = offset + 4;
     if (param_length <=0) {
         /* Length not valid: skip parameter (id + length) */
@@ -547,7 +547,7 @@ static int dissect_parameter_transport_rtps_type(
         case PARAM_ID_MONITORING_SN:
             {
                 proto_tree *rtpsvt_tree_seqNr;
-                uint64_t seqNr = tvb_get_uint64(tvb, OFFSET_TO_VAL, ENC_BIG_ENDIAN);
+                uint64_t seqNr = tvb_get_ntoh64(tvb, OFFSET_TO_VAL);
 
                 rtpsvt_tree_seqNr = proto_tree_add_subtree_format(
                         rtpsvt_tree_identifier,
@@ -608,10 +608,9 @@ static int dissect_parameter_transport_rtps_type(
                 if (memcmp(&addr_raw.bytes, prefix, strlen(prefix)) == 0) {
                     temporary_hf = hf_rtpsvt_source_pid;
                     title_tree = "Source process ID";
-                    uint32_t pid = tvb_get_uint32(
+                    uint32_t pid = tvb_get_ntohl(
                             tvb,
-                            OFFSET_TO_VAL + (int) (strlen(prefix)),
-                            ENC_BIG_ENDIAN);
+                            OFFSET_TO_VAL + (int) (strlen(prefix)));
                     snprintf(addr, sizeof(addr), "%u", pid);
                 } else if (memcmp(
                         &addr_raw.bytes,
@@ -687,10 +686,9 @@ static int dissect_parameter_transport_rtps_type(
         case PARAM_ID_SOURCE_PORT:
             {
                 proto_tree *rtpsvt_tree_information_port;
-                uint32_t port = tvb_get_uint32(
+                uint32_t port = tvb_get_ntohl(
                         tvb,
-                        OFFSET_TO_VAL,
-                        ENC_BIG_ENDIAN);
+                        OFFSET_TO_VAL);
 
                 rtpsvt_tree_information_port = proto_tree_add_subtree_format(
                         rtpsvt_tree_information,
@@ -761,10 +759,9 @@ static int dissect_parameter_transport_rtps_type(
                 if (memcmp(&addr_raw.bytes, prefix, strlen(prefix)) == 0) {
                     temporary_hf = hf_rtpsvt_destination_pid;
                     title_tree = "Destination process ID";
-                    uint32_t pid = tvb_get_uint32(
+                    uint32_t pid = tvb_get_ntohl(
                             tvb,
-                            OFFSET_TO_VAL + (int) (strlen(prefix)),
-                            ENC_BIG_ENDIAN);
+                            OFFSET_TO_VAL + (int) (strlen(prefix)));
                     snprintf(addr, sizeof(addr), "%u", pid);
                 } else if (memcmp(
                         &addr_raw.bytes,
@@ -839,7 +836,7 @@ static int dissect_parameter_transport_rtps_type(
             break;
         case PARAM_ID_DESTINATION_RTPS_PORT:
             {
-                uint32_t port = tvb_get_uint32(tvb, OFFSET_TO_VAL, ENC_BIG_ENDIAN);
+                uint32_t port = tvb_get_ntohl(tvb, OFFSET_TO_VAL);
 
                 proto_tree_add_uint(
                         rtpsvt_tree_information,
@@ -855,7 +852,7 @@ static int dissect_parameter_transport_rtps_type(
         case PARAM_ID_DESTINATION_PORT:
             {
                 proto_tree *rtpsvt_tree_information_port;
-                uint32_t port = tvb_get_uint32(tvb, OFFSET_TO_VAL, ENC_BIG_ENDIAN);
+                uint32_t port = tvb_get_ntohl(tvb, OFFSET_TO_VAL);
 
                 rtpsvt_tree_information_port = proto_tree_add_subtree_format(
                         rtpsvt_tree_information,
@@ -970,12 +967,12 @@ static int dissect_rtps_virtual_transport_loss_info_type(
 
     uint16_t param_id;
 
-    param_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    param_id = tvb_get_ntohs(tvb, offset);
     offset += 2;
     offset += 2; /* parameter length */
     if (param_id == PARAM_ID_LOST_MESSAGES) {
-        uint64_t first_lost = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
-        uint64_t last_lost = tvb_get_uint64(tvb, offset+8, ENC_BIG_ENDIAN);
+        uint64_t first_lost = tvb_get_ntoh64(tvb, offset);
+        uint64_t last_lost = tvb_get_ntoh64(tvb, offset+8);
 
         if (pinfo->cinfo) {
             char info[COL_MAX_INFO_LEN] = {'\0'};

@@ -2182,7 +2182,7 @@ static void dissect_rf4ce_profile_cmd_key_exchange(tvbuff_t *tvb, packet_info *p
         *offset += RF4CE_PROFILE_CMD_KEY_EXCHANGE_RAND_B_LENGTH;
 
         proto_tree_add_item(tree, hf_rf4ce_profile_cmd_key_exchange_tag_b, tvb, *offset, RF4CE_PROFILE_CMD_KEY_EXCHANGE_TAG_B_LENGTH, ENC_NA);
-        tag_b_pack = tvb_get_uint32(tvb, *offset, ENC_LITTLE_ENDIAN);
+        tag_b_pack = tvb_get_letohl(tvb, *offset);
         *offset += RF4CE_PROFILE_CMD_KEY_EXCHANGE_TAG_B_LENGTH;
 
         if (key_exchange_context_is_procedure_started())

@@ -615,7 +615,7 @@ dissect_ble_timestamp(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_tree 
 static int
 dissect_packet_counter(tvbuff_t *tvb, int offset, proto_item *item, proto_tree *tree)
 {
-    proto_item_append_text(item, ", Packet counter: %u", tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN));
+    proto_item_append_text(item, ", Packet counter: %u", tvb_get_letohs(tvb, offset));
     proto_tree_add_item(tree, hf_nordic_ble_packet_counter, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
 
@@ -729,7 +729,7 @@ dissect_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, btle_context
     ti = proto_tree_add_item(tree, proto_nordic_ble, tvb, 0, -1, ENC_NA);
     nordic_ble_tree = proto_item_add_subtree(ti, ett_nordic_ble);
 
-    if (tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN) == 0xBEEF) {
+    if (tvb_get_ntohs(tvb, 0) == 0xBEEF) {
         proto_tree_add_item(nordic_ble_tree, hf_nordic_ble_legacy_marker, tvb, 0, 2, ENC_BIG_ENDIAN);
         offset += 2;
 

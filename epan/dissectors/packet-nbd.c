@@ -802,7 +802,7 @@ dissect_nbd_transmission(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
 static unsigned
 get_nbd_opt_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
 {
-	unsigned pdu_len = tvb_get_uint32(tvb, offset + 12, ENC_BIG_ENDIAN);
+	unsigned pdu_len = tvb_get_ntohl(tvb, offset + 12);
 
 	return 16 + pdu_len;
 }
@@ -893,7 +893,7 @@ dissect_nbd_opt_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, 
 static unsigned
 get_nbd_opt_reply_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
 {
-	unsigned pdu_len = tvb_get_uint32(tvb, offset + 16, ENC_BIG_ENDIAN);
+	unsigned pdu_len = tvb_get_ntohl(tvb, offset + 16);
 
 	return 20 + pdu_len;
 }
@@ -1144,7 +1144,7 @@ dissect_nbd_hnd(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void
 		return 0;
 	}
 
-	magic = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+	magic = tvb_get_ntoh64(tvb, offset);
 
 	switch (magic) {
 	case NBD_HND_INIT_MAGIC:
@@ -1291,7 +1291,7 @@ dissect_nbd_tcp_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *
 	if (tvb_captured_length(tvb) < 8){
 		return false;
 	}
-	magic64 = tvb_get_uint64(tvb, 0, ENC_BIG_ENDIAN);
+	magic64 = tvb_get_ntoh64(tvb, 0);
 	switch (magic64) {
 	case NBD_HND_INIT_MAGIC:
 	case NBD_HND_OPT_MAGIC:

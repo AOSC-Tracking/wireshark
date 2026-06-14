@@ -1535,9 +1535,9 @@ proto_mpeg_descriptor_dissect_nvod_reference(tvbuff_t *tvb, unsigned offset, uns
     proto_tree * triplet_tree;
 
     while (offset < end) {
-        unsigned tsid = tvb_get_uint16(tvb, offset + 0, ENC_BIG_ENDIAN);
-        unsigned onid = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN);
-        unsigned sid  = tvb_get_uint16(tvb, offset + 4, ENC_BIG_ENDIAN);
+        unsigned tsid = tvb_get_ntohs(tvb, offset + 0);
+        unsigned onid = tvb_get_ntohs(tvb, offset + 2);
+        unsigned sid  = tvb_get_ntohs(tvb, offset + 4);
 
         triplet_tree = proto_tree_add_subtree_format(tree, tvb, offset, 6, ett_mpeg_descriptor_nvod_reference_triplet, NULL, "NVOD Service Triplet (0x%04X:0x%04X:0x%04X)", tsid, onid, sid);
 
@@ -3142,7 +3142,7 @@ proto_mpeg_descriptor_dissect_partial_transport_stream(tvbuff_t *tvb, unsigned o
 
     if (cnt < 3) return;
     proto_tree_add_item(tree, hf_mpeg_descr_partial_transport_stream_reserved_future_use2, tvb, offset, 3, ENC_BIG_ENDIAN);
-    rate = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN) & PARTIAL_TRANSPORT_STREAM_DESCR_MINIMUM_SMOOTHING_RATE_MASK;
+    rate = tvb_get_ntoh24(tvb, offset) & PARTIAL_TRANSPORT_STREAM_DESCR_MINIMUM_SMOOTHING_RATE_MASK;
     proto_tree_add_uint_bits_format_value(tree, hf_mpeg_descr_partial_transport_stream_minimum_overall_smoothing_rate, tvb,
     (offset*8)+2, 22, rate, ENC_BIG_ENDIAN, (rate==0x3FFFFFu)?"Underfined (0x3FFFFF)":"%u bits/s", rate*400u);
     offset += 3;
@@ -3150,7 +3150,7 @@ proto_mpeg_descriptor_dissect_partial_transport_stream(tvbuff_t *tvb, unsigned o
 
     if (cnt < 2) return;
     proto_tree_add_item(tree, hf_mpeg_descr_partial_transport_stream_reserved_future_use3, tvb, offset, 2, ENC_BIG_ENDIAN);
-    unsigned buffer = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & PARTIAL_TRANSPORT_STREAM_DESCR_MAXIMUM_SMOOTHING_BUFF_MASK;
+    unsigned buffer = tvb_get_ntohs(tvb, offset) & PARTIAL_TRANSPORT_STREAM_DESCR_MAXIMUM_SMOOTHING_BUFF_MASK;
     proto_tree_add_uint_bits_format_value(tree, hf_mpeg_descr_partial_transport_stream_maximum_overall_smoothing_buffer, tvb,
     (offset*8)+2, 14, buffer, ENC_BIG_ENDIAN, (buffer==0x3FFFu)?"Underfined (0x3FFF)":"%u bytes", buffer);
 }
@@ -3498,7 +3498,7 @@ proto_mpeg_descriptor_dissect_tva_id(tvbuff_t *tvb, unsigned offset, unsigned le
     proto_tree * tva_tree;
 
     while (offset < end) {
-        unsigned id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        unsigned id = tvb_get_ntohs(tvb, offset);
         tva_tree = proto_tree_add_subtree_format(tree, tvb, offset, 3, ett_mpeg_descriptor_tva, NULL, "TVA %u (0x%04X)", tva_cnt, id);
         proto_tree_add_item(tva_tree, hf_mpeg_descr_tva_id, tvb, offset, 2, ENC_BIG_ENDIAN);
         offset += 2;

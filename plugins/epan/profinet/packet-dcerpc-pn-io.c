@@ -8668,7 +8668,7 @@ dissect_SecurityRequest_block(tvbuff_t* tvb, int offset,
             /* SAMRequestData */
             tvbuff_t *eap_tvb;
             // Get EAP Data length
-            uint16_t length = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+            uint16_t length = tvb_get_ntohs(tvb, offset+2);
             eap_tvb = tvb_new_subset_length(tvb, offset, length);
             if ((eap_tvb != NULL) && eap_handle != NULL){
               call_dissector(eap_handle, eap_tvb, pinfo, tree);
@@ -8906,7 +8906,7 @@ dissect_SecurityResponse_block(tvbuff_t* tvb, int offset,
             tvbuff_t *eap_tvb;
 
             // Get EAP Data length
-            uint16_t length = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+            uint16_t length = tvb_get_ntohs(tvb, offset+2);
             eap_tvb = tvb_new_subset_length(tvb, offset, length);
             if ((eap_tvb != NULL) && eap_handle != NULL){
               call_dissector(eap_handle, eap_tvb, pinfo, tree);
@@ -13105,7 +13105,7 @@ dissect_PE_ServiceRequest_block(tvbuff_t* tvb, int offset,
                 int byte_length = 4;
 
                 /* depending on measurement ID we may encounter differing byte lengths for value */
-                u16MeasurementID = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+                u16MeasurementID = tvb_get_ntohs(tvb, offset+2);
                 if ((u16MeasurementID >= 210) && (u16MeasurementID <= 219)) {
                     byte_length = 8;
                 }
@@ -13447,7 +13447,7 @@ dissect_PE_ServiceResponse_block(tvbuff_t* tvb, int offset,
                     proto_tree *measurement_tree;
 
                     /* peek for structure length */
-                    u16StructureLength = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                    u16StructureLength = tvb_get_ntohs(tvb, offset);
                     measurement_item = proto_tree_add_item(pedata_tree, hf_pn_io_pe_measurement, tvb, offset,
                         u16StructureLength, ENC_NA);
                     measurement_tree = proto_item_add_subtree(measurement_item, ett_pn_io_pe_measurement_id);
@@ -14756,7 +14756,7 @@ dissect_SRInfoBlock_block(tvbuff_t *tvb, int offset,
     }
     offset = dissect_dcerpc_uint16(tvb, offset, pinfo, tree, drep, hf_pn_io_RedundancyDataHoldFactor, &u16RedundancyDataHoldFactor);
 
-    u32sr_properties = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    u32sr_properties = tvb_get_ntohl(tvb, offset);
     sub_item = proto_tree_add_item(tree, hf_pn_io_sr_properties, tvb, offset, 4, ENC_BIG_ENDIAN);
     sub_tree = proto_item_add_subtree(sub_item, ett_pn_io_sr_properties);
 

@@ -1431,7 +1431,7 @@ dissect_rtp_heur(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data
         if (tvb_captured_length_remaining(tvb, offset) < 4) {
             return false;
         }
-        offset += 4 + 4*tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+        offset += 4 + 4*tvb_get_ntohs(tvb, offset+2);
     }
     if (tvb_reported_length(tvb) < offset) {
         return false;

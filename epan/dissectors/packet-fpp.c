@@ -230,7 +230,7 @@ get_preamble_length(tvbuff_t *tvb) {
 static fpp_crc_t
 get_crc_stat(tvbuff_t *tvb, uint32_t crc, uint32_t mcrc) {
     fpp_crc_t crc_val;
-    uint32_t received_crc = tvb_get_uint32(tvb, tvb_reported_length(tvb) - FPP_CRC_LENGTH, ENC_BIG_ENDIAN);
+    uint32_t received_crc = tvb_get_ntohl(tvb, tvb_reported_length(tvb) - FPP_CRC_LENGTH);
 
     if (received_crc == crc) {
         crc_val = CRC_CRC;
@@ -245,7 +245,7 @@ get_crc_stat(tvbuff_t *tvb, uint32_t crc, uint32_t mcrc) {
 static fpp_crc_t
 get_express_crc_stat(tvbuff_t *tvb, uint32_t express_crc) {
     fpp_crc_t crc_val;
-    uint32_t received_crc = tvb_get_uint32(tvb, tvb_reported_length(tvb) - FPP_CRC_LENGTH, ENC_BIG_ENDIAN);
+    uint32_t received_crc = tvb_get_ntohl(tvb, tvb_reported_length(tvb) - FPP_CRC_LENGTH);
 
     if (received_crc == express_crc) {
         crc_val = CRC_CRC;

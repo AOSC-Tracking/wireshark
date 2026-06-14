@@ -2748,7 +2748,7 @@ check_sapdiag_compression(tvbuff_t *tvb, uint32_t offset)
 	/* We check for the length, the algorithm value and the presence of magic bytes */
 	if ((tvb_reported_length_remaining(tvb, offset) >= 8) &&
 		((tvb_get_uint8(tvb, offset+4) == 0x11) || (tvb_get_uint8(tvb, offset+4) == 0x12)) &&
-		(tvb_get_uint16(tvb, offset+5, ENC_LITTLE_ENDIAN) == 0x9d1f)){
+		(tvb_get_letohs(tvb, offset+5) == 0x9d1f)){
 		return true;
 	}
 	return false;

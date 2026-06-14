@@ -20250,7 +20250,7 @@ static int parseField_Entity(tvbuff_t *tvb, proto_tree *tree, int offset, const 
     sub_tree = proto_tree_add_subtree(tree, tvb, offset, 6, ett_entity, NULL, entity_name);
 
     // Use the full 32 bits
-    if (entityidentifier) *entityidentifier = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    if (entityidentifier) *entityidentifier = tvb_get_ntohl(tvb, offset);
 
     proto_tree_add_item(sub_tree, hf_dis_entity_id_site, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;

@@ -6522,7 +6522,7 @@ decode_link_state_attribute_tlv(proto_tree *tree, tvbuff_t *tvb, unsigned offset
                                        sabm_len);
                 break;
             }
-            tmp16 = tvb_get_uint16(tvb, offset + 6, ENC_BIG_ENDIAN);
+            tmp16 = tvb_get_ntohs(tvb, offset + 6);
             ti = proto_tree_add_item(tlv_tree, hf_bgp_ls_tlv_app_spec_link_attrs_reserved, tvb, offset + 6, 2, ENC_BIG_ENDIAN);
             if (tmp16 != 0) {
                 expert_add_info_format(pinfo, ti, &ei_bgp_ls_warn,
@@ -6783,7 +6783,7 @@ decode_link_state_attribute_tlv(proto_tree *tree, tvbuff_t *tvb, unsigned offset
                                        ett_bgp_link_state, prefix_attr_isis_flags, ENC_BIG_ENDIAN);
             } else {
                 proto_tree_add_item(tlv_tree, hf_bgp_ls_sr_tlv_prefix_attr_flags_flags_unknown,
-                                    tvb, offset + 4, tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN), ENC_NA);
+                                    tvb, offset + 4, tvb_get_ntohs(tvb, offset + 2), ENC_NA);
                 expert_add_info_format(pinfo, tlv_tree, &ei_bgp_ls_warn,
                                        "Unknown Protocol-ID (%u) for Prefix Attribute Flags TLV",
                                        protocol_id);
@@ -7804,7 +7804,7 @@ static int decode_bgp_mup_nlri(proto_tree *tree, tvbuff_t *tvb, unsigned offset,
     int decoded_length = 0;
 
     architecture_type = tvb_get_uint8(tvb, offset);
-    route_type = tvb_get_uint16(tvb, offset + 1, ENC_BIG_ENDIAN);
+    route_type = tvb_get_ntohs(tvb, offset + 1);
     nlri_len = tvb_get_uint8(tvb, offset + 3);
 
     nlri_pi = proto_tree_add_item(tree, hf_bgp_mup_nlri, tvb, reader_offset, nlri_len+4, ENC_NA);
@@ -9027,7 +9027,7 @@ dissect_bgp_open(tvbuff_t *tvb, proto_tree *tree, packet_info *pinfo)
     if (optlen > 0) {
         ptype = tvb_get_uint8(tvb, offset);
         if (ptype == BGP_OPTION_EXTENDED_LEN) {  /* Extended Length covered by RFC9072 */
-            optlen = tvb_get_uint16(tvb, offset+1, ENC_BIG_ENDIAN);
+            optlen = tvb_get_ntohs(tvb, offset+1);
 
             ti =  proto_tree_add_item(tree, hf_bgp_open_opt_extension, tvb, offset, 3, ENC_NA);
             opt_extension_tree = proto_item_add_subtree(ti, ett_bgp_options_ext);

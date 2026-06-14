@@ -673,7 +673,7 @@ dissect_cbsp_tlvs(tvbuff_t *tvb, int base_offs, int length, packet_info *pinfo, 
 			len = tvb_get_uint8(tvb, offset);
 			break;
 		case TLV_TYPE_TL16V:
-			len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+			len = tvb_get_ntohs(tvb, offset);
 			len_len = 2;
 			break;
 		default:
@@ -813,7 +813,7 @@ dissect_cbsp_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* 
 
 	//len = tvb_reported_length(tvb);
 	msg_type = tvb_get_uint8(tvb, offset + 0);
-	len_ind = tvb_get_uint24(tvb, offset + 1, ENC_BIG_ENDIAN);
+	len_ind = tvb_get_ntoh24(tvb, offset + 1);
 
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "CBSP");
 
@@ -844,7 +844,7 @@ dissect_cbsp_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* 
 static unsigned
 get_cbsp_message_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
 {
-	uint32_t len_ind =  tvb_get_uint24(tvb, offset + 1, ENC_BIG_ENDIAN);
+	uint32_t len_ind =  tvb_get_ntoh24(tvb, offset + 1);
 
 	return len_ind + FRAME_HEADER_LEN;
 }

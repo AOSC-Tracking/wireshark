@@ -707,7 +707,7 @@ dissect_isobus(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data) 
             reassembled_data = process_reassembled_data(tvb, 0, pinfo, "Reassembled data", fg_head, &isobus_frag_items, NULL, isobus_tree);
 
             if (reassembled_data) {
-                uint32_t id_reassembled = tvb_get_uint24(reassembled_data, 0, ENC_BIG_ENDIAN);
+                uint32_t id_reassembled = tvb_get_ntoh24(reassembled_data, 0);
                 uint8_t pdu_format_reassembled = (uint8_t)((id_reassembled >> 8) & 0xff);
 
                 uint32_t pgn_reassembled;

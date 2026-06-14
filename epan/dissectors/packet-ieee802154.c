@@ -4322,7 +4322,7 @@ dissect_hie_rendezvous_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *t
     // In 802.15.4-2015, Rendez-Vous Time IE is only present in CSL Wake-Up Frames
     // Update the packet information
     col_set_str(pinfo->cinfo, COL_INFO, "CSL Wake-up Frame");
-    col_append_fstr(pinfo->cinfo, COL_INFO, ", Rendez-Vous Time: %d", tvb_get_uint16(tvb, 2, ENC_LITTLE_ENDIAN));
+    col_append_fstr(pinfo->cinfo, COL_INFO, ", Rendez-Vous Time: %d", tvb_get_letohs(tvb, 2));
 
     // Assume Wake-Up Interval is optional. Spec says "only present [...] when macCslInterval is nonzero"
     if (tvb_reported_length(tvb) >= 6) {

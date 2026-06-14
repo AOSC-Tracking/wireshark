@@ -1465,13 +1465,13 @@ static unsigned get_v4_msg_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset
                 return 0;
             }
             offset += 2 + 8 + 8;
-            uint16_t nodeid_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            uint16_t nodeid_len = tvb_get_ntohs(tvb, offset);
             offset += 2;
             if (tvb_reported_length_remaining(tvb, offset) < nodeid_len + 4U) {
                 return 0;
             }
             offset += nodeid_len;
-            uint32_t extlist_len = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            uint32_t extlist_len = tvb_get_ntohl(tvb, offset);
             offset += 4;
             if (ckd_add(&offset, offset, extlist_len)) {
                 THROW(ReportedBoundsError);
@@ -1493,7 +1493,7 @@ static unsigned get_v4_msg_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset
                 if (tvb_reported_length_remaining(tvb, offset) < 4) {
                     return 0;
                 }
-                uint32_t extlist_len = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                uint32_t extlist_len = tvb_get_ntohl(tvb, offset);
                 offset += 4;
                 if ((unsigned)tvb_reported_length_remaining(tvb, offset) < extlist_len) {
                     return 0;
@@ -1503,7 +1503,7 @@ static unsigned get_v4_msg_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset
             if (tvb_reported_length_remaining(tvb, offset) < 8) {
                 return 0;
             }
-            uint64_t data_len = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t data_len = tvb_get_ntoh64(tvb, offset);
             offset += 8;
             const int data_len_clamp = get_clamped_length(data_len, NULL, NULL);
             if (ckd_add(&offset, offset, data_len_clamp)) {
@@ -1554,19 +1554,19 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 
     switch(msgtype) {
         case TCPCLV4_MSGTYPE_SESS_INIT: {
-            uint16_t keepalive = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            uint16_t keepalive = tvb_get_ntohs(tvb, offset);
             proto_tree_add_uint(tree_msg, hf_tcpclv4_sess_init_keepalive, tvb, offset, 2, keepalive);
             offset += 2;
 
-            uint64_t seg_mru = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t seg_mru = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_sess_init_seg_mru, tvb, offset, 8, seg_mru);
             offset += 8;
 
-            uint64_t xfer_mru = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t xfer_mru = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_sess_init_xfer_mru, tvb, offset, 8, xfer_mru);
             offset += 8;
 
-            uint16_t nodeid_len = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            uint16_t nodeid_len = tvb_get_ntohs(tvb, offset);
             proto_tree_add_uint(tree_msg, hf_tcpclv4_sess_init_nodeid_len, tvb, offset, 2, nodeid_len);
             offset += 2;
 
@@ -1576,7 +1576,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
             }
             offset += nodeid_len;
 
-            uint32_t extlist_len = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+            uint32_t extlist_len = tvb_get_ntohl(tvb, offset);
             proto_tree_add_uint(tree_msg, hf_tcpclv4_sess_init_extlist_len, tvb, offset, 4, extlist_len);
             offset += 4;
 
@@ -1594,7 +1594,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                     expert_add_info(pinfo, item_ext, &ei_tcpclv4_extitem_critical);
                 }
 
-                uint16_t extitem_type = tvb_get_uint16(tvb, offset + extlist_offset + extitem_offset, ENC_BIG_ENDIAN);
+                uint16_t extitem_type = tvb_get_ntohs(tvb, offset + extlist_offset + extitem_offset);
                 proto_item *item_type = proto_tree_add_uint(tree_ext, hf_tcpclv4_sessext_type, tvb, offset + extlist_offset + extitem_offset, 2, extitem_type);
                 extitem_offset += 2;
 
@@ -1604,7 +1604,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                     proto_item_set_text(item_type, "Item Type: %s (0x%04" PRIx16 ")", subname, extitem_type);
                 }
 
-                uint16_t extitem_len = tvb_get_uint16(tvb, offset + extlist_offset + extitem_offset, ENC_BIG_ENDIAN);
+                uint16_t extitem_len = tvb_get_ntohs(tvb, offset + extlist_offset + extitem_offset);
                 proto_tree_add_uint(tree_ext, hf_tcpclv4_sessext_len, tvb, offset + extlist_offset + extitem_offset, 2, extitem_len);
                 extitem_offset += 2;
 
@@ -1695,12 +1695,12 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
             proto_item *item_flags = proto_tree_add_bitmask(tree_msg, tvb, offset, hf_tcpclv4_xfer_flags, ett_tcpclv4_xfer_flags, v4_xfer_flags, ENC_BIG_ENDIAN);
             offset += 1;
 
-            uint64_t xfer_id = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t xfer_id = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_xfer_id, tvb, offset, 8, xfer_id);
             offset += 8;
 
             if (flags & TCPCLV4_TRANSFER_FLAG_START) {
-                uint32_t extlist_len = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                uint32_t extlist_len = tvb_get_ntohl(tvb, offset);
                 proto_tree_add_uint(tree_msg, hf_tcpclv4_xfer_segment_extlist_len, tvb, offset, 4, extlist_len);
                 offset += 4;
 
@@ -1718,7 +1718,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                         expert_add_info(pinfo, item_ext, &ei_tcpclv4_extitem_critical);
                     }
 
-                    uint16_t extitem_type = tvb_get_uint16(tvb, offset + extlist_offset + extitem_offset, ENC_BIG_ENDIAN);
+                    uint16_t extitem_type = tvb_get_ntohs(tvb, offset + extlist_offset + extitem_offset);
                     proto_item *item_type = proto_tree_add_uint(tree_ext, hf_tcpclv4_xferext_type, tvb, offset + extlist_offset + extitem_offset, 2, extitem_type);
                     extitem_offset += 2;
 
@@ -1728,7 +1728,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                         proto_item_set_text(item_type, "Item Type: %s (0x%04" PRIx16 ")", subname, extitem_type);
                     }
 
-                    uint16_t extitem_len = tvb_get_uint16(tvb, offset + extlist_offset + extitem_offset, ENC_BIG_ENDIAN);
+                    uint16_t extitem_len = tvb_get_ntohs(tvb, offset + extlist_offset + extitem_offset);
                     proto_tree_add_uint(tree_ext, hf_tcpclv4_xferext_len, tvb, offset + extlist_offset + extitem_offset, 2, extitem_len);
                     extitem_offset += 2;
 
@@ -1765,7 +1765,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
                 offset += extlist_len;
             }
 
-            uint64_t data_len = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t data_len = tvb_get_ntoh64(tvb, offset);
             proto_item *item_len = proto_tree_add_uint64(tree_msg, hf_tcpclv4_xfer_segment_data_len, tvb, offset, 8, data_len);
             offset += 8;
 
@@ -1827,11 +1827,11 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
             proto_item *item_flags = proto_tree_add_bitmask(tree_msg, tvb, offset, hf_tcpclv4_xfer_flags, ett_tcpclv4_xfer_flags, v4_xfer_flags, ENC_BIG_ENDIAN);
             offset += 1;
 
-            uint64_t xfer_id = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t xfer_id = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_xfer_id, tvb, offset, 8, xfer_id);
             offset += 8;
 
-            uint64_t ack_len = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t ack_len = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_xfer_ack_ack_len, tvb, offset, 8, ack_len);
             offset += 8;
 
@@ -1863,7 +1863,7 @@ dissect_v4_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
             proto_tree_add_uint(tree_msg, hf_tcpclv4_xfer_refuse_reason, tvb, offset, 1, reason);
             offset += 1;
 
-            uint64_t xfer_id = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t xfer_id = tvb_get_ntoh64(tvb, offset);
             proto_tree_add_uint64(tree_msg, hf_tcpclv4_xfer_id, tvb, offset, 8, xfer_id);
             offset += 8;
 
@@ -1956,8 +1956,8 @@ static unsigned chdr_missing_tls(packet_info *pinfo, tvbuff_t *tvb, int offset,
         return 0;
     }
     uint8_t rectype = tvb_get_uint8(tvb, offset);
-    uint16_t recvers = tvb_get_uint16(tvb, offset+1, ENC_BIG_ENDIAN);
-    uint16_t reclen = tvb_get_uint16(tvb, offset+1+2, ENC_BIG_ENDIAN);
+    uint16_t recvers = tvb_get_ntohs(tvb, offset+1);
+    uint16_t reclen = tvb_get_ntohs(tvb, offset+1+2);
 
     switch(rectype) {
         // These overlap with TCPCLV3_DATA_SEGMENT but have invalid flags
@@ -2321,7 +2321,7 @@ static int dissect_xferext_transferlen(tvbuff_t *tvb, packet_info *pinfo _U_, pr
         return 0;
     }
 
-    uint64_t total_len = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    uint64_t total_len = tvb_get_ntoh64(tvb, offset);
     proto_item *item_len = proto_tree_add_uint64(tree, hf_tcpclv4_xferext_transferlen_total_len, tvb, offset, 8, total_len);
     offset += 8;
     if (total_len > ctx->rx_peer->transfer_mru) {

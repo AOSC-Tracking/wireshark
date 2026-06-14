@@ -3802,7 +3802,7 @@ dissect_xcp_eth(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
 static uint32_t
 get_xcp_eth_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_) {
     /* Always ENC_LITTLE_ENDIAN */
-    uint32_t ret = XCP_ETH_HDR_LEN + (uint32_t)tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN); // ENC_LITTLE_ENDIAN ok
+    uint32_t ret = XCP_ETH_HDR_LEN + (uint32_t)tvb_get_letohs(tvb, offset); // ENC_LITTLE_ENDIAN ok
     return ret;
 }
 

@@ -195,7 +195,7 @@ dissect_rdp_cliprdr(tvbuff_t *tvb _U_, packet_info *pinfo, proto_tree *parent_tr
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "CLIPRDR");
 	col_clear(pinfo->cinfo, COL_INFO);
 
-	pduLength = tvb_get_uint32(tvb, offset + 4, ENC_LITTLE_ENDIAN) + 8;
+	pduLength = tvb_get_letohl(tvb, offset + 4) + 8;
 	nextOffset = offset + pduLength;
 
 	item = proto_tree_add_item(parent_tree, proto_rdp_cliprdr, tvb, offset, pduLength, ENC_NA);
@@ -221,7 +221,7 @@ dissect_rdp_cliprdr(tvbuff_t *tvb _U_, packet_info *pinfo, proto_tree *parent_tr
 	case CB_FORMAT_LIST: {
 		bool longNames = toServer ? info->clientLongNames : info->serverLongNames;
 		while(tvb_captured_length_remaining(tvb, offset)) {
-			formatId = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+			formatId = tvb_get_letohl(tvb, offset);
 
 			unsigned strSz = longNames ? tvb_unicode_strsize(tvb, offset + 4) : tvb_strsize(tvb, offset + 4);
 			int nullPos = offset + 4 + strSz;
@@ -264,8 +264,8 @@ dissect_rdp_cliprdr(tvbuff_t *tvb _U_, packet_info *pinfo, proto_tree *parent_tr
 
             proto_tree *sets_tree = proto_tree_add_subtree(tree, tvb, offset, -1, ett_rdp_cliprdr_capa_sets, NULL, "Capability sets");
             for (uint32_t i = 0; i < cCapabilitiesSets; i++) {
-                uint16_t capaType = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
-                uint16_t capaLen = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+                uint16_t capaType = tvb_get_letohs(tvb, offset);
+                uint16_t capaLen = tvb_get_letohs(tvb, offset + 2);
 
                 const char *capaName = "Unknown";
                 if (capaType == CB_CAPSTYPE_GENERAL)

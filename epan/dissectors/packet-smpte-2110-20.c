@@ -67,7 +67,7 @@ dissect_st2110_20(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void*
     /* Extract original RTP sequence number from low bits */
     uint32_t rtp_seqno = (rtp_pkt_info != NULL) ? (rtp_pkt_info->extended_seqno & 0xFFFF) : 0;
     /* ST2110-20 extended sequence number field */
-    uint32_t ext_seqno = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t ext_seqno = tvb_get_ntohs(tvb, offset);
     /* Sequence number (RTP seqno is low bits, ST2110-20 ext seqno is high bits) */
     uint32_t seqno = (ext_seqno << 16) + rtp_seqno;
 
@@ -96,16 +96,16 @@ dissect_st2110_20(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void*
             proto_tree_add_uint(srd_header_tree, hf_st2110_srd_index, NULL, 0, 0, srd_idx)
         );
 
-        srd_lengths[srd_idx] = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        srd_lengths[srd_idx] = tvb_get_ntohs(tvb, offset);
         proto_tree_add_item(srd_header_tree, hf_st2110_srd_length, tvb, offset, 2, ENC_BIG_ENDIAN);
         offset += 2;
 
-        first_row = (srd_idx == 0) ? (tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & 0x7FFF) : first_row;
+        first_row = (srd_idx == 0) ? (tvb_get_ntohs(tvb, offset) & 0x7FFF) : first_row;
         proto_tree_add_item(srd_header_tree, hf_st2110_field_ident, tvb, offset, 2, ENC_BIG_ENDIAN);
         proto_tree_add_item(srd_header_tree, hf_st2110_row_num, tvb, offset, 2, ENC_BIG_ENDIAN);
         offset += 2;
 
-        uint16_t cont_bit = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) >> 15;
+        uint16_t cont_bit = tvb_get_ntohs(tvb, offset) >> 15;
         proto_tree_add_item(srd_header_tree, hf_st2110_continuation, tvb, offset, 2, ENC_BIG_ENDIAN);
         proto_tree_add_item(srd_header_tree, hf_st2110_srd_offset, tvb, offset, 2, ENC_BIG_ENDIAN);
         offset += 2;

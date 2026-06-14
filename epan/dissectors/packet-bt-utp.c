@@ -692,7 +692,7 @@ get_utp_version(tvbuff_t *tvb) {
   ext = tvb_get_uint8(tvb, 1);
   if (((v1_ver_type & 0x0f) == 1) && ((v1_ver_type>>4) < ST_NUM_STATES) &&
       (ext < EXT_NUM_EXT)) {
-    window = tvb_get_uint32(tvb, 12, ENC_BIG_ENDIAN);
+    window = tvb_get_ntohl(tvb, 12);
     if (window > max_window_size) {
       return -1;
     }

@@ -120,8 +120,8 @@ dissect_busmirroring(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, vo
     proto_tree_add_item(busmirroring_tree, hf_protocol_version, tvb, 0, 1, ENC_BIG_ENDIAN);
     proto_tree_add_item(busmirroring_tree, hf_sequence_number, tvb, 1, 1, ENC_BIG_ENDIAN);
     nstime_t header_timestamp = {0, 0};
-    header_timestamp.secs = tvb_get_uint48(tvb, 2, ENC_BIG_ENDIAN);
-    header_timestamp.nsecs = tvb_get_uint32(tvb, 8, ENC_BIG_ENDIAN);
+    header_timestamp.secs = tvb_get_ntoh48(tvb, 2);
+    header_timestamp.nsecs = tvb_get_ntohl(tvb, 8);
     proto_item *ht_item = proto_tree_add_time(busmirroring_tree, hf_header_timestamp, tvb, 2, 10, &header_timestamp);
     proto_tree *ht_tree = proto_item_add_subtree(ht_item, ett_header_timestamp);
     proto_tree_add_item(ht_tree, hf_seconds, tvb, 2, 6, ENC_BIG_ENDIAN);
@@ -142,7 +142,7 @@ dissect_busmirroring(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, vo
         ++data_item_index;
         col_clear(pinfo->cinfo, COL_INFO);
         col_add_fstr(pinfo->cinfo, COL_INFO, "Busmirroring Seq=%u Len=%u DataItem=%u",
-            tvb_get_uint8(tvb, 1), tvb_get_uint16(tvb, 12, ENC_BIG_ENDIAN), data_item_index);
+            tvb_get_uint8(tvb, 1), tvb_get_ntohs(tvb, 12), data_item_index);
         if (offset + 2 > buffer_length) {
             expert_add_info(pinfo, data_item, &ei_data_item_incomplete);
             return buffer_length;

@@ -315,7 +315,7 @@ dissect_nvme_tcp_command(tvbuff_t *tvb,
     const char *cmd_string;
 
     opcode = tvb_get_uint8(tvb, offset);
-    cmd_id = tvb_get_uint16(tvb, offset + 2, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(tvb, offset + 2);
     cmd_ctx = bind_cmd_to_qctx(pinfo, &queue->n_q_ctx, cmd_id);
 
     /* if record did not contain connect command we won't know qid,
@@ -390,7 +390,7 @@ dissect_nvme_tcp_data_pdu(tvbuff_t *tvb,
     proto_tree_add_item(data_tree, hf_nvme_tcp_data_pdu_data_offset, tvb,
             offset + 4, 4, ENC_LITTLE_ENDIAN);
 
-    data_length = tvb_get_uint32(tvb, offset + 8, ENC_LITTLE_ENDIAN);
+    data_length = tvb_get_letohl(tvb, offset + 8);
     proto_tree_add_item(data_tree, hf_nvme_tcp_data_pdu_data_length, tvb,
             offset + 8, 4, ENC_LITTLE_ENDIAN);
 
@@ -416,7 +416,7 @@ dissect_nvme_tcp_c2h_data(tvbuff_t *tvb,
     tvbuff_t *nvme_data;
     const char *cmd_string;
 
-    cmd_id = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(tvb, offset);
     data_length = dissect_nvme_tcp_data_pdu(tvb, pinfo, offset, nvme_tcp_tree);
 
     /* This can identify our packet uniquely  */
@@ -515,7 +515,7 @@ dissect_nvme_tcp_h2c_data(tvbuff_t *tvb,
     tvbuff_t *nvme_data;
     const char *cmd_string;
 
-    cmd_id = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(tvb, offset);
     data_length = dissect_nvme_tcp_data_pdu(tvb, pinfo, offset, nvme_tcp_tree);
 
     if (!PINFO_FD_VISITED(pinfo)) {
@@ -580,7 +580,7 @@ dissect_nvme_tcp_h2ctermreq(tvbuff_t *tvb, packet_info *pinfo,
 
     proto_tree_add_item(h2ctermreq_tree, hf_nvme_tcp_h2ctermreq_fes,
                         tvb, offset + 8, 2, ENC_LITTLE_ENDIAN);
-    fes = tvb_get_uint16(tvb, offset + 8, ENC_LITTLE_ENDIAN);
+    fes = tvb_get_letohs(tvb, offset + 8);
     switch (fes) {
     case NVME_TCP_FES_INVALID_PDU_HDR:
         proto_tree_add_item(h2ctermreq_tree, hf_nvme_tcp_h2ctermreq_phfo,
@@ -619,7 +619,7 @@ dissect_nvme_tcp_c2htermreq(tvbuff_t *tvb, packet_info *pinfo,
 
     proto_tree_add_item(tree, hf_nvme_tcp_c2htermreq_fes, tvb, offset + 8, 2,
                         ENC_LITTLE_ENDIAN);
-    fes = tvb_get_uint16(tvb, offset + 8, ENC_LITTLE_ENDIAN);
+    fes = tvb_get_letohs(tvb, offset + 8);
     switch (fes) {
     case NVME_TCP_FES_INVALID_PDU_HDR:
         proto_tree_add_item(c2htermreq_tree, hf_nvme_tcp_c2htermreq_phfo,
@@ -655,7 +655,7 @@ dissect_nvme_tcp_cqe(tvbuff_t *tvb,
     uint16_t cmd_id;
     const char *cmd_string;
 
-    cmd_id = tvb_get_uint16(tvb, offset + 12, ENC_LITTLE_ENDIAN);
+    cmd_id = tvb_get_letohs(tvb, offset + 12);
 
     /* wireshark will dissect packet several times when display is refreshed
      * we need to track state changes only once */
@@ -927,7 +927,7 @@ test_nvme(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_)
     // mean zero? That would strengthen the heuristic.)
 
     offset += 2;
-    if (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) < NVME_TCP_HEADER_SIZE) {
+    if (tvb_get_letohl(tvb, offset) < NVME_TCP_HEADER_SIZE) {
         // PDU Length (inc. header) - could strengthen by using the PDU type.
         return false;
     }

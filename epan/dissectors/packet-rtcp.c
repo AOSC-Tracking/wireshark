@@ -1324,7 +1324,7 @@ dissect_rtcp_rtpfb_tmmbr( tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *rtc
     unsigned offset = 0;
     proto_item *top_item = proto_tree_get_parent(rtcp_tree);
 
-    unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+    unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
     offset = dissect_rtcp_rtpfb_header(tvb, offset, rtcp_tree);
 
@@ -1349,7 +1349,7 @@ dissect_rtcp_rtpfb_tmmbn( tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *rtc
     unsigned offset = 0;
     proto_item *top_item = proto_tree_get_parent(rtcp_tree);
 
-    unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+    unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
     offset = dissect_rtcp_rtpfb_header(tvb, offset, rtcp_tree);
 
@@ -1391,7 +1391,7 @@ dissect_rtcp_rtpfb_ccfb_fci( tvbuff_t *tvb, unsigned offset, packet_info *pinfo,
 
     /* Calculate number of reports for "the range begin_seq up to, but not including, begin_seq+num_reports" */
     /* https://www.rfc-editor.org/errata/eid8166 */
-    const uint16_t num_of_reported_pkts = tvb_get_uint16( tvb, offset, ENC_BIG_ENDIAN);
+    const uint16_t num_of_reported_pkts = tvb_get_ntohs( tvb, offset);
     proto_tree_add_uint_format( media_source_ssrc_tree, hf_rtcp_rtpfb_ccfb_numreports, tvb, offset, 2,
                                 num_of_reported_pkts, "Number of metric blocks: %" PRIu16, num_of_reported_pkts);
 
@@ -1409,7 +1409,7 @@ dissect_rtcp_rtpfb_ccfb_fci( tvbuff_t *tvb, unsigned offset, packet_info *pinfo,
     {
       offset += 2;
 
-      const uint16_t metric_block = tvb_get_uint16( tvb, offset, ENC_BIG_ENDIAN);
+      const uint16_t metric_block = tvb_get_ntohs( tvb, offset);
       const uint16_t received = RTCP_CCFB_RECEIVED(metric_block);
       const uint16_t ecn = RTCP_CCFB_ECN(metric_block);
       const uint16_t ato = RTCP_CCFB_ATO(metric_block);
@@ -1442,7 +1442,7 @@ dissect_rtcp_rtpfb_ccfb( tvbuff_t *tvb, packet_info *pinfo, proto_tree *rtcp_tre
   proto_tree *fci_tree;
   proto_item *fci_item;
 
-  unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+  unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
   offset = dissect_rtcp_rtpfb_header( tvb, offset, rtcp_tree);
 
@@ -1916,7 +1916,7 @@ dissect_rtcp_rtpfb_transport_cc( tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 {
     unsigned offset = 0;
 
-    unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+    unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
     offset = dissect_rtcp_rtpfb_header( tvb, offset, rtcp_tree);
 
@@ -1976,7 +1976,7 @@ dissect_rtcp_rtpfb_nack( tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *rtcp
     unsigned offset = 0;
     proto_item *top_item = proto_tree_get_parent(rtcp_tree);
 
-    unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+    unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
     offset = dissect_rtcp_rtpfb_header( tvb, offset, rtcp_tree);
 
@@ -1996,7 +1996,7 @@ static int
 dissect_rtcp_rtpfb_undecoded( tvbuff_t *tvb, packet_info *pinfo, proto_tree *rtcp_tree, void *data _U_)
 {
     unsigned offset = 0;
-    unsigned packet_len = (tvb_get_uint16( tvb, offset + 2, ENC_BIG_ENDIAN) + 1) * 4;
+    unsigned packet_len = (tvb_get_ntohs( tvb, offset + 2) + 1) * 4;
 
     offset = dissect_rtcp_rtpfb_header( tvb, offset, rtcp_tree);
 

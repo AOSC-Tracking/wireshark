@@ -227,7 +227,7 @@ dissect_roughtime_msg(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, rough
 
         map = (roughtime_map_t*)wmem_array_index(map_arr, tag);
 
-        type = tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN);
+        type = tvb_get_letohl(tvb, offset);
         const char *type_str;
 
         // If we reached the PAD-tag which is terminated by 0xFF, read only 3 octets and extend the item length.
@@ -500,7 +500,7 @@ dissect_roughtime(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *dat
      * The protocol type
      * If we have no IETF header, assume Google's protocol version
      */
-    if(tvb_get_uint64(tvb, 0, ENC_LITTLE_ENDIAN) == HDR_IETF) {
+    if(tvb_get_letoh64(tvb, 0) == HDR_IETF) {
         proto_type = PROTO_TYPE_IETF;
         pi = proto_tree_add_string(roughtime_tree, hf_roughtime_proto, tvb, 0, 0, PROTO_TEXT_IETF);
         proto_item_set_generated(pi);

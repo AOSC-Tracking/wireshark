@@ -3729,13 +3729,13 @@ dissect_someip_payload_bitfield(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     uint64_t value = 0;
     switch (config->number_of_bits) {
     case 64:
-        value = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+        value = tvb_get_ntoh64(tvb, offset);
         break;
     case 32:
-        value = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+        value = tvb_get_ntohl(tvb, offset);
         break;
     case 16:
-        value = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        value = tvb_get_ntohs(tvb, offset);
         break;
     default:
     case 8:
@@ -3889,7 +3889,7 @@ dissect_someip_payload_parameters(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 
     if (wtlv) {
         while (tvb_captured_length_remaining(tvb, offset) >= 2) {
-            uint64_t tagdata = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+            uint64_t tagdata = tvb_get_ntohs(tvb, offset);
             unsigned wiretype = (tagdata & SOMEIP_WTLV_MASK_WIRE_TYPE) >> 12;
             unsigned param_id = tagdata & SOMEIP_WTLV_MASK_DATA_ID;
             offset += 2;
@@ -3920,10 +3920,10 @@ dissect_someip_payload_parameters(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
                     param_length = 1 + tvb_get_uint8(tvb, offset);
                     break;
                 case 16:
-                    param_length = 2 + tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                    param_length = 2 + tvb_get_ntohs(tvb, offset);
                     break;
                 case 32:
-                    param_length = 4 + tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                    param_length = 4 + tvb_get_ntohl(tvb, offset);
                     break;
                 default:
                     expert_someip_payload_config_error(tree, pinfo, tvb, offset - 2, 2, "WTLV type 4 but datatype has not an appropriate length field configured");
@@ -3935,10 +3935,10 @@ dissect_someip_payload_parameters(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
                 param_length = 1 + tvb_get_uint8(tvb, offset);
                 break;
             case 6:
-                param_length = 2 + tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+                param_length = 2 + tvb_get_ntohs(tvb, offset);
                 break;
             case 7:
-                param_length = 4 + tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                param_length = 4 + tvb_get_ntohl(tvb, offset);
                 break;
 
             default:
@@ -4223,7 +4223,7 @@ test_someip(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data _U_) {
         return false;
     }
 
-    if (tvb_get_uint32(tvb, offset + 4, ENC_BIG_ENDIAN) < 8) {
+    if (tvb_get_ntohl(tvb, offset + 4) < 8) {
         return false;
     }
 
@@ -4286,8 +4286,8 @@ could_this_be_dtls(tvbuff_t *tvb) {
     }
 
     uint8_t dtls_content_type = tvb_get_uint8(tvb, 0);
-    uint16_t dtls_version = tvb_get_uint16(tvb, 1, ENC_BIG_ENDIAN);
-    uint16_t dtls_length = tvb_get_uint16(tvb, 11, ENC_BIG_ENDIAN);
+    uint16_t dtls_version = tvb_get_ntohs(tvb, 1);
+    uint16_t dtls_length = tvb_get_ntohs(tvb, 11);
 
     bool dtls_possible = (20 <= dtls_content_type) && (dtls_content_type <= 63) &&
                              (0xfefc <= dtls_version) && (dtls_version <= 0xfeff) &&
@@ -4297,7 +4297,7 @@ could_this_be_dtls(tvbuff_t *tvb) {
         return true;
     }
 
-    uint32_t someip_length = tvb_get_uint32(tvb, 4, ENC_BIG_ENDIAN);
+    uint32_t someip_length = tvb_get_ntohl(tvb, 4);
     uint8_t someip_version = tvb_get_uint8(tvb, 12);
 
     /* typically this is 1500 bytes or less on UDP but being conservative */

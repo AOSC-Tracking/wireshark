@@ -457,7 +457,7 @@ qcdiag_parse_timestamp(tvbuff_t *tvb, uint32_t offset)
     double epoch, upper, lower, total;
     nstime_t timestamp;
 
-    ts = tvb_get_uint64(tvb, offset, ENC_LITTLE_ENDIAN);
+    ts = tvb_get_letoh64(tvb, offset);
 
     upper = (double)(ts >> 16) * (1.0/800 * 1000.0);  // microseconds resolution
     lower = (double)(ts & 0xffff) * (1.0 / 40960.0);

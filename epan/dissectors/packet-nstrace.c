@@ -730,7 +730,7 @@ static void add35records(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, pr
 			subitem = proto_tree_add_item(ns_tree, hf_ns_trcdbg, tvb, offset, reclen, ENC_NA);
 			subtree = proto_item_add_subtree(subitem, ett_ns_trcdbg);
 			app_value = tvb_get_uint8(tvb, NSPR_V35_APP_OFFSET);
-			tcp_mode = tvb_get_uint32(tvb, offset + 59, ENC_LITTLE_ENDIAN);
+			tcp_mode = tvb_get_letohl(tvb, offset + 59);
 			switch(tcp_mode)
 			{
 				case TRCDBG_PRR:

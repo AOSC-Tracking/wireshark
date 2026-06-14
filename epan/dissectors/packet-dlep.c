@@ -999,7 +999,7 @@ get_dlep_message_header_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, v
 {
   unsigned message_length;
 
-  message_length = tvb_get_uint16(tvb, offset+2, ENC_BIG_ENDIAN);
+  message_length = tvb_get_ntohs(tvb, offset+2);
 
   return message_length + DLEP_MSG_HEADER_LEN;
 }

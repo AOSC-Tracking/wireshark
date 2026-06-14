@@ -72,12 +72,12 @@ static int      g_atsc3_mode                = LCT_ATSC3_MODE_AUTO;
 static void
 try_decode_payload(tvbuff_t *tvb, packet_info *pinfo, proto_item *tree)
 {
-    uint32_t b03 = tvb_get_uint32(tvb, 0, ENC_BIG_ENDIAN);
+    uint32_t b03 = tvb_get_ntohl(tvb, 0);
     /* xml ("<?xm") */
     if (b03 == 0x3C3F786D) {
         call_dissector(xml_handle, tvb, pinfo, tree);
     } else {
-        uint32_t b47 = tvb_get_uint32(tvb, 4, ENC_BIG_ENDIAN);
+        uint32_t b47 = tvb_get_ntohl(tvb, 4);
         /* mp4 ("ftyp" or "sidx" or "styp" mp4 box) */
         if (b47 == 0x66747970 || b47 == 0x73696478 || b47 == 0x73747970) {
             /* MP4 dissector removes useful info from Protocol and Info columns so store it */
@@ -223,7 +223,7 @@ dissect_alc(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
             ti = proto_tree_add_item(alc_tree, hf_payload, tvb, offset, -1, ENC_NA);
             if (object_start_offset == 0 &&
                 tvb_captured_length_remaining(tvb, offset) > 18 &&
-                tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) == 0x1f8b) {
+                tvb_get_ntohs(tvb, offset) == 0x1f8b) {
                 /* gzip is detected */
                 try_uncompress(tvb, pinfo, offset, ti);
             } else if (object_start_offset == 0) {

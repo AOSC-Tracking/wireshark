@@ -3835,7 +3835,7 @@ static int reassemble_mq(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, vo
         {
             if (bSeg1st)
             {
-                uStrL = mq_parm.mq_API_Len = tvb_get_uint32(tvb, iHdrL, ENC_BIG_ENDIAN);
+                uStrL = mq_parm.mq_API_Len = tvb_get_ntohl(tvb, iHdrL);
                 mq_parm.mq_API_CC = tvb_get_uint32(tvb, iHdrL + 4, iEnco);
                 mq_parm.mq_API_RC = tvb_get_uint32(tvb, iHdrL + 8, iEnco);
                 iHdl = mq_parm.mq_API_Hdl = tvb_get_uint32(tvb, iHdrL + 12, iEnco);
@@ -3848,7 +3848,7 @@ static int reassemble_mq(tvbuff_t* tvb, packet_info* pinfo, proto_tree* tree, vo
                 fragment_head* _head = fragment_get_reassembled_id(&mq_reassembly_table, pinfo, iConnectionId);
                 if (_head)
                 {
-                    uStrL = mq_parm.mq_API_Len = tvb_get_uint32(_head->tvb_data, iHdrL, ENC_BIG_ENDIAN);
+                    uStrL = mq_parm.mq_API_Len = tvb_get_ntohl(_head->tvb_data, iHdrL);
                     mq_parm.mq_API_CC = tvb_get_uint32(_head->tvb_data, iHdrL + 4, iEnco);
                     mq_parm.mq_API_RC = tvb_get_uint32(_head->tvb_data, iHdrL + 8, iEnco);
                     iHdl = mq_parm.mq_API_Hdl = tvb_get_uint32(_head->tvb_data, iHdrL + 12, iEnco);

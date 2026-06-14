@@ -81,7 +81,7 @@ dissect_rdp_snd(tvbuff_t *tvb _U_, packet_info *pinfo, proto_tree *parent_tree _
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "RDPSND");
 	col_clear(pinfo->cinfo, COL_INFO);
 
-	pduLength = tvb_get_uint32(tvb, offset + 2, ENC_LITTLE_ENDIAN) + 4;
+	pduLength = tvb_get_letohl(tvb, offset + 2) + 4;
 	nextOffset = offset + pduLength;
 
 	item = proto_tree_add_item(parent_tree, proto_rdp_snd, tvb, offset, pduLength, ENC_NA);

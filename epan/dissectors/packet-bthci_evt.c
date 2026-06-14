@@ -2401,7 +2401,7 @@ dissect_bthci_evt_read_remote_version_information_complete(tvbuff_t *tvb, int of
 
         interface_id      = bluetooth_data->interface_id;
         adapter_id        = bluetooth_data->adapter_id;
-        connection_handle = tvb_get_uint16(tvb, offset - 7, ENC_LITTLE_ENDIAN) & 0x0fff;
+        connection_handle = tvb_get_letohs(tvb, offset - 7) & 0x0fff;
 
         key[0].length = 1;
         key[0].key    = &interface_id;
@@ -3075,7 +3075,7 @@ dissect_bthci_evt_cs_mode1_step(tvbuff_t *tvb, int offset, packet_info *pinfo _U
         proto_item *pct_item;
         pct_item = proto_tree_add_string_format(tree, hf_bthci_evt_pct1, tvb, offset, 4, "", "PCT1 I/Q Sample");
         pct_tree = proto_item_add_subtree(pct_item, ett_cs_pct_sample);
-        if (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) != 0xffffffff) {
+        if (tvb_get_letohl(tvb, offset) != 0xffffffff) {
             proto_tree_add_item(pct_tree, hf_bthci_evt_pct_i_sample, tvb, offset, 3, ENC_LITTLE_ENDIAN);
             proto_tree_add_item(pct_tree, hf_bthci_evt_pct_q_sample, tvb, offset, 3, ENC_LITTLE_ENDIAN);
         } else {
@@ -3085,7 +3085,7 @@ dissect_bthci_evt_cs_mode1_step(tvbuff_t *tvb, int offset, packet_info *pinfo _U
 
         pct_item = proto_tree_add_string_format(tree, hf_bthci_evt_pct2, tvb, offset, 4, "", "PCT2 I/Q Sample");
         pct_tree = proto_item_add_subtree(pct_item, ett_cs_pct_sample);
-        if (tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) != 0xffffffff) {
+        if (tvb_get_letohl(tvb, offset) != 0xffffffff) {
             proto_tree_add_item(pct_tree, hf_bthci_evt_pct_i_sample, tvb, offset, 3, ENC_LITTLE_ENDIAN);
             proto_tree_add_item(pct_tree, hf_bthci_evt_pct_q_sample, tvb, offset, 3, ENC_LITTLE_ENDIAN);
         } else {
@@ -3585,7 +3585,7 @@ dissect_bthci_evt_le_meta(tvbuff_t *tvb, int offset, packet_info *pinfo,
                 offset += 1;
 
                 item = proto_tree_add_item(tree, hf_bthci_evt_periodic_advertising_interval, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-                if (tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) == 0x0000)
+                if (tvb_get_letohs(tvb, offset) == 0x0000)
                     proto_item_append_text(item, " (no periodic advertising)");
                 offset += 2;
 
@@ -4066,8 +4066,8 @@ dissect_bthci_evt_le_meta(tvbuff_t *tvb, int offset, packet_info *pinfo,
             proto_tree_add_item(tree, hf_bthci_evt_subrate_factor, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
             item = proto_tree_add_item(tree, hf_bthci_evt_le_con_latency, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-            underlying_events = (tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) + 1)*
-                                                tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN) - 1;
+            underlying_events = (tvb_get_letohs(tvb, offset) + 1)*
+                                                tvb_get_letohs(tvb, offset - 2) - 1;
             proto_item_append_text(item, ", %u underlying events", underlying_events);
             offset += 2;
             proto_tree_add_item(tree, hf_bthci_evt_continuation_number, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -5012,7 +5012,7 @@ dissect_bthci_evt_command_complete(tvbuff_t *tvb, int offset,
                 tap_device->has_bd_addr = false;
                 tap_device->is_local = true;
                 tap_device->type = BLUETOOTH_DEVICE_PAGE_TIMEOUT;
-                tap_device->data.page_timeout = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+                tap_device->data.page_timeout = tvb_get_letohs(tvb, offset - 2);
                 tap_queue_packet(bluetooth_device_tap, pinfo, tap_device);
             }
 
@@ -5315,7 +5315,7 @@ dissect_bthci_evt_command_complete(tvbuff_t *tvb, int offset,
                 tap_device->has_bd_addr = false;
                 tap_device->is_local = true;
                 tap_device->type = BLUETOOTH_DEVICE_CLASS_OF_DEVICE;
-                tap_device->data.class_of_device = tvb_get_uint24(tvb, offset - 3, ENC_LITTLE_ENDIAN);
+                tap_device->data.class_of_device = tvb_get_letoh24(tvb, offset - 3);
                 tap_queue_packet(bluetooth_device_tap, pinfo, tap_device);
             }
 
@@ -5348,7 +5348,7 @@ dissect_bthci_evt_command_complete(tvbuff_t *tvb, int offset,
                 tap_device->has_bd_addr = false;
                 tap_device->is_local = true;
                 tap_device->type = BLUETOOTH_DEVICE_VOICE_SETTING;
-                tap_device->data.voice_setting = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+                tap_device->data.voice_setting = tvb_get_letohs(tvb, offset - 2);
                 tap_queue_packet(bluetooth_device_tap, pinfo, tap_device);
             }
 
@@ -5831,10 +5831,10 @@ dissect_bthci_evt_command_complete(tvbuff_t *tvb, int offset,
                 tap_device->has_bd_addr = false;
                 tap_device->is_local = true;
                 tap_device->type = BLUETOOTH_DEVICE_MTUS;
-                tap_device->data.mtus.acl_mtu     = tvb_get_uint16(tvb, offset - 7, ENC_LITTLE_ENDIAN);
+                tap_device->data.mtus.acl_mtu     = tvb_get_letohs(tvb, offset - 7);
                 tap_device->data.mtus.sco_mtu     = tvb_get_uint8(tvb,  offset - 5);
-                tap_device->data.mtus.acl_packets = tvb_get_uint16(tvb, offset - 4, ENC_LITTLE_ENDIAN);
-                tap_device->data.mtus.sco_packets = tvb_get_uint16(tvb, offset - 2, ENC_LITTLE_ENDIAN);
+                tap_device->data.mtus.acl_packets = tvb_get_letohs(tvb, offset - 4);
+                tap_device->data.mtus.sco_packets = tvb_get_letohs(tvb, offset - 2);
                 tap_queue_packet(bluetooth_device_tap, pinfo, tap_device);
             }
 
@@ -6157,10 +6157,10 @@ dissect_bthci_evt_command_complete(tvbuff_t *tvb, int offset,
                 tap_device->has_bd_addr = false;
                 tap_device->is_local = true;
                 tap_device->type = BLUETOOTH_DEVICE_LE_MTU;
-                tap_device->data.le_mtus.acl_mtu     = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+                tap_device->data.le_mtus.acl_mtu     = tvb_get_letohs(tvb, offset);
                 tap_device->data.le_mtus.acl_packets = tvb_get_uint8(tvb,  offset + 2);
                 if (opcode == 0x2060) { /* LE Read Buffer Size [v2] */
-                    tap_device->data.le_mtus.iso_mtu     = tvb_get_uint16(tvb, offset + 3, ENC_LITTLE_ENDIAN);
+                    tap_device->data.le_mtus.iso_mtu     = tvb_get_letohs(tvb, offset + 3);
                     tap_device->data.le_mtus.iso_packets = tvb_get_uint8(tvb,  offset + 5);
                 }
                 tap_queue_packet(bluetooth_device_tap, pinfo, tap_device);

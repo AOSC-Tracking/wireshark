@@ -18965,10 +18965,10 @@ add_header_to_tree(WowwDecryptedHeader_t* decrypted_header,
     uint32_t opcode = 0;
     if (WOWW_SERVER_TO_CLIENT) {
         len = 2;
-        opcode = tvb_get_uint16(next_tvb, offset, ENC_LITTLE_ENDIAN);
+        opcode = tvb_get_letohs(next_tvb, offset);
     } else if (WOWW_CLIENT_TO_SERVER) {
         len = 4;
-        opcode = tvb_get_uint32(next_tvb, offset, ENC_LITTLE_ENDIAN);
+        opcode = tvb_get_letohl(next_tvb, offset);
     }
 
     proto_tree_add_item(woww_tree, hf_woww_opcode, next_tvb,

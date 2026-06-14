@@ -888,7 +888,7 @@ dissect_mp4_sidx_body(tvbuff_t *tvb, int offset, int len _U_,
             tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    entry_cnt = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    entry_cnt = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(tree, hf_mp4_sidx_entry_cnt,
             tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;

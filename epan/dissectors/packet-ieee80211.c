@@ -19028,7 +19028,7 @@ add_ff_eht_mimo_control_etc(proto_tree *tree _U_, tvbuff_t *tvb _U_,
                             int offset _U_)
 {
   unsigned start = offset;
-  uint64_t mimo_control = tvb_get_uint40(tvb, offset, ENC_LITTLE_ENDIAN);
+  uint64_t mimo_control = tvb_get_letoh40(tvb, offset);
   uint8_t feedback_type = (mimo_control >> 12) & 0x03;
   uint8_t nc_index = mimo_control & 0x0F;
   uint8_t nr_index = (mimo_control >> 4) & 0x0F;
@@ -24803,7 +24803,7 @@ dissect_neighbor_ap_info(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
   proto_item *item;
   proto_tree *query;
 
-  tbtt_info_h = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  tbtt_info_h = tvb_get_letohs(tvb, offset);
   tbtt_info_len = TBTT_INFO_LENGTH(tbtt_info_h);
   tbtt_info_count = TBTT_INFO_COUNT(tbtt_info_h);
   switch(tbtt_info_len) {
@@ -29202,7 +29202,7 @@ dissect_multi_link_per_sta(tvbuff_t *tvb, packet_info *pinfo _U_,
   proto_tree *subelt_tree = NULL, *sta_info_tree = NULL;
   int offset = 0;
   int len = tvb_captured_length_remaining(tvb, offset);
-  uint16_t sta_control = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  uint16_t sta_control = tvb_get_letohs(tvb, offset);
   uint8_t sta_info_len = 0;
   int start_offset = offset;
   uint8_t link_id;
@@ -29646,7 +29646,7 @@ dissect_multi_link(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
   proto_item *control = NULL, *type = NULL;
   proto_tree *ctl_tree = NULL, *common_tree = NULL, *subelt_tree = NULL;
   uint8_t common_info_len = 0;
-  uint16_t multi_link_control = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  uint16_t multi_link_control = tvb_get_letohs(tvb, offset);
   uint8_t multi_link_type = multi_link_control & 0x0007;
   uint16_t present = multi_link_control >> 4;
   int elt = 0, hf_index;
@@ -30694,7 +30694,7 @@ dissect_bandwidth_indication(tvbuff_t *tvb, packet_info *pinfo _U_,
     proto_item *item;
     int8_t i;
     char bitmap_binary[32];
-    uint16_t bitmap = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    uint16_t bitmap = tvb_get_letohs(tvb, offset);
     item = proto_tree_add_item(tree, hf_ieee80211_eht_bw_indi_diabled_bitmap, tvb,
                         offset, 2, ENC_LITTLE_ENDIAN);
     memset(bitmap_binary, 0 ,sizeof(bitmap_binary));
@@ -35847,9 +35847,9 @@ dissect_owe_dh_parameter(tvbuff_t *tvb, packet_info *pinfo,
   }
 
   ieee80211_packet_data_t *packet_data = get_or_create_packet_data(pinfo);
-  packet_data->owe_group = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  packet_data->owe_group = tvb_get_letohs(tvb, offset);
   if (sanity_check != NULL) {
-    sanity_check->owe_group = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    sanity_check->owe_group = tvb_get_letohs(tvb, offset);
   }
 
   proto_tree_add_item(tree, hf_ieee80211_owe_dh_parameter_group, tvb, offset,
@@ -35963,7 +35963,7 @@ ieee80211_tag_twt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* dat
                       &ei_ieee80211_twt_bcast_info_no_term);
         return tvb_captured_length(tvb);
     }
-    req_type = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+    req_type = tvb_get_letohs(tvb, offset);
     if (neg_type & 0x2) { /* If a bcast TWT */
       // 2 bytes - request type
       // 2 bytes - target wake time
@@ -36058,7 +36058,7 @@ ieee80211_tag_twt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* dat
                           tvb, offset, 2, ENC_LITTLE_ENDIAN);
       offset += 2;
 
-      twt_info = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+      twt_info = tvb_get_letohs(tvb, offset);
       proto_tree_add_bitmask_with_flags(tree, tvb, offset,
                                         hf_ieee80211_tag_twt_broadcast_info,
                                         ett_twt_broadcast_info_tree,
@@ -36255,7 +36255,7 @@ ieee80211_tag_fils_indication(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     NULL
   };
 
-  info = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN);
+  info = tvb_get_letohs(tvb, offset);
   proto_tree_add_bitmask_list(tree, tvb, offset, 2, ieee80211_tag_fils_indication_info, ENC_LITTLE_ENDIAN);
   offset += 2;
 
@@ -39609,7 +39609,7 @@ dissect_ieee80211_ranging_ndp_annc(tvbuff_t *tvb, packet_info *pinfo _U_,
                         ett_ndp_ranging_annc_sta_info, NULL, "STA %d",
                         sta_index++);
 
-    aid11 = tvb_get_uint16(tvb, offset, ENC_LITTLE_ENDIAN) & 0x7ff;
+    aid11 = tvb_get_letohs(tvb, offset) & 0x7ff;
     if (aid11 < 2008) {
       proto_tree_add_bitmask_with_flags(sta_info_item, tvb, offset,
                             hf_ieee80211_vht_ndp_annc_sta_info_ranging_2008,
@@ -42914,7 +42914,7 @@ discover_key_mic_len1(tvbuff_t *tvb, packet_info *pinfo, unsigned offset)
   /*
    * Do the next two bytes give us the length of the remainder?
    */
-  if (tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) + 2U ==
+  if (tvb_get_ntohs(tvb, offset) + 2U ==
       tvb_reported_length_remaining(tvb, offset)) {
     conversation_data->discovered_key_mic_len = mic_len;
   }
@@ -42938,7 +42938,7 @@ discover_key_mic_len2(tvbuff_t *tvb, packet_info *pinfo, unsigned offset)
   offset += 16;
 
   while ((tvb_captured_length(tvb) > (offset + 2)) &&
-          tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) !=
+          tvb_get_ntohs(tvb, offset) !=
             tvb_reported_length_remaining(tvb, offset + 2)) {
 
     /*
@@ -42957,7 +42957,7 @@ discover_key_mic_len2(tvbuff_t *tvb, packet_info *pinfo, unsigned offset)
    * have been truncated beyond the key data length field.
    */
   if (tvb_captured_length_remaining(tvb, offset) >= 2 &&
-      tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) + 2U ==
+      tvb_get_ntohs(tvb, offset) + 2U ==
         tvb_reported_length_remaining(tvb, offset)) {
     conversation_data->discovered_key_mic_len = mic_len;
   }

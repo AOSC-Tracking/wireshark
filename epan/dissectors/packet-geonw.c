@@ -2639,7 +2639,7 @@ dissect_geonw_internal(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void
             case HTST_TSB_SINGLE:
                 // Reserved 32 bits
                 // See usage in 636-4 subpart 2 for ITS-5G
-                reserved = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+                reserved = tvb_get_ntohl(tvb, offset);
                 if (reserved) {
                     ti = proto_tree_add_item(geonw_sh_tree, hf_geonw_dccmco, tvb, offset, 4, ENC_NA);
                     proto_tree *dccmco = proto_item_add_subtree(ti, ett_geonw_dccmco);

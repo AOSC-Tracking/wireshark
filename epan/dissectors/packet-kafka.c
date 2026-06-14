@@ -1499,7 +1499,7 @@ dissect_kafka_int8(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pi
 static int
 dissect_kafka_uint16(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, uint16_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 2, ENC_BIG_ENDIAN);
     return offset+2;
 }
@@ -1531,7 +1531,7 @@ dissect_kafka_int32(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *p
 static int
 dissect_kafka_uint64(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, uint64_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_uint64(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntoh64(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 8, ENC_BIG_ENDIAN);
     return offset+8;
 }
@@ -2114,7 +2114,7 @@ dissect_kafka_message_old(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, i
     uint32_t    message_size;
     uint32_t    length;
 
-    message_size = tvb_get_uint32(tvb, start_offset + 8, ENC_BIG_ENDIAN);
+    message_size = tvb_get_ntohl(tvb, start_offset + 8);
 
     subtree = proto_tree_add_subtree(tree, tvb, start_offset, message_size + 12, ett_kafka_message, &message_ti, "Message");
 
@@ -2211,7 +2211,7 @@ dissect_kafka_message_new(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, i
     tvbuff_t    *decompressed_tvb;
     int         decompressed_offset;
 
-    message_size = tvb_get_uint32(tvb, start_offset + 8, ENC_BIG_ENDIAN);
+    message_size = tvb_get_ntohl(tvb, start_offset + 8);
 
     subtree = proto_tree_add_subtree(tree, tvb, start_offset, message_size + 12, ett_kafka_batch, &batch_ti, "Record Batch");
 
@@ -2282,7 +2282,7 @@ dissect_kafka_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int o
         proto_tree_add_item(tree, hf_kafka_truncated_content, tvb, offset, end_offset-offset, ENC_NA);
         return end_offset;
     }
-    message_size = tvb_get_uint32(tvb, offset + 8, ENC_BIG_ENDIAN);
+    message_size = tvb_get_ntohl(tvb, offset + 8);
     if (offset + 12 + message_size > (uint32_t)end_offset) {
         // in this case we deal with truncated message, where the truncation point falls somewhere
         // in the message body

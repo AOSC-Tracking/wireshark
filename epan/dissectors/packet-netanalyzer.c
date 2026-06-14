@@ -208,7 +208,7 @@ dissect_netanalyzer_common(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
 
       /* decode version */
       version = (tvb_get_uint8(tvb, 1) >> SRT_VERSION) & 0xf;
-      type    = (tvb_get_uint32(tvb, 0, ENC_LITTLE_ENDIAN) >> SRT_TYPE) & 0xf;
+      type    = (tvb_get_letohl(tvb, 0) >> SRT_TYPE) & 0xf;
 
       if ((version == 1) || ((version == 2) && (type == VAL_TYPE_ETH)))
       {

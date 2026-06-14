@@ -4237,7 +4237,7 @@ dissect_ptp_v2_tlvs(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_item *t
 
         /* check first we have a registered subdissector for the organizationId */
         if (offset == offset_loopstart && tlv_type == PTP_V2_TLV_TYPE_ORGANIZATION_EXTENSION) {
-            uint32_t org_id = tvb_get_uint24(tvb, offset + PTP_V2_TLV_HEADER_LENGTH, ENC_BIG_ENDIAN);
+            uint32_t org_id = tvb_get_ntoh24(tvb, offset + PTP_V2_TLV_HEADER_LENGTH);
             dissector_handle_t handle = dissector_get_uint_handle(ptpv2_tlv_org_id_subdissector_table, org_id);
             if (handle != NULL) {
                 tvbuff_t *sub_tvb = tvb_new_subset_length(tvb, offset, tlv_length + PTP_V2_TLV_HEADER_LENGTH);
@@ -4319,7 +4319,7 @@ dissect_ptp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, bool ptpv2_o
 
     uint16_t msg_len = tvb_get_ntohs(tvb, PTP_V2_MESSAGE_LENGTH_OFFSET);
 
-    uint16_t ptp_v2_flags = tvb_get_uint16(tvb, PTP_V2_FLAGS_OFFSET, ENC_BIG_ENDIAN);
+    uint16_t ptp_v2_flags = tvb_get_ntohs(tvb, PTP_V2_FLAGS_OFFSET);
 
     if (ptp_analyze_messages)
     {
@@ -4327,20 +4327,20 @@ dissect_ptp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, bool ptpv2_o
         ptp_v2_minorver = 0xF0 & tvb_get_uint8(tvb, PTP_V2_MINORVERSIONPTP_OFFSET);
         ptp_v2_domain = tvb_get_uint8(tvb, PTP_V2_DOMAIN_NUMBER_OFFSET);
         ptp_v2_minorsdoid = tvb_get_uint8(tvb, PTP_V2_MINORSDOID_OFFSET);
-        ptp_v2_clockid = tvb_get_uint64(tvb, PTP_V2_CLOCKIDENTITY_OFFSET, ENC_BIG_ENDIAN);
-        ptp_v2_sourceportid = tvb_get_uint16(tvb, PTP_V2_SOURCEPORTID_OFFSET, ENC_BIG_ENDIAN);
-        ptp_v2_seqid = tvb_get_uint16(tvb, PTP_V2_SEQUENCEID_OFFSET, ENC_BIG_ENDIAN);
-        ptp_v2_correction = tvb_get_uint64(tvb, PTP_V2_CORRECTION_OFFSET, ENC_BIG_ENDIAN);
+        ptp_v2_clockid = tvb_get_ntoh64(tvb, PTP_V2_CLOCKIDENTITY_OFFSET);
+        ptp_v2_sourceportid = tvb_get_ntohs(tvb, PTP_V2_SOURCEPORTID_OFFSET);
+        ptp_v2_seqid = tvb_get_ntohs(tvb, PTP_V2_SEQUENCEID_OFFSET);
+        ptp_v2_correction = tvb_get_ntoh64(tvb, PTP_V2_CORRECTION_OFFSET);
 
         switch (ptp_v2_messageid)
         {
         case PTP_V2_PEER_DELAY_RESP_MESSAGE:
-            ptp_v2_clockidref = tvb_get_uint64(tvb, PTP_V2_PDRS_REQUESTINGPORTIDENTITY_OFFSET, ENC_BIG_ENDIAN);
-            ptp_v2_sourceportidref = tvb_get_uint16(tvb, PTP_V2_PDRS_REQUESTINGSOURCEPORTID_OFFSET, ENC_BIG_ENDIAN);
+            ptp_v2_clockidref = tvb_get_ntoh64(tvb, PTP_V2_PDRS_REQUESTINGPORTIDENTITY_OFFSET);
+            ptp_v2_sourceportidref = tvb_get_ntohs(tvb, PTP_V2_PDRS_REQUESTINGSOURCEPORTID_OFFSET);
             break;
         case PTP_V2_PEER_DELAY_FOLLOWUP_MESSAGE:
-            ptp_v2_clockidref = tvb_get_uint64(tvb, PTP_V2_PDFU_REQUESTINGPORTIDENTITY_OFFSET, ENC_BIG_ENDIAN);
-            ptp_v2_sourceportidref = tvb_get_uint16(tvb, PTP_V2_PDFU_REQUESTINGSOURCEPORTID_OFFSET, ENC_BIG_ENDIAN);
+            ptp_v2_clockidref = tvb_get_ntoh64(tvb, PTP_V2_PDFU_REQUESTINGPORTIDENTITY_OFFSET);
+            ptp_v2_sourceportidref = tvb_get_ntohs(tvb, PTP_V2_PDFU_REQUESTINGSOURCEPORTID_OFFSET);
             break;
         }
 
@@ -4360,8 +4360,8 @@ dissect_ptp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, bool ptpv2_o
                 if (!frame_info->sync.sync_two_step) {
                     /* In 1-step mode, the sync carries the followup information, so we set fup to sync */
                     frame_info->sync.fup_frame_num = pinfo->num;
-                    frame_info->sync.timestamp_s = tvb_get_uint48(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPSECONDS_OFFSET, ENC_BIG_ENDIAN);
-                    frame_info->sync.timestamp_ns = tvb_get_uint32(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPNANOSECONDS_OFFSET, ENC_BIG_ENDIAN);
+                    frame_info->sync.timestamp_s = tvb_get_ntoh48(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPSECONDS_OFFSET);
+                    frame_info->sync.timestamp_ns = tvb_get_ntohl(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPNANOSECONDS_OFFSET);
                     frame_info->sync.correction_ns = ptp_v2_correction >> 16;
                     frame_info->sync.correction_subns = ptp_v2_correction % 16;
                 }
@@ -4370,8 +4370,8 @@ dissect_ptp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, bool ptpv2_o
                 frame_info = create_frame_info(pinfo, ptp_v2_ver, ptp_v2_minorver, ptp_v2_majorsdoid, ptp_v2_minorsdoid, PTP_V2_SYNC_MESSAGE, ptp_v2_domain, ptp_v2_clockid, ptp_v2_sourceportid, ptp_v2_seqid);
                 frame_info->messagetype = PTP_V2_SYNC_MESSAGE;
                 frame_info->sync.fup_frame_num = pinfo->num;
-                frame_info->sync.timestamp_s = tvb_get_uint48(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPSECONDS_OFFSET, ENC_BIG_ENDIAN);
-                frame_info->sync.timestamp_ns = tvb_get_uint32(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPNANOSECONDS_OFFSET, ENC_BIG_ENDIAN);
+                frame_info->sync.timestamp_s = tvb_get_ntoh48(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPSECONDS_OFFSET);
+                frame_info->sync.timestamp_ns = tvb_get_ntohl(tvb, PTP_V2_FU_PRECISEORIGINTIMESTAMPNANOSECONDS_OFFSET);
                 frame_info->sync.correction_ns = ptp_v2_correction >> 16;
                 frame_info->sync.correction_subns = ptp_v2_correction % 16;
                 break;
@@ -4387,15 +4387,15 @@ dissect_ptp_v2(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, bool ptpv2_o
                 frame_info->pdelay.pdelay_res_frame_num = pinfo->num;
                 frame_info->pdelay.pdelay_res_two_step = (ptp_v2_flags & PTP_V2_FLAGS_TWO_STEP_BITMASK) == PTP_V2_FLAGS_TWO_STEP_BITMASK;
                 frame_info->pdelay.pdelay_res_ts = pinfo->abs_ts;
-                frame_info->pdelay.pdelay_req_recv_ts_s = tvb_get_uint48(tvb, PTP_V2_PDRS_REQUESTRECEIPTTIMESTAMPSECONDS_OFFSET, ENC_BIG_ENDIAN);
-                frame_info->pdelay.pdelay_req_recv_ts_ns = tvb_get_uint32(tvb, PTP_V2_PDRS_REQUESTRECEIPTTIMESTAMPNANOSECONDS_OFFSET, ENC_BIG_ENDIAN);
+                frame_info->pdelay.pdelay_req_recv_ts_s = tvb_get_ntoh48(tvb, PTP_V2_PDRS_REQUESTRECEIPTTIMESTAMPSECONDS_OFFSET);
+                frame_info->pdelay.pdelay_req_recv_ts_ns = tvb_get_ntohl(tvb, PTP_V2_PDRS_REQUESTRECEIPTTIMESTAMPNANOSECONDS_OFFSET);
                 break;
             case PTP_V2_PEER_DELAY_FOLLOWUP_MESSAGE:
                 frame_info = create_frame_info(pinfo, ptp_v2_ver, ptp_v2_minorver, ptp_v2_majorsdoid, ptp_v2_minorsdoid, PTP_V2_PEER_DELAY_REQ_MESSAGE, ptp_v2_domain, ptp_v2_clockidref, ptp_v2_sourceportidref, ptp_v2_seqid);
                 frame_info->messagetype = PTP_V2_PEER_DELAY_REQ_MESSAGE;
                 frame_info->pdelay.pdelay_fup_frame_num = pinfo->num;
-                frame_info->pdelay.pdelay_res_send_ts_s = tvb_get_uint48(tvb, PTP_V2_PDFU_RESPONSEORIGINTIMESTAMPSECONDS_OFFSET, ENC_BIG_ENDIAN);
-                frame_info->pdelay.pdelay_res_send_ts_ns = tvb_get_uint32(tvb, PTP_V2_PDFU_RESPONSEORIGINTIMESTAMPNANOSECONDS_OFFSET, ENC_BIG_ENDIAN);
+                frame_info->pdelay.pdelay_res_send_ts_s = tvb_get_ntoh48(tvb, PTP_V2_PDFU_RESPONSEORIGINTIMESTAMPSECONDS_OFFSET);
+                frame_info->pdelay.pdelay_res_send_ts_ns = tvb_get_ntohl(tvb, PTP_V2_PDFU_RESPONSEORIGINTIMESTAMPNANOSECONDS_OFFSET);
                 break;
             }
 

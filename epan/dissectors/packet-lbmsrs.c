@@ -1038,7 +1038,7 @@ static bool check_lbmsrs_packet(tvbuff_t *tvb, unsigned offset)
     }
 
     /*get the stream-id*/
-    uint32_t rsocket_stream_id = tvb_get_uint32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t rsocket_stream_id = tvb_get_ntohl(tvb, offset);
 
     /*move the offset past the stream id field*/
     offset += rsocket_stream_id_field_size;
@@ -1108,7 +1108,7 @@ static bool check_lbmsrs_packet(tvbuff_t *tvb, unsigned offset)
         }
 
         /*add the rsocket metadata length field*/
-        uint32_t rsocket_metadata_len = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+        uint32_t rsocket_metadata_len = tvb_get_ntoh24(tvb, offset);
         offset += 3;
         /*move the offset by the metadata length*/
         offset += rsocket_metadata_len;
@@ -1125,7 +1125,7 @@ static bool check_lbmsrs_packet(tvbuff_t *tvb, unsigned offset)
     /*if payload is available start processing for SRS*/
     if (rsocket_payload_len > 2)
     {
-        uint16_t message_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        uint16_t message_id = tvb_get_ntohs(tvb, offset);
         switch (message_id)
         {
         case MSG_ID_REGISTRATION_REQUEST:
@@ -1165,7 +1165,7 @@ static unsigned get_rsocket_frame_len(packet_info *pinfo _U_, tvbuff_t *tvb, int
 {
     /*get the rsocket frame length (3-byte long field)*/
     /*offset argument points to the beginning of the Rsocket PDU*/
-    uint32_t rsocket_frame_len = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t rsocket_frame_len = tvb_get_ntoh24(tvb, offset);
 
     /*return total RSocket PDU size*/
     return (rsocket_frame_len + rsocket_frame_len_field_size);
@@ -2486,7 +2486,7 @@ static unsigned dissect_lbmsrs_rti(tvbuff_t * tvb, proto_tree * tree, unsigned o
     proto_tree_add_item(rti_tree, hf_lbmsrs_message_id, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    uint16_t num_domains = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t num_domains = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(rti_tree, hf_lbmsrs_rti_num_domains, tvb, offset, L_LBM_SRS_ROUTE_INFO_T_NUM_DOMAINS, ENC_BIG_ENDIAN);
     offset += L_LBM_SRS_ROUTE_INFO_T_NUM_DOMAINS;
 
@@ -2617,7 +2617,7 @@ static unsigned dissect_lbmsrs_rte(tvbuff_t * tvb, proto_tree * tree, unsigned o
     proto_tree_add_item(rte_tree, hf_lbmsrs_message_id, tvb, offset, 2, ENC_BIG_ENDIAN);
     offset += 2;
 
-    uint16_t num_domains = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+    uint16_t num_domains = tvb_get_ntohs(tvb, offset);
     proto_tree_add_item(rte_tree, hf_lbmsrs_rte_num_domains, tvb, offset, L_LBM_SRS_ROUTE_END_T_NUM_DOMAINS, ENC_BIG_ENDIAN);
     offset += L_LBM_SRS_ROUTE_END_T_NUM_DOMAINS;
 
@@ -3289,7 +3289,7 @@ static unsigned dissect_lbmsrs_batch(tvbuff_t * tvb, packet_info * pinfo, proto_
             return (offset - start_offset);
         }
 
-        uint16_t message_id = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN);
+        uint16_t message_id = tvb_get_ntohs(tvb, offset);
 
         /*process the SIR/SDR/SER*/
         unsigned len_dissected = 0;
@@ -3509,7 +3509,7 @@ static unsigned dissect_lbmsrs_data(tvbuff_t * tvb, packet_info * pinfo, proto_t
     }
 
     /*add and get the SRS message id*/
-    uint16_t message_id = tvb_get_uint16(tvb,offset, ENC_BIG_ENDIAN);
+    uint16_t message_id = tvb_get_ntohs(tvb,offset);
 
     switch (message_id)
     {
@@ -3575,7 +3575,7 @@ static int dissect_lbmsrs_pdus(tvbuff_t * tvb, packet_info * pinfo, proto_tree *
     }
 
     /*get the rsocket frame length*/
-    uint32_t rsocket_frame_len = tvb_get_uint24(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t rsocket_frame_len = tvb_get_ntoh24(tvb, offset);
     /*adjust the rsocket tree size correctly so as to accommodate
     only the available data. It's always possible that the rsocket length reported
     in the rsocket PDU is more than the data captured in this packet or vice-versa*/

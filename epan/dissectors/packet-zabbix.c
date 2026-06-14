@@ -1075,10 +1075,10 @@ get_zabbix_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *data
          * Note that ZABBIX_HDR_MIN_LEN check (in dissect_zabbix()) is still enough
          * due to the header structure (there are reserved bytes)
          */
-        length = tvb_get_uint64(tvb, offset+5, ENC_LITTLE_ENDIAN) + ZABBIX_HDR_MAX_LEN;
+        length = tvb_get_letoh64(tvb, offset+5) + ZABBIX_HDR_MAX_LEN;
     } else {
         /* 4-byte length */
-        length = tvb_get_uint32(tvb, offset+5, ENC_LITTLE_ENDIAN) + ZABBIX_HDR_MIN_LEN;
+        length = tvb_get_letohl(tvb, offset+5) + ZABBIX_HDR_MIN_LEN;
     }
     return (unsigned)length;
 }

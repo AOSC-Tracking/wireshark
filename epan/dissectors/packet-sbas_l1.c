@@ -1645,7 +1645,7 @@ static int dissect_sbas_l1_mt17(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
         if (prn_tvb) {
             add_new_data_source(pinfo, prn_tvb, "PRN data");
 
-            uint16_t prn = (tvb_get_uint16(prn_tvb, 0, ENC_BIG_ENDIAN) >> 6) & 0xff;
+            uint16_t prn = (tvb_get_ntohs(prn_tvb, 0) >> 6) & 0xff;
 
             proto_tree *prn_tree = proto_tree_add_subtree_format(sbas_l1_mt17_tree, tvb, (6 + i * 67) / 8, (i == 0) ? 10 : 9, ett_sbas_l1_mt17_prn_data[i], NULL, "PRN %u", prn);
 

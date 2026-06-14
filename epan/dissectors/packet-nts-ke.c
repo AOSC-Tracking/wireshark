@@ -520,11 +520,11 @@ dissect_nts_ke(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _
         ti_record = proto_tree_add_item(nts_ke_tree, hf_nts_ke_record, tvb, offset, 0, ENC_NA);
         record_tree = proto_item_add_subtree(ti_record, ett_nts_ke_record);
 
-        critical = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & CRITICAL_MASK;
+        critical = tvb_get_ntohs(tvb, offset) & CRITICAL_MASK;
         critical_bool = (bool)(critical >> 15);
         proto_tree_add_boolean(record_tree, hf_nts_ke_critical_bit, tvb, offset, 2, critical);
 
-        type = tvb_get_uint16(tvb, offset, ENC_BIG_ENDIAN) & TYPE_MASK;
+        type = tvb_get_ntohs(tvb, offset) & TYPE_MASK;
         proto_tree_add_uint(record_tree, hf_nts_ke_record_type, tvb, offset, 2, type);
         proto_item_append_text(ti_record, " (%s)", rval_to_str_const(type, nts_ke_record_types, "Unknown Record Type"));
         offset += 2;
@@ -738,7 +738,7 @@ get_nts_ke_message_len(packet_info *pinfo _U_, tvbuff_t *tvb, int offset, void *
     while(another_record) {
 
         /* Size is body length + 4 byte (CRIT_TYPE_BODY_LEN) */
-        unsigned pdu_size = tvb_get_uint16(tvb, offset + 2, ENC_BIG_ENDIAN) + CRIT_TYPE_BODY_LEN;
+        unsigned pdu_size = tvb_get_ntohs(tvb, offset + 2) + CRIT_TYPE_BODY_LEN;
         size += pdu_size;
 
         if (tvb_captured_length_remaining(tvb, offset + pdu_size) < CRIT_TYPE_BODY_LEN)

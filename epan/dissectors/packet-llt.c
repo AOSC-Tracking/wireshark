@@ -55,7 +55,7 @@ dissect_llt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_)
 	/* Make entries in Protocol column and Info column on summary display */
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "LLT");
 
-	magic = tvb_get_uint16(tvb, 0, ENC_BIG_ENDIAN);
+	magic = tvb_get_ntohs(tvb, 0);
 	if(magic == 0x0602){ /* v2 ? */
 
 		ti = proto_tree_add_item(tree, proto_llt, tvb, 0, -1, ENC_NA);

@@ -275,7 +275,7 @@ static int dissect_mysqlx_pdu(tvbuff_t *tvb, packet_info *pinfo,
 static unsigned get_mysqlx_pdu_len(packet_info *pinfo _U_, tvbuff_t *tvb,
                                    int offset, void *data _U_) {
   unsigned len =
-      MYSQLX_HEADER_LENGTH + tvb_get_uint32(tvb, offset, ENC_LITTLE_ENDIAN) - 1;
+      MYSQLX_HEADER_LENGTH + tvb_get_letohl(tvb, offset) - 1;
   return len;
 }
 

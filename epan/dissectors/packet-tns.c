@@ -501,7 +501,7 @@ static unsigned get_data_func_id(tvbuff_t *tvb, int offset)
 	    tvb_reported_length_remaining(tvb, offset) > 0 ? tvb_get_uint8(tvb, offset) : 0;
 
 	if ( tvb_bytes_exist(tvb, offset, 4) && first_byte == 0xDE &&
-	     tvb_get_uint24(tvb, offset+1, ENC_BIG_ENDIAN) == 0xADBEEF )
+	     tvb_get_ntoh24(tvb, offset+1) == 0xADBEEF )
 	{
 		return SQLNET_SNS;
 	}

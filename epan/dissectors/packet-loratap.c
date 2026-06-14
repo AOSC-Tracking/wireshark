@@ -148,7 +148,7 @@ dissect_loratap(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *d
 
 	col_set_str(pinfo->cinfo, COL_PROTOCOL, "LoRaTap");
 	col_clear(pinfo->cinfo, COL_INFO);
-	length = tvb_get_uint16(tvb, 2, ENC_BIG_ENDIAN);
+	length = tvb_get_ntohs(tvb, 2);
 
 	ti = proto_tree_add_item(tree, proto_loratap, tvb, 0, length, ENC_NA);
 	loratap_tree = proto_item_add_subtree(ti, ett_loratap);
