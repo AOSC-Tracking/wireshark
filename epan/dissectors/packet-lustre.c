@@ -5485,7 +5485,7 @@ dissect_llog_eadata(tvbuff_t *tvb, int offset, packet_info *pinfo, proto_tree *p
     /* All llog_*_rec structs start with llog_rec_hdr */
 
     // First element of llog_rec_hdr is record length
-    while ((len = tvb_get_letohl(tvb, offset)) > 0) {
+    while (tvb_captured_length_remaining(tvb, offset) >= 4 && (len = tvb_get_letohl(tvb, offset)) > 0) {
         opcode = tvb_get_letohl(tvb, offset+8);
 
         old_offset = offset;

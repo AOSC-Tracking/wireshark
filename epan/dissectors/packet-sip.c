@@ -1804,7 +1804,7 @@ dissect_sip_name_addr_or_addr_spec(tvbuff_t *tvb, packet_info *pinfo _U_, unsign
 
                 /* Is it escaped? */
                 /* count back slashes before '"' */
-                for(i=1;tvb_get_uint8(tvb, queried_offset - i) == '\\';i++);
+                for(i=1; (queried_offset - i >= current_offset) && (tvb_get_uint8(tvb, queried_offset - i) == '\\'); i++);
                 i--;
 
                 if(i % 2 == 0)

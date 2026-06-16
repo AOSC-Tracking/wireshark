@@ -239,7 +239,7 @@ dissect_mmrp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
          * Attribute Type and Attribute Length (guaranteed to not be 0x0000).
          */
         msg_offset = 0;
-        while (tvb_get_ntohs(tvb, MMRP_ATTRIBUTE_TYPE_OFFSET + msg_offset) != MMRP_END_MARK) {
+        while (tvb_captured_length_remaining(tvb, MMRP_ATTRIBUTE_TYPE_OFFSET + msg_offset) >= 2 && tvb_get_ntohs(tvb, MMRP_ATTRIBUTE_TYPE_OFFSET + msg_offset) != MMRP_END_MARK) {
 
             attribute_type = tvb_get_uint8(tvb, MMRP_ATTRIBUTE_TYPE_OFFSET + msg_offset);
             attribute_length = tvb_get_uint8(tvb, MMRP_ATTRIBUTE_LENGTH_OFFSET + msg_offset);
@@ -279,7 +279,7 @@ dissect_mmrp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_
              * instead of a Vector Header (guaranteed to not be 0x0000).
              */
             vect_offset = 0;
-            while (tvb_get_ntohs(tvb, MMRP_VECTOR_HEADER_OFFSET + msg_offset + vect_offset) != MMRP_END_MARK) {
+            while (tvb_captured_length_remaining(tvb, MMRP_VECTOR_HEADER_OFFSET + msg_offset + vect_offset) >= 2 && tvb_get_ntohs(tvb, MMRP_VECTOR_HEADER_OFFSET + msg_offset + vect_offset) != MMRP_END_MARK) {
                 /* MMRP VectorAttribute is a group of fields
                  *
                  * Contains VectorHeader (2 bytes)

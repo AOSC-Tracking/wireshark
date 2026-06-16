@@ -224,7 +224,7 @@ get_hex_uint(tvbuff_t *tvb, unsigned offset, unsigned *next_offset)
     char c;
     unsigned u = 0;
 
-    while (g_ascii_isxdigit(c = tvb_get_uint8(tvb, offset))) {
+    while (tvb_captured_length_remaining(tvb, offset) > 0 && g_ascii_isxdigit(c = tvb_get_uint8(tvb, offset))) {
         u = 16*u + ws_xton(c);
 
         offset++;
@@ -240,7 +240,7 @@ skip_space(tvbuff_t *tvb, unsigned offset, unsigned *next_offset)
 {
     char c;
 
-    while ((c = tvb_get_uint8(tvb, offset)) == ' ')
+    while (tvb_captured_length_remaining(tvb, offset) > 0 && (c = tvb_get_uint8(tvb, offset)) == ' ')
         offset++;
     if (c == '\r' || c == '\n')
         return false;    /* end of packet */

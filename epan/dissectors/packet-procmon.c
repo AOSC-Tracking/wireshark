@@ -773,7 +773,7 @@ static int procmon_read_registry_data(proto_tree* tree, packet_info* pinfo, tvbu
         {
             offset += str_length;
             total_length += str_length;
-            if (strlen(substring) > 0)
+            if (str_length > 2)
                 wmem_strbuf_append_printf(full_string, " %s", substring);
             else
                 break;
@@ -2566,13 +2566,16 @@ static bool dissect_procmon_network_event(tvbuff_t* tvb, packet_info* pinfo, pro
     proto_tree_add_item(network_event_tree, hf_procmon_network_dest_port, tvb, offset, 2, ENC_LITTLE_ENDIAN);
     offset += 2;
     detail_offset = offset;
-    while (((detail_substring = (char*)tvb_get_stringz_enc(pinfo->pool, tvb, offset, &detail_length, ENC_UTF_16 | ENC_LITTLE_ENDIAN)) != NULL) && (strlen(detail_substring) > 0))
-    {
+    while (tvb_captured_length_remaining(tvb, offset) > 0) {
+        detail_substring = (char*)tvb_get_stringz_enc(pinfo->pool, tvb, offset, &detail_length, ENC_UTF_16 | ENC_LITTLE_ENDIAN);
+        if (detail_substring == NULL || detail_length < 2)
+            break;
         wmem_strbuf_append_printf(details, " %s", detail_substring);
         offset += detail_length;
     }
     //Include the NULL string at the end of the list
-    offset += 2;
+    if (tvb_captured_length_remaining(tvb, offset) >= 2)
+        offset += 2;
     proto_tree_add_string(network_event_tree, hf_procmon_network_details, tvb, detail_offset, offset-detail_offset, wmem_strbuf_get_str(details));
 
     return false;

@@ -1794,7 +1794,7 @@ dissect_dcom_DUALSTRINGARRAY(tvbuff_t *tvb, unsigned offset, packet_info *pinfo,
 			hf_dcom_dualstringarray_security_offset, &u16SecurityOffset);
 
 	/* STRINGBINDINGs until first wchar zero */
-	while ( tvb_get_ntohs(tvb, offset) ) {
+	while ( tvb_captured_length_remaining(tvb, offset) >= 2 && tvb_get_ntohs(tvb, offset) ) {
 		u32StringBindings++;
 
 		subsub_item = proto_tree_add_item(sub_tree, hf_dcom_dualstringarray_string, tvb, offset, 0, ENC_NA);
@@ -1845,7 +1845,7 @@ dissect_dcom_DUALSTRINGARRAY(tvbuff_t *tvb, unsigned offset, packet_info *pinfo,
 	offset += 2;
 
 	/* SECURITYBINDINGs until first wchar zero */
-	while ( tvb_get_ntohs(tvb, offset) ) {
+	while ( tvb_captured_length_remaining(tvb, offset) >= 2 && tvb_get_ntohs(tvb, offset) ) {
 		u32SecurityBindings++;
 
 		subsub_item = proto_tree_add_item(sub_tree, hf_dcom_dualstringarray_security, tvb, offset, 0, ENC_NA);

@@ -1588,7 +1588,7 @@ dissect_h264_sei_message(proto_tree *tree, tvbuff_t *tvb, packet_info *pinfo, in
     start_bit_offset = bit_offset;
 
     /* while (next_bits( 8 ) == 0xFF) { */
-    while (tvb_get_bits8(tvb, bit_offset, 8) == 0xFF) {
+    while (bit_offset + 8 <= (int)tvb_reported_length(tvb) * 8 && tvb_get_bits8(tvb, bit_offset, 8) == 0xFF) {
         /* ff_byte / * equal to 0xFF * / 5 f(8) */
         payloadType += 255;
         bit_offset+=8;
@@ -1603,7 +1603,7 @@ dissect_h264_sei_message(proto_tree *tree, tvbuff_t *tvb, packet_info *pinfo, in
     payloadSize = 0;
     start_bit_offset = bit_offset;
     /* while (next_bits( 8 ) == 0xFF) { */
-    while (tvb_get_bits8(tvb, bit_offset, 8) == 0xFF) {
+    while (bit_offset + 8 <= (int)tvb_reported_length(tvb) * 8 && tvb_get_bits8(tvb, bit_offset, 8) == 0xFF) {
         /* ff_byte / * equal to 0xFF * / 5 f(8) */
         payloadSize += 255;
         bit_offset+=8;

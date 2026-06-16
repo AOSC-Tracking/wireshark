@@ -2813,9 +2813,10 @@ dissect_sccp_optional_parameters(tvbuff_t *tvb, packet_info *pinfo,
                                  proto_tree *sccp_tree, proto_tree *tree,
                                  unsigned offset, sccp_decode_context_t* sccp_info)
 {
-  uint8_t parameter_type;
+  uint8_t parameter_type = PARAMETER_END_OF_OPTIONAL_PARAMETERS;
 
-  while ((parameter_type = tvb_get_uint8(tvb, offset)) !=
+  while (tvb_captured_length_remaining(tvb, offset) > 0 &&
+         (parameter_type = tvb_get_uint8(tvb, offset)) !=
          PARAMETER_END_OF_OPTIONAL_PARAMETERS) {
 
     offset += PARAMETER_TYPE_LENGTH;
@@ -2940,10 +2941,12 @@ dissect_xudt_common(tvbuff_t *tvb, packet_info *pinfo, proto_tree *sccp_tree,
 
 
   optional_pointer1 = optional_pointer;
-  while((optional_param_type = tvb_get_uint8(tvb, optional_pointer1)) != PARAMETER_END_OF_OPTIONAL_PARAMETERS) {
+  while (tvb_captured_length_remaining(tvb, optional_pointer1) > 0 && (optional_param_type = tvb_get_uint8(tvb, optional_pointer1)) != PARAMETER_END_OF_OPTIONAL_PARAMETERS) {
     if (optional_param_type == PARAMETER_SEGMENTATION)
       break;
     optional_pointer1 += PARAMETER_TYPE_LENGTH;
+    if (tvb_captured_length_remaining(tvb, optional_pointer1) == 0)
+      break;
     optional_pointer1 += tvb_get_uint8(tvb, optional_pointer1) + PARAMETER_LENGTH_LENGTH;
   }
 
