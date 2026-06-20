@@ -30,6 +30,8 @@ static dissector_handle_t usb_hid_control_handle;
 static dissector_handle_t usb_hid_interrupt_handle;
 static dissector_handle_t usb_hid_descr_handle;
 
+static dissector_table_t usb_hid_product_dissector_table;
+
 /* protocols and header fields */
 static int proto_usb_hid;
 static int hf_usb_hid_item_bSize;
@@ -4527,33 +4529,40 @@ dissect_usb_hid_get_report_descriptor(packet_info *pinfo _U_, proto_tree *parent
 
 /* Dissector for HID GET_REPORT request. See USBHID 1.11, Chapter 7.2.1 Get_Report Request */
 static void
-dissect_usb_hid_get_report(packet_info *pinfo _U_, proto_tree *tree, tvbuff_t *tvb, int offset, bool is_request, urb_info_t *urb _U_)
+dissect_usb_hid_get_report(packet_info *pinfo, proto_tree *tree, tvbuff_t *tvb, int offset, bool is_request, urb_info_t *urb)
 {
     proto_item *item;
     proto_tree *subtree;
 
-    if (!is_request)
-        return;
+    if (is_request) {
+        item = proto_tree_add_item(tree, hf_usb_hid_value, tvb, offset, 2, ENC_LITTLE_ENDIAN);
+        subtree = proto_item_add_subtree(item, ett_usb_hid_wValue);
 
-    item = proto_tree_add_item(tree, hf_usb_hid_value, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-    subtree = proto_item_add_subtree(item, ett_usb_hid_wValue);
+        /* Report Type in the high byte, Report ID in the low byte */
+        proto_tree_add_item(subtree, hf_usb_hid_report_id, tvb, offset, 1, ENC_LITTLE_ENDIAN);
+        offset++;
+        proto_tree_add_item(subtree, hf_usb_hid_report_type, tvb, offset, 1, ENC_LITTLE_ENDIAN);
+        offset++;
 
-    /* Report Type in the high byte, Report ID in the low byte */
-    proto_tree_add_item(subtree, hf_usb_hid_report_id, tvb, offset, 1, ENC_LITTLE_ENDIAN);
-    offset++;
-    proto_tree_add_item(subtree, hf_usb_hid_report_type, tvb, offset, 1, ENC_LITTLE_ENDIAN);
-    offset++;
+        proto_tree_add_item(tree, hf_usb_hid_index, tvb, offset, 2, ENC_LITTLE_ENDIAN);
+        offset += 2;
 
-    proto_tree_add_item(tree, hf_usb_hid_index, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-    offset += 2;
+        proto_tree_add_item(tree, hf_usb_hid_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
+        offset += 2;
+    }
 
-    proto_tree_add_item(tree, hf_usb_hid_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-    /*offset += 2;*/
+    if (urb->conv && urb->conv->deviceProduct != DEV_PRODUCT_UNKNOWN) {
+        uint32_t table_key = urb->conv->deviceVendor << 16 | urb->conv->deviceProduct;
+        tvbuff_t *new_tvb = tvb_new_subset_remaining(tvb, offset);
+
+        dissector_try_uint_with_data(usb_hid_product_dissector_table,
+            table_key, new_tvb, pinfo, proto_tree_get_parent_tree(tree), true, urb);
+    }
 }
 
 /* Dissector for HID SET_REPORT request. See USBHID 1.11, Chapter 7.2.2 Set_Report Request */
 static void
-dissect_usb_hid_set_report(packet_info *pinfo _U_, proto_tree *tree, tvbuff_t *tvb, int offset, bool is_request, urb_info_t *urb _U_)
+dissect_usb_hid_set_report(packet_info *pinfo, proto_tree *tree, tvbuff_t *tvb, int offset, bool is_request, urb_info_t *urb)
 {
     proto_item *item;
     proto_tree *subtree;
@@ -4573,7 +4582,15 @@ dissect_usb_hid_set_report(packet_info *pinfo _U_, proto_tree *tree, tvbuff_t *t
     offset += 2;
 
     proto_tree_add_item(tree, hf_usb_hid_length, tvb, offset, 2, ENC_LITTLE_ENDIAN);
-    /*offset += 2;*/
+    offset += 2;
+
+    if (urb->conv && urb->conv->deviceProduct != DEV_PRODUCT_UNKNOWN) {
+        uint32_t table_key = urb->conv->deviceVendor << 16 | urb->conv->deviceProduct;
+        tvbuff_t *new_tvb = tvb_new_subset_remaining(tvb, offset);
+
+        dissector_try_uint_with_data(usb_hid_product_dissector_table,
+            table_key, new_tvb, pinfo, proto_tree_get_parent_tree(tree), true, urb);
+    }
 }
 
 
@@ -5363,6 +5380,17 @@ dissect_usb_hid_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *
     unsigned remaining = tvb_reported_length_remaining(tvb, offset);
 
     if (remaining) {
+        if (usb_data->conv && usb_data->conv->deviceProduct != DEV_PRODUCT_UNKNOWN) {
+            int ret;
+            uint32_t table_key = usb_data->conv->deviceVendor << 16 | usb_data->conv->deviceProduct;
+            tvbuff_t *new_tvb = tvb_new_subset_remaining(tvb, offset);
+
+            ret = dissector_try_uint_with_data(usb_hid_product_dissector_table,
+                table_key, new_tvb, pinfo, tree, true, usb_data);
+            if (ret)
+                return tvb_captured_length(new_tvb);
+        }
+
         hid_ti = proto_tree_add_item(tree, hf_usbhid_data, tvb, offset, -1, ENC_NA);
         hid_tree = proto_item_add_subtree(hid_ti, ett_usb_hid_data);
         hid_bit_offset = offset * 8;
@@ -5986,6 +6014,8 @@ proto_register_usb_hid(void)
     proto_usb_hid = proto_register_protocol("USB HID", "USBHID", "usbhid");
     proto_register_field_array(proto_usb_hid, hf, array_length(hf));
     proto_register_subtree_array(usb_hid_ett, array_length(usb_hid_ett));
+
+    usb_hid_product_dissector_table = register_dissector_table("usbhid.product", "USB HID product", proto_usb_hid, FT_UINT32, BASE_HEX);
 
     /*usb_hid_boot_keyboard_input_report_handle  =*/ register_dissector("usbhid.boot_report.keyboard.input",  dissect_usb_hid_boot_keyboard_input_report,  proto_usb_hid);
     /*usb_hid_boot_keyboard_output_report_handle =*/ register_dissector("usbhid.boot_report.keyboard.output", dissect_usb_hid_boot_keyboard_output_report, proto_usb_hid);
