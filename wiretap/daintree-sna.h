@@ -20,7 +20,7 @@
  * @param err_info Error information if an error occurs.
  * @return The result of opening the file.
  */
-wtap_open_return_val daintree_sna_open(wtap *wth, int *err, char **err_info _U_);
+wtap_open_return_val daintree_sna_open(wtap *wth, int *err, char **err_info);
 
 #endif /* __DAINTREE_SNA_H__ */
 

@@ -319,7 +319,7 @@ static int logcat_dump_can_write_encap(int encap)
 }
 
 static bool logcat_binary_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
     uint32_t caplen;
 
@@ -355,7 +355,7 @@ static bool logcat_binary_dump(wtap_dumper *wdh, const wtap_rec *rec,
         pd += skipped_length;
     }
 
-    if (!wtap_dump_file_write(wdh, pd, caplen, err))
+    if (!wtap_dump_file_write(wdh, pd, caplen, err, err_info))
         return false;
 
     return true;

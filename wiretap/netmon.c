@@ -1647,12 +1647,12 @@ static bool netmon_dump_open(wtap_dumper *wdh, bool is_v2,
 	return true;
 }
 
-static bool netmon_dump_open_1_x(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool netmon_dump_open_1_x(wtap_dumper *wdh, int *err, char **err_info)
 {
 	return netmon_dump_open(wdh, false, err, err_info);
 }
 
-static bool netmon_dump_open_2_x(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool netmon_dump_open_2_x(wtap_dumper *wdh, int *err, char **err_info)
 {
 	return netmon_dump_open(wdh, true, err, err_info);
 }
@@ -1660,7 +1660,7 @@ static bool netmon_dump_open_2_x(wtap_dumper *wdh, int *err, char **err_info _U_
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool netmon_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
 	const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
 	netmon_dump_t *netmon = (netmon_dump_t *)wdh->priv;
@@ -1808,7 +1808,7 @@ static bool netmon_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	 */
 	rec_size = 0;
 
-	if (!wtap_dump_file_write(wdh, hdrp, hdr_size, err))
+	if (!wtap_dump_file_write(wdh, hdrp, hdr_size, err, err_info))
 		return false;
 	rec_size += hdr_size;
 
@@ -1821,13 +1821,13 @@ static bool netmon_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		memset(&atm_hdr.src, 0, sizeof atm_hdr.src);
 		atm_hdr.vpi = g_htons(pseudo_header->atm.vpi);
 		atm_hdr.vci = g_htons(pseudo_header->atm.vci);
-		if (!wtap_dump_file_write(wdh, &atm_hdr, sizeof atm_hdr, err))
+		if (!wtap_dump_file_write(wdh, &atm_hdr, sizeof atm_hdr, err, err_info))
 			return false;
 		rec_size += sizeof atm_hdr;
 	}
 
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 	rec_size += rec->rec_header.packet_header.caplen;
 
@@ -1836,7 +1836,7 @@ static bool netmon_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		 * Write out the trailer.
 		 */
 		if (!wtap_dump_file_write(wdh, &rec_2_x_trlr,
-		    sizeof rec_2_x_trlr, err))
+		    sizeof rec_2_x_trlr, err, err_info))
 			return false;
 		rec_size += sizeof rec_2_x_trlr;
 	}
@@ -1895,8 +1895,7 @@ static bool netmon_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
 /* Finish writing to a dump file.
    Returns true on success, false on failure. */
-static bool netmon_dump_finish(wtap_dumper *wdh, int *err,
-    char **err_info _U_)
+static bool netmon_dump_finish(wtap_dumper *wdh, int *err, char **err_info)
 {
 	netmon_dump_t *netmon = (netmon_dump_t *)wdh->priv;
 	size_t n_to_write;
@@ -1904,13 +1903,13 @@ static bool netmon_dump_finish(wtap_dumper *wdh, int *err,
 	const char *magicp;
 	size_t magic_size;
 	struct tm *tm;
-	int64_t saved_bytes_dumped;
+	uint64_t saved_bytes_dumped;
 	bool success = false;
 
 	/* Write out the frame table.  "netmon->frame_table_index" is
 	   the number of entries we've put into it. */
 	n_to_write = netmon->frame_table_index * sizeof *netmon->frame_table;
-	if (!wtap_dump_file_write(wdh, netmon->frame_table, n_to_write, err))
+	if (!wtap_dump_file_write(wdh, netmon->frame_table, n_to_write, err, err_info))
 		goto out;
 
 	/* Now go fix up the file header. */
@@ -1950,7 +1949,7 @@ static bool netmon_dump_finish(wtap_dumper *wdh, int *err,
 		file_hdr.ver_major = 1;
 		file_hdr.ver_minor = 1;
 	}
-	if (!wtap_dump_file_write(wdh, magicp, magic_size, err))
+	if (!wtap_dump_file_write(wdh, magicp, magic_size, err, err_info))
 		goto out;
 
 	if (wdh->file_encap == WTAP_ENCAP_PER_PACKET) {
@@ -1984,7 +1983,7 @@ static bool netmon_dump_finish(wtap_dumper *wdh, int *err,
 	file_hdr.frametableoffset = GUINT32_TO_LE(netmon->frame_table_offset);
 	file_hdr.frametablelength =
 	    GUINT32_TO_LE(netmon->frame_table_index * sizeof *netmon->frame_table);
-	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err))
+	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err, err_info))
 		goto out;
 
 	wdh->bytes_dumped = saved_bytes_dumped;

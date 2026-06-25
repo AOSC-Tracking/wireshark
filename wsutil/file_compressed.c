@@ -147,90 +147,37 @@ ws_get_all_output_compression_type_names_list(void)
     return names;
 }
 
-typedef void* WFILE_T;
+static bool uncompressed_write(void *fh, const uint8_t* data, size_t data_length, int *err, const char **err_info);
+static int64_t uncompressed_tell(void *fh, int *err);
+static bool uncompressed_flush(void *fh, int *err, const char **err_info);
+static bool uncompressed_close(void *fh, int *err, const char **err_info);
+
+#ifdef USE_ZLIB_OR_ZLIBNG
+static void *gzwfile_open(const char *path);
+static void *gzwfile_fdopen(int fd);
+static bool gzwfile_write(void *fh, const void *buf, unsigned len, int *err, const char **err_info);
+static int64_t gzwfile_tell(void *fh, int *err);
+static bool gzwfile_flush(void *fh, int *err, const char **err_info);
+static bool gzwfile_close(void *fh, int *err, const char **err_info);
+#endif
+
+#ifdef HAVE_LZ4FRAME_H
+static void *lz4wfile_open(const char *path);
+static void *lz4wfile_fdopen(int fd);
+static bool lz4wfile_write(void *fh, const void *buf, size_t len, int *err, const char **err_info);
+static int64_t lz4wfile_tell(void *fh, int *err);
+static bool lz4wfile_flush(void *fh, int *err, const char **err_info);
+static bool lz4wfile_close(void *fh, int *err, const char **err_info);
+#endif
 
 struct ws_cwstream {
-    WFILE_T fh;
+    void *fh;
     char* io_buffer;
     ws_compression_type ctype;
 };
 
-static WFILE_T
-writecap_file_open(ws_cwstream* pfile, const char *filename)
-{
-    WFILE_T fh;
-    switch (pfile->ctype) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-        case WS_FILE_GZIP_COMPRESSED:
-            return gzwfile_open(filename);
-#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
-#ifdef HAVE_LZ4FRAME_H
-        case WS_FILE_LZ4_COMPRESSED:
-            return lz4wfile_open(filename);
-#endif /* HAVE_LZ4FRAME_H */
-        default:
-            fh = ws_fopen(filename, "wb");
-            /* Increase the size of the IO buffer if uncompressed.
-             * Compression has its own buffer that reduces writes.
-             */
-            if (fh != NULL) {
-                size_t buffsize = IO_BUF_SIZE;
-#ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
-                ws_statb64 statb;
-
-                if (ws_stat64(filename, &statb) == 0) {
-                    if (statb.st_blksize > IO_BUF_SIZE) {
-                        buffsize = (size_t)statb.st_blksize;
-                    }
-                }
-#endif
-                pfile->io_buffer = (char *)g_malloc(buffsize);
-                setvbuf(fh, pfile->io_buffer, _IOFBF, buffsize);
-                //ws_debug("buffsize %zu", buffsize);
-            }
-            return fh;
-    }
-}
-
-static WFILE_T
-writecap_file_fdopen(ws_cwstream* pfile, int fd)
-{
-    WFILE_T fh;
-    switch (pfile->ctype) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-        case WS_FILE_GZIP_COMPRESSED:
-            return gzwfile_fdopen(fd);
-#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
-#ifdef HAVE_LZ4FRAME_H
-        case WS_FILE_LZ4_COMPRESSED:
-            return lz4wfile_fdopen(fd);
-#endif /* HAVE_LZ4FRAME_H */
-        default:
-            fh = ws_fdopen(fd, "wb");
-            /* Increase the size of the IO buffer if uncompressed.
-             * Compression has its own buffer that reduces writes.
-             */
-            if (fh != NULL) {
-                size_t buffsize = IO_BUF_SIZE;
-#ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
-                ws_statb64 statb;
-
-                if (ws_fstat64(fd, &statb) == 0) {
-                    if (statb.st_blksize > IO_BUF_SIZE) {
-                        buffsize = (size_t)statb.st_blksize;
-                    }
-                }
-#endif
-                pfile->io_buffer = (char *)g_malloc(buffsize);
-                setvbuf(fh, pfile->io_buffer, _IOFBF, buffsize);
-                //ws_debug("buffsize %zu", buffsize);
-            }
-            return fh;
-    }
-}
-
-ws_cwstream*
-ws_cwstream_open(const char *filename, ws_compression_type ctype, int *err)
+static ws_cwstream *
+writecap_cwstream_alloc(int *err, ws_compression_type ctype)
 {
     ws_cwstream* pfile;
     *err = 0;
@@ -241,9 +188,91 @@ ws_cwstream_open(const char *filename, ws_compression_type ctype, int *err)
         return NULL;
     }
     pfile->ctype = ctype;
-    /* XXX - Callers call g_strerror on failure, so should "standard" errors be used? */
+    return pfile;
+}
+
+/* Increase the size of the IO buffer if uncompressed.
+ * Compression has its own buffer that reduces writes.
+ */
+static void *
+writecap_set_bufsize(FILE *fh, int *err)
+{
+    size_t buffsize = IO_BUF_SIZE;
+    void *io_buffer;
+#ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
+    ws_statb64 statb;
+
+    if (ws_fstat64(fileno(fh), &statb) == 0) {
+        if (statb.st_blksize > IO_BUF_SIZE) {
+            buffsize = (size_t)statb.st_blksize;
+        }
+    }
+#endif
+    io_buffer = (char *)g_malloc(buffsize);
+    if (io_buffer == NULL) {
+        *err = errno;
+        return NULL;
+    }
+
+    if (setvbuf(fh, io_buffer, _IOFBF, buffsize) != 0) {
+        /*
+         * The call failed; free the buffer and return NULL.
+         */
+        g_free(io_buffer);
+        return NULL;
+    }
+    return io_buffer;
+}
+
+ws_cwstream*
+ws_cwstream_open(const char *filename, ws_compression_type ctype, int *err)
+{
+    ws_cwstream* pfile;
+    void* fh;
+
+    *err = 0;
+
+    pfile = writecap_cwstream_alloc(err, ctype);
+    if (pfile == NULL) {
+        return NULL;
+    }
+
+    /*
+     * Default to FILE_ERR_CANT_OPEN, in case an error occurs but
+     * errno isn't set.
+     *
+     * XXX - some callers call g_strerror on failure; those need to be
+     * fixed.
+     */
     errno = FILE_ERR_CANT_OPEN;
-    void* fh = writecap_file_open(pfile, filename);
+    switch (pfile->ctype) {
+#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
+        case WS_FILE_GZIP_COMPRESSED:
+            fh = gzwfile_open(filename);
+            break;
+#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
+#ifdef HAVE_LZ4FRAME_H
+        case WS_FILE_LZ4_COMPRESSED:
+            fh = lz4wfile_open(filename);
+            break;
+#endif /* HAVE_LZ4FRAME_H */
+        default:
+            fh = ws_fopen(filename, "wb");
+            /* Increase the size of the IO buffer if uncompressed.
+             * Compression has its own buffer that reduces writes.
+             */
+            if (fh != NULL) {
+                void *io_buffer;
+
+                io_buffer = writecap_set_bufsize(fh, err);
+                if (io_buffer != NULL) {
+                    /* Remember the buffer, so we can free it when we close. */
+                    pfile->io_buffer = io_buffer;
+                }
+            }
+            break;
+    }
+
     if (fh == NULL) {
         *err = errno;
         g_free(pfile);
@@ -258,17 +287,51 @@ ws_cwstream*
 ws_cwstream_fdopen(int fd, ws_compression_type ctype, int *err)
 {
     ws_cwstream* pfile;
+    void* fh;
+
     *err = 0;
 
-    pfile = g_new0(struct ws_cwstream, 1);
+    pfile = writecap_cwstream_alloc(err, ctype);
     if (pfile == NULL) {
-        *err = errno;
         return NULL;
     }
-    pfile->ctype = ctype;
-    /* XXX - Callers call g_strerror on failure, so should "standard" errors be used? */
+
+    /*
+     * Default to FILE_ERR_CANT_OPEN, in case an error occurs but
+     * errno isn't set.
+     *
+     * XXX - some callers call g_strerror on failure; those need to be
+     * fixed.
+     */
     errno = FILE_ERR_CANT_OPEN;
-    WFILE_T fh = writecap_file_fdopen(pfile, fd);
+    switch (pfile->ctype) {
+#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
+        case WS_FILE_GZIP_COMPRESSED:
+            fh = gzwfile_fdopen(fd);
+            break;
+#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
+#ifdef HAVE_LZ4FRAME_H
+        case WS_FILE_LZ4_COMPRESSED:
+            fh = lz4wfile_fdopen(fd);
+            break;
+#endif /* HAVE_LZ4FRAME_H */
+        default:
+            fh = ws_fdopen(fd, "wb");
+            /* Increase the size of the IO buffer if uncompressed.
+             * Compression has its own buffer that reduces writes.
+             */
+            if (fh != NULL) {
+                void *io_buffer;
+
+                io_buffer = writecap_set_bufsize(fh, err);
+                if (io_buffer != NULL) {
+                    /* Remember the buffer, so we can free it when we close. */
+                    pfile->io_buffer = io_buffer;
+                }
+            }
+            break;
+    }
+
     if (fh == NULL) {
         *err = errno;
         g_free(pfile);
@@ -292,10 +355,9 @@ ws_cwstream_open_stdout(ws_compression_type ctype, int *err)
     }
 #ifdef _WIN32
     /*
-     * Put the new descriptor into binary mode.
-     *
-     * XXX - even if the file format we're writing is a text
-     * format?
+     * Put the new descriptor into binary mode. Handling line endings
+     * when writing text files must be done at a higher layer, *above*
+     * the compreession layer.
      */
     if (_setmode(new_fd, O_BINARY) == -1) {
         /* "Should not happen" */
@@ -317,45 +379,25 @@ ws_cwstream_open_stdout(ws_compression_type ctype, int *err)
 /* Write to file */
 bool
 ws_cwstream_write(ws_cwstream* pfile, const uint8_t* data, size_t data_length,
-                  uint64_t *bytes_written, int *err)
+                  uint64_t *bytes_written, int *err, const char **err_info)
 {
-    size_t nwritten;
-
     switch (pfile->ctype) {
 #if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
         case WS_FILE_GZIP_COMPRESSED:
-            nwritten = gzwfile_write(pfile->fh, data, (unsigned)data_length);
-            /*
-             * gzwfile_write() returns 0 on error.
-             */
-            if (nwritten == 0) {
-                *err = gzwfile_geterr(pfile->fh);
+            if (!gzwfile_write(pfile->fh, data, (unsigned)data_length,
+                               err, err_info))
                 return false;
-            }
             break;
 #endif
 #ifdef HAVE_LZ4FRAME_H
         case WS_FILE_LZ4_COMPRESSED:
-            nwritten = lz4wfile_write(pfile->fh, data, data_length);
-            /*
-             * lz4wfile_write() returns 0 on error.
-             */
-            if (nwritten == 0) {
-                *err = lz4wfile_geterr(pfile->fh);
+            if (!lz4wfile_write(pfile->fh, data, data_length, err, err_info))
                 return false;
-            }
             break;
 #endif /* HAVE_LZ4FRAME_H */
         default:
-            nwritten = fwrite(data, data_length, 1, pfile->fh);
-            if (nwritten != 1) {
-                if (ferror((FILE *)pfile->fh)) {
-                    *err = errno;
-                } else {
-                    *err = FILE_ERR_SHORT_WRITE;
-                }
+            if (!uncompressed_write(pfile->fh, data, data_length, err, err_info))
                 return false;
-            }
             break;
     }
 
@@ -363,70 +405,201 @@ ws_cwstream_write(ws_cwstream* pfile, const uint8_t* data, size_t data_length,
     return true;
 }
 
-bool
-ws_cwstream_flush(ws_cwstream* pfile, int *err)
+int64_t
+ws_cwstream_seek(ws_cwstream* pfile, int64_t offset, int whence, int *err)
 {
+    if (pfile->ctype != WS_FILE_UNCOMPRESSED) {
+        /*
+         * You can't seek when writing to a compressed file; either
+         * you're seeking backward, in which case you'll probably
+         * end up overwriting data, which will trash the compression
+         * of existing data, or you're seeking forward, in which case
+         * you're tiher going past the end of the file, in which case
+         * you're writing a big blob of zeroes that would have to
+         * be compressed, or you're not, in which case you're
+         * overwriting something, for which see above.
+         */
+        if (err != NULL)
+            *err = FILE_ERR_CANT_SEEK_COMPRESSED;
+        return -1;
+    }
+
+    /* Uncompressed - just seek. */
+    if (-1 == ws_fseek64((FILE *)(pfile->fh), offset, whence)) {
+        if (err != NULL)
+            *err = errno;
+        return -1;
+    }
+    return 0; /* XXX - return value of ws_fseek64()? */
+}
+
+int64_t
+ws_cwstream_tell(ws_cwstream* pfile, int *err)
+{
+    int64_t ret;
+
     switch (pfile->ctype) {
 #if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
         case WS_FILE_GZIP_COMPRESSED:
-            if (gzwfile_flush((GZWFILE_T)pfile->fh) == -1) {
-                if (err) {
-                    *err = gzwfile_geterr((GZWFILE_T)pfile->fh);
-                }
-                return false;
-            }
+            ret = gzwfile_tell(pfile->fh, err);
             break;
 #endif
 #ifdef HAVE_LZ4FRAME_H
         case WS_FILE_LZ4_COMPRESSED:
-            if (lz4wfile_flush((LZ4WFILE_T)pfile->fh) == -1) {
-                if (err) {
-                    *err = lz4wfile_geterr((LZ4WFILE_T)pfile->fh);
-                }
-                return false;
-            }
+            ret = lz4wfile_tell(pfile->fh, err);
             break;
 #endif /* HAVE_LZ4FRAME_H */
         default:
-            if (fflush((FILE*)pfile->fh) == EOF) {
-                if (err) {
-                    *err = errno;
-                }
-                return false;
-            }
+            ret = uncompressed_tell(pfile->fh, err);
+            break;
+    }
+    return ret;
+}
+
+bool
+ws_cwstream_flush(ws_cwstream* pfile, int *err, const char **err_info)
+{
+    switch (pfile->ctype) {
+#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
+        case WS_FILE_GZIP_COMPRESSED:
+            return gzwfile_flush(pfile->fh, err, err_info);
+            break;
+#endif
+#ifdef HAVE_LZ4FRAME_H
+        case WS_FILE_LZ4_COMPRESSED:
+            return lz4wfile_flush(pfile->fh, err, err_info);
+            break;
+#endif /* HAVE_LZ4FRAME_H */
+        default:
+            return uncompressed_flush(pfile->fh, err, err_info);
+            break;
     }
     return true;
 }
 
-bool
-ws_cwstream_close(ws_cwstream* pfile, int *errp)
+ws_compression_type
+ws_cwstream_compression_type(ws_cwstream* pfile)
 {
-    int err = 0;
+    return pfile->ctype;
+}
+
+bool
+ws_cwstream_can_seek(ws_cwstream* pfile)
+{
+    int fd;
+
+    if (pfile->ctype != WS_FILE_UNCOMPRESSED) {
+        /* You can't seek when writing a compressed file. */
+        return false;
+    }
+
+    /*
+     * XXX - on UNIX-like systems, should we just say "no" if it's
+     * not a regular file, and do the equivalent on Windows?
+     */
+    fd = ws_fileno((FILE *)pfile->fh);
+    if (ws_lseek64(fd, 1, SEEK_CUR) == (off_t) -1)
+        return false;
+    else {
+        /* Undo the seek. */
+        ws_lseek64(fd, 0, SEEK_SET);
+        return true;
+    }
+}
+
+bool
+ws_cwstream_close(ws_cwstream* pfile, int *err, const char **err_info)
+{
+    bool ret;
 
     errno = FILE_ERR_CANT_CLOSE;
     switch (pfile->ctype) {
 #if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
         case WS_FILE_GZIP_COMPRESSED:
-            err = gzwfile_close(pfile->fh);
+            ret = gzwfile_close(pfile->fh, err, err_info);
             break;
 #endif
 #ifdef HAVE_LZ4FRAME_H
         case WS_FILE_LZ4_COMPRESSED:
-            err = lz4wfile_close(pfile->fh);
+            ret = lz4wfile_close(pfile->fh, err, err_info);
             break;
 #endif /* HAVE_LZ4FRAME_H */
         default:
-            if (fclose(pfile->fh) == EOF) {
-                err = errno;
-            }
+            ret = uncompressed_close(pfile->fh, err, err_info);
+            break;
     }
 
     g_free(pfile->io_buffer);
     g_free(pfile);
-    if (errp) {
-        *errp = err;
+    return ret;
+}
+
+static bool
+uncompressed_write(void *fh, const uint8_t* data, size_t data_length,
+                   int *err, const char **err_info)
+{
+    FILE *f = (FILE *)fh;
+    size_t nwritten;
+    int errval;
+
+    nwritten = fwrite(data, 1, data_length, f);
+    if (nwritten != data_length) {
+        if (ferror(f)) {
+            errval = errno;
+        } else {
+            errval = FILE_ERR_SHORT_WRITE;
+        }
+        if (err != NULL) {
+            *err = errval;
+            *err_info = NULL;
+        }
+        return false;
     }
-    return err == 0;
+    return true;
+}
+
+static int64_t
+uncompressed_tell(void *fh, int *err)
+{
+    FILE *f = (FILE *)fh;
+    int64_t ret;
+
+    ret = ws_ftell64(f);
+    if (-1 == ret) {
+        if (err != NULL)
+            *err = errno;
+    }
+    return ret;
+}
+
+static bool
+uncompressed_flush(void *fh, int *err, const char **err_info)
+{
+    FILE *f = (FILE *)fh;
+
+    if (fflush(f) == EOF) {
+        if (err != NULL) {
+            *err = errno;
+            *err_info = NULL;
+        }
+        return false;
+    }
+    return true;
+}
+
+static bool
+uncompressed_close(void *fh, int *err, const char **err_info)
+{
+    FILE *f = (FILE *)fh;
+
+    if (fclose(f) == EOF) {
+        if (err != NULL) {
+            *err = errno;
+            *err_info = NULL;
+        }
+        return false;
+    }
+    return true;
 }
 
 #ifdef USE_ZLIB_OR_ZLIBNG
@@ -450,11 +623,11 @@ struct gzip_writer {
     zlib_stream strm;          /* stream structure in-place (not a pointer) */
 };
 
-GZWFILE_T
+static void *
 gzwfile_open(const char *path)
 {
     int fd;
-    GZWFILE_T state;
+    struct gzip_writer *state;
     int save_errno;
 
     fd = ws_open(path, O_BINARY|O_WRONLY|O_CREAT|O_TRUNC, 0666);
@@ -469,13 +642,13 @@ gzwfile_open(const char *path)
     return state;
 }
 
-GZWFILE_T
+static void *
 gzwfile_fdopen(int fd)
 {
-    GZWFILE_T state;
+    struct gzip_writer *state;
 
     /* allocate zlib_writer structure to return */
-    state = (GZWFILE_T)g_try_malloc(sizeof *state);
+    state = (struct gzip_writer *)g_try_malloc(sizeof *state);
     if (state == NULL)
         return NULL;
     state->fd = fd;
@@ -499,7 +672,7 @@ gzwfile_fdopen(int fd)
    state->size to non-zero.  Return -1, and set state->err and possibly
    state->err_info, on failure; return 0 on success. */
 static int
-gz_init(GZWFILE_T state)
+gz_init(struct gzip_writer *state)
 {
     int ret;
     zlib_streamp strm = &(state->strm);
@@ -550,7 +723,7 @@ gz_init(GZWFILE_T state)
    flush is assumed to be a valid deflate() flush value.  If flush is Z_FINISH,
    then the deflate() state is reset to start a new gzip stream. */
 static int
-gz_comp(GZWFILE_T state, int flush)
+gz_comp(struct gzip_writer *state, int flush)
 {
     int ret;
     ssize_t got;
@@ -606,13 +779,23 @@ gz_comp(GZWFILE_T state, int flush)
     return 0;
 }
 
+static bool
+gzwfile_get_error(struct gzip_writer *state, int *err, const char **err_info)
+{
+    if (err != NULL) {
+        *err = state->err;
+        *err_info = state->err_info;
+    }
+    return false;
+}
+
 /* Write out len bytes from buf.  Return 0, and set state->err, on
    failure or on an attempt to write 0 bytes (in which case state->err
    is Z_OK); return the number of bytes written on success. */
-unsigned
-gzwfile_write(GZWFILE_T state, const void *buf, unsigned len)
+static bool
+gzwfile_write(void *fh, const void *buf, unsigned len, int *err, const char **err_info)
 {
-    unsigned put = len;
+    struct gzip_writer *state = (struct gzip_writer *)fh;
     unsigned n;
     zlib_streamp strm;
 
@@ -620,7 +803,7 @@ gzwfile_write(GZWFILE_T state, const void *buf, unsigned len)
 
     /* check that there's no error */
     if (state->err != Z_OK)
-        return 0;
+        return gzwfile_get_error(state, err, err_info);
 
     /* if len is zero, avoid unnecessary operations */
     if (len == 0)
@@ -628,7 +811,7 @@ gzwfile_write(GZWFILE_T state, const void *buf, unsigned len)
 
     /* allocate memory if this is the first time through */
     if (state->size == 0 && gz_init(state) == -1)
-        return 0;
+        return gzwfile_get_error(state, err, err_info);
 
     /* for small len, copy to input buffer, otherwise compress directly */
     if (len < state->size) {
@@ -651,13 +834,13 @@ DIAG_ON(cast-qual)
             buf = (const char *)buf + n;
             len -= n;
             if (len && gz_comp(state, Z_NO_FLUSH) == -1)
-                return 0;
+                return gzwfile_get_error(state, err, err_info);
         } while (len);
     }
     else {
         /* consume whatever's left in the input buffer */
         if (strm->avail_in != 0 && gz_comp(state, Z_NO_FLUSH) == -1)
-            return 0;
+            return gzwfile_get_error(state, err, err_info);
 
         /* directly compress user buffer to file */
         strm->avail_in = len;
@@ -670,53 +853,69 @@ DIAG_ON(cast-qual)
 #endif /* z_const */
         state->pos += len;
         if (gz_comp(state, Z_NO_FLUSH) == -1)
-            return 0;
+            return gzwfile_get_error(state, err, err_info);
     }
 
     /* input was all buffered or compressed */
-    return put;
+    return true;
+}
+
+static int64_t
+gzwfile_tell(void *fh, int *err _U_)
+{
+    struct gzip_writer *state = (struct gzip_writer *)fh;
+
+    return state->pos;
 }
 
 /* Flush out what we've written so far.  Returns -1, and sets state->err,
    on failure; returns 0 on success. */
-int
-gzwfile_flush(GZWFILE_T state)
+static bool
+gzwfile_flush(void *fh, int *err, const char **err_info)
 {
+    struct gzip_writer *state = (struct gzip_writer *)fh;
+
     /* check that there's no error */
     if (state->err != Z_OK)
-        return -1;
+        return gzwfile_get_error(state, err, err_info);
 
     /* compress remaining data with Z_SYNC_FLUSH */
     gz_comp(state, Z_SYNC_FLUSH);
     if (state->err != Z_OK)
-        return -1;
-    return 0;
+        return gzwfile_get_error(state, err, err_info);
+    return true;
 }
 
 /* Flush out all data written, and close the file.  Returns a Wiretap
    error on failure; returns 0 on success. */
-int
-gzwfile_close(GZWFILE_T state)
+static bool
+gzwfile_close(void *fh, int *err, const char **err_info)
 {
-    int ret = 0;
+    struct gzip_writer *state = (struct gzip_writer *)fh;
+    bool ret = true;
 
     /* flush, free memory, and close file */
-    if (gz_comp(state, Z_FINISH) == -1)
-        ret = state->err;
+    if (gz_comp(state, Z_FINISH) == -1) {
+        if (err != NULL) {
+            *err = state->err;
+            *err_info = state->err_info;
+        }
+        ret = false;
+    }
     (void)ZLIB_PREFIX(deflateEnd)(&(state->strm));
     g_free(state->out);
     g_free(state->in);
     state->err = Z_OK;
-    if (ws_close(state->fd) == -1 && ret == 0)
-        ret = errno;
+    if (ws_close(state->fd) == -11 && ret) {
+        /* gz_comp() succeeded, but the close didn't. Save its result. */
+        if (err != NULL) {
+            *err = errno;
+            *err_info = NULL;
+        }
+        ret = false;
+    }
     g_free(state);
     return ret;
-}
-
-int
-gzwfile_geterr(GZWFILE_T state)
-{
-    return state->err;
 }
 #endif /* USE_ZLIB_OR_ZLIBNG */
 
@@ -739,11 +938,11 @@ struct lz4_writer {
     LZ4F_cctx *lz4_cctx;
 };
 
-LZ4WFILE_T
+static void *
 lz4wfile_open(const char *path)
 {
     int fd;
-    LZ4WFILE_T state;
+    struct lz4_writer *state;
     int save_errno;
 
     fd = ws_open(path, O_BINARY|O_WRONLY|O_CREAT|O_TRUNC, 0666);
@@ -758,13 +957,13 @@ lz4wfile_open(const char *path)
     return state;
 }
 
-LZ4WFILE_T
+static void *
 lz4wfile_fdopen(int fd)
 {
-    LZ4WFILE_T state;
+    struct lz4_writer *state;
 
     /* allocate lz4_writer structure to return */
-    state = (LZ4WFILE_T)g_try_malloc(sizeof *state);
+    state = (struct lz4_writer *)g_try_malloc(sizeof *state);
     if (state == NULL)
         return NULL;
     state->fd = fd;
@@ -812,7 +1011,7 @@ lz4wfile_fdopen(int fd)
  * Return true on success; returns false and sets state->err on failure.
  */
 static bool
-lz4_write_out(LZ4WFILE_T state, size_t len)
+lz4_write_out(struct lz4_writer *state, size_t len)
 {
     if (len > 0) {
         ssize_t got = ws_write(state->fd, state->out, (unsigned)len);
@@ -833,7 +1032,7 @@ lz4_write_out(LZ4WFILE_T state, size_t len)
    state->size to non-zero.  Return -1, and set state->err and possibly
    state->err_info, on failure; return 0 on success. */
 static int
-lz4_init(LZ4WFILE_T state)
+lz4_init(struct lz4_writer *state)
 {
     LZ4F_errorCode_t ret;
 
@@ -883,26 +1082,34 @@ lz4_init(LZ4WFILE_T state)
     return 0;
 }
 
-/* Write out len bytes from buf.  Return 0, and set state->err, on
-   failure or on an attempt to write 0 bytes (in which case state->err
-   is 0); return the number of bytes written on success. */
-size_t
-lz4wfile_write(LZ4WFILE_T state, const void *buf, size_t len)
+static bool
+lz4wfile_get_error(struct lz4_writer *state, int *err, const char **err_info)
 {
+    *err = state->err;
+    *err_info = state->err_info;
+    return false;
+}
+
+/* Write out len bytes from buf.  Return false, and set state->err
+   and state->err_info, returning both vaues, on failure. Return true
+   on success. */
+static bool
+lz4wfile_write(void *fh, const void *buf, size_t len, int *err, const char **err_info)
+{
+    struct lz4_writer *state = (struct lz4_writer *)fh;
     size_t to_write;
-    size_t put = len;
 
     /* check that there's no error */
     if (state->err != 0)
-        return 0;
+        return lz4wfile_get_error(state, err, err_info);
 
     /* if len is zero, avoid unnecessary operations */
     if (len == 0)
-        return 0;
+        return true;
 
     /* allocate memory if this is the first time through */
     if (state->size_out == 0 && lz4_init(state) == -1)
-        return 0;
+        return lz4wfile_get_error(state, err, err_info);
 
     do {
         to_write = MIN(len, state->want);
@@ -923,28 +1130,37 @@ lz4wfile_write(LZ4WFILE_T state, const void *buf, size_t len)
              */
             state->err = FILE_ERR_CANT_COMPRESS;
             state->err_info = LZ4F_getErrorName(bytesWritten);
-            return 0;
+            return lz4wfile_get_error(state, err, err_info);
         }
-        if (!lz4_write_out(state, bytesWritten)) {
-            return 0;
-        }
+        if (!lz4_write_out(state, bytesWritten))
+            return lz4wfile_get_error(state, err, err_info);
         state->pos += to_write;
         len -= to_write;
     } while (len);
 
     /* input was all buffered or compressed */
-    return put;
+    return true;
 }
 
-/* Flush out what we've written so far.  Returns -1, and sets state->err,
-   on failure; returns 0 on success. */
-int
-lz4wfile_flush(LZ4WFILE_T state)
+static int64_t
+lz4wfile_tell(void *fh, int *err _U_)
 {
+    struct lz4_writer *state = (struct lz4_writer *)fh;
+
+    return state->pos;
+}
+
+/* Flush out what we've written so far.  Returns false, and sets state->err,
+   on failure; returns true on success. */
+static bool
+lz4wfile_flush(void *fh, int *err, const char **err_info)
+{
+    struct lz4_writer *state = (struct lz4_writer *)fh;
+
     size_t bytesWritten;
     /* check that there's no error */
     if (state->err != 0)
-        return -1;
+        return lz4wfile_get_error(state, err, err_info);
 
     /* If not initialized yet, nothing to flush. */
     if (state->size_out == 0)
@@ -955,20 +1171,21 @@ lz4wfile_flush(LZ4WFILE_T state)
         // Should never happen if size_out >= LZ4F_compressBound(0, prefsPtr)
         state->err = FILE_ERR_CANT_COMPRESS;
         state->err_info = LZ4F_getErrorName(bytesWritten);
-        return -1;
+        return lz4wfile_get_error(state, err, err_info);
     }
     if (!lz4_write_out(state, bytesWritten)) {
-        return -1;
+        return lz4wfile_get_error(state, err, err_info);
     }
-    return 0;
+    return true;
 }
 
 /* Flush out all data written, and close the file.  Returns a Wiretap
    error on failure; returns 0 on success. */
-int
-lz4wfile_close(LZ4WFILE_T state)
+static bool
+lz4wfile_close(void *fh, int *err, const char **err_info)
 {
-    int ret = 0;
+    struct lz4_writer *state = (struct lz4_writer *)fh;
+    bool ret = true;
 
     /* If not initialized yet, nothing to flush. */
     if (state->size_out != 0) {
@@ -976,25 +1193,31 @@ lz4wfile_close(LZ4WFILE_T state)
         size_t bytesWritten = LZ4F_compressEnd(state->lz4_cctx, state->out, state->size_out, NULL);
         if (LZ4F_isError(bytesWritten)) {
             // Should never happen if size_out >= LZ4F_compressBound(0, prefsPtr)
-            ret = FILE_ERR_CANT_COMPRESS;
+            if (err != NULL) {
+                *err = FILE_ERR_CANT_COMPRESS;
+                *err_info = LZ4F_getErrorName(bytesWritten);
+            }
+            ret = false;
         }
         if (!lz4_write_out(state, bytesWritten)) {
-            ret = state->err;
+            if (err != NULL) {
+                *err = state->err;
+                *err_info = state->err_info;
+            }
+            ret = false;
         }
         g_free(state->out);
         LZ4F_freeCompressionContext(state->lz4_cctx);
     }
 
     /* Close file */
-    if (ws_close(state->fd) == -1 && ret == 0)
-        ret = errno;
+    if (ws_close(state->fd) == -1 && ret) {
+        if (err != NULL) {
+            *err = errno;
+            *err_info = NULL;
+        }
+    }
     g_free(state);
     return ret;
-}
-
-int
-lz4wfile_geterr(LZ4WFILE_T state)
-{
-    return state->err;
 }
 #endif /* HAVE_LZ4FRAME_H */

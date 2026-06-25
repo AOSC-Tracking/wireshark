@@ -620,14 +620,14 @@ static bool lanalyzer_seek_read(wtap *wth, int64_t seek_off,
  * Returns true on success, false on error
  * Write "cnt" bytes of zero with error control
  *---------------------------------------------------*/
-static bool s0write(wtap_dumper *wdh, size_t cnt, int *err)
+static bool s0write(wtap_dumper *wdh, size_t cnt, int *err, char **err_info)
 {
       size_t snack;
 
       while (cnt) {
             snack = cnt > 64 ? 64 : cnt;
 
-            if (!wtap_dump_file_write(wdh, z64, snack, err))
+            if (!wtap_dump_file_write(wdh, z64, snack, err, err_info))
                   return false;
             cnt -= snack;
       }
@@ -638,33 +638,33 @@ static bool s0write(wtap_dumper *wdh, size_t cnt, int *err)
  * Returns true on success, false on error
  * Write an 8-bit value
  *---------------------------------------------------*/
-static bool s8write(wtap_dumper *wdh, const uint8_t s8, int *err)
+static bool s8write(wtap_dumper *wdh, const uint8_t s8, int *err, char **err_info)
 {
-      return wtap_dump_file_write(wdh, &s8, 1, err);
+      return wtap_dump_file_write(wdh, &s8, 1, err, err_info);
 }
 /*---------------------------------------------------
  * Returns true on success, false on error
  * Write a 16-bit value as little-endian
  *---------------------------------------------------*/
-static bool s16write(wtap_dumper *wdh, const uint16_t s16, int *err)
+static bool s16write(wtap_dumper *wdh, const uint16_t s16, int *err, char **err_info)
 {
       uint16_t s16_le = GUINT16_TO_LE(s16);
-      return wtap_dump_file_write(wdh, &s16_le, 2, err);
+      return wtap_dump_file_write(wdh, &s16_le, 2, err, err_info);
 }
 /*---------------------------------------------------
  * Returns true on success, false on error
  * Write a 32-bit value as little-endian
  *---------------------------------------------------*/
-static bool s32write(wtap_dumper *wdh, const uint32_t s32, int *err)
+static bool s32write(wtap_dumper *wdh, const uint32_t s32, int *err, char **err_info)
 {
       uint32_t s32_le = GUINT32_TO_LE(s32);
-      return wtap_dump_file_write(wdh, &s32_le, 4, err);
+      return wtap_dump_file_write(wdh, &s32_le, 4, err, err_info);
 }
 /*---------------------------------------------------
  * Returns true on success, false on error
  * Write a 48-bit value as little-endian
  *---------------------------------------------------*/
-static bool s48write(wtap_dumper *wdh, const uint64_t s48, int *err)
+static bool s48write(wtap_dumper *wdh, const uint64_t s48, int *err, char **err_info)
 {
 #if G_BYTE_ORDER == G_BIG_ENDIAN
       uint16_t s48_upper_le = GUINT16_SWAP_LE_BE((uint16_t) (s48 >> 32));
@@ -673,22 +673,22 @@ static bool s48write(wtap_dumper *wdh, const uint64_t s48, int *err)
       uint16_t s48_upper_le = (uint16_t) (s48 >> 32);
       uint32_t s48_lower_le = (uint32_t) (s48 & 0xFFFFFFFF);
 #endif
-      return wtap_dump_file_write(wdh, &s48_lower_le, 4, err) &&
-             wtap_dump_file_write(wdh, &s48_upper_le, 2, err);
+      return wtap_dump_file_write(wdh, &s48_lower_le, 4, err, err_info) &&
+             wtap_dump_file_write(wdh, &s48_upper_le, 2, err, err_info);
 }
 /*---------------------------------------------------
  * Write a record for a packet to a dump file.
  * Returns true on success, false on failure.
  *---------------------------------------------------*/
 static bool lanalyzer_dump(wtap_dumper *wdh, const wtap_rec *rec,
-        int *err, char **err_info _U_)
+        int *err, char **err_info)
 {
       uint64_t x;
       int    len;
 
       LA_TmpInfo *itmp = (LA_TmpInfo*)(wdh->priv);
       nstime_t td;
-      int    thisSize = rec->rec_header.packet_header.caplen + LA_PacketRecordSize + LA_RecordHeaderSize;
+      unsigned thisSize = rec->rec_header.packet_header.caplen + LA_PacketRecordSize + LA_RecordHeaderSize;
 
       /* We can only write packet records. */
       if (rec->rec_type != REC_TYPE_PACKET) {
@@ -720,9 +720,9 @@ static bool lanalyzer_dump(wtap_dumper *wdh, const wtap_rec *rec,
             return false;
             }
 
-      if (!s16write(wdh, 0x1005, err))
+      if (!s16write(wdh, 0x1005, err, err_info))
             return false;
-      if (!s16write(wdh, (uint16_t)len, err))
+      if (!s16write(wdh, (uint16_t)len, err, err_info))
             return false;
 
       if (!itmp->init) {
@@ -736,13 +736,13 @@ static bool lanalyzer_dump(wtap_dumper *wdh, const wtap_rec *rec,
             itmp->lastlen = 0;
             }
 
-      if (!s16write(wdh, 0x0001, err))                    /* pr.rx_channels */
+      if (!s16write(wdh, 0x0001, err, err_info))                    /* pr.rx_channels */
             return false;
-      if (!s16write(wdh, 0x0008, err))                    /* pr.rx_errors   */
+      if (!s16write(wdh, 0x0008, err, err_info))                    /* pr.rx_errors   */
             return false;
-      if (!s16write(wdh, (uint16_t) (rec->rec_header.packet_header.len + 4), err)) /* pr.rx_frm_len  */
+      if (!s16write(wdh, (uint16_t) (rec->rec_header.packet_header.len + 4), err, err_info)) /* pr.rx_frm_len  */
             return false;
-      if (!s16write(wdh, (uint16_t) rec->rec_header.packet_header.caplen, err))    /* pr.rx_frm_sln  */
+      if (!s16write(wdh, (uint16_t) rec->rec_header.packet_header.caplen, err, err_info))    /* pr.rx_frm_sln  */
             return false;
 
       nstime_delta(&td, &rec->ts, &itmp->start);
@@ -751,19 +751,19 @@ static bool lanalyzer_dump(wtap_dumper *wdh, const wtap_rec *rec,
       x = (td.nsecs + 250) / 500;  /* nanoseconds -> half-microseconds, rounded */
       x += td.secs * 2000000;      /* seconds -> half-microseconds */
 
-      if (!s48write(wdh, x, err))                        /* pr.rx_time[i]  */
+      if (!s48write(wdh, x, err, err_info))                        /* pr.rx_time[i]  */
             return false;
 
-      if (!s32write(wdh, ++itmp->pkts, err))             /* pr.pktno      */
+      if (!s32write(wdh, ++itmp->pkts, err, err_info))             /* pr.pktno      */
             return false;
-      if (!s16write(wdh, (uint16_t)itmp->lastlen, err))   /* pr.prlen      */
+      if (!s16write(wdh, (uint16_t)itmp->lastlen, err, err_info))   /* pr.prlen      */
             return false;
       itmp->lastlen = len;
 
-      if (!s0write(wdh, 12, err))
+      if (!s0write(wdh, 12, err, err_info))
             return false;
 
-      if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+      if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
             return false;
 
       return true;
@@ -794,7 +794,7 @@ static int lanalyzer_dump_can_write_encap(int encap)
  *---------------------------------------------------*/
 static bool lanalyzer_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 {
-      int   jump;
+      unsigned jump;
       void  *tmp;
 
       tmp = g_malloc(sizeof(LA_TmpInfo));
@@ -833,7 +833,7 @@ static bool lanalyzer_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 /*---------------------------------------------------
  *
  *---------------------------------------------------*/
-static bool lanalyzer_dump_header(wtap_dumper *wdh, int *err)
+static bool lanalyzer_dump_header(wtap_dumper *wdh, int *err, char **err_info)
 {
       LA_TmpInfo *itmp   = (LA_TmpInfo*)(wdh->priv);
       uint16_t board_type = itmp->encap == WTAP_ENCAP_TOKEN_RING
@@ -849,106 +849,106 @@ static bool lanalyzer_dump_header(wtap_dumper *wdh, int *err)
             return false;
 
       if (!wtap_dump_file_write(wdh, &LA_HeaderRegularFake,
-                                sizeof LA_HeaderRegularFake, err))
+                                sizeof LA_HeaderRegularFake, err, err_info))
             return false;
       if (!wtap_dump_file_write(wdh, &LA_RxChannelNameFake,
-                                sizeof LA_RxChannelNameFake, err))
+                                sizeof LA_RxChannelNameFake, err, err_info))
             return false;
       if (!wtap_dump_file_write(wdh, &LA_TxChannelNameFake,
-                                sizeof LA_TxChannelNameFake, err))
+                                sizeof LA_TxChannelNameFake, err, err_info))
             return false;
       if (!wtap_dump_file_write(wdh, &LA_RxTemplateNameFake,
-                                sizeof LA_RxTemplateNameFake, err))
+                                sizeof LA_RxTemplateNameFake, err, err_info))
             return false;
       if (!wtap_dump_file_write(wdh, &LA_TxTemplateNameFake,
-                                sizeof LA_TxTemplateNameFake, err))
+                                sizeof LA_TxTemplateNameFake, err, err_info))
             return false;
       if (!wtap_dump_file_write(wdh, &LA_DisplayOptionsFake,
-                                sizeof LA_DisplayOptionsFake, err))
+                                sizeof LA_DisplayOptionsFake, err, err_info))
             return false;
       /*-----------------------------------------------------------------*/
-      if (!s16write(wdh, RT_Summary, err))         /* rid */
+      if (!s16write(wdh, RT_Summary, err, err_info))                      /* rid */
             return false;
-      if (!s16write(wdh, SummarySize, err))        /* rlen */
+      if (!s16write(wdh, SummarySize, err, err_info))                     /* rlen */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_mday, err))        /* s.datcre.day */
+      if (!s8write(wdh, (uint8_t) fT->tm_mday, err, err_info))            /* s.datcre.day */
             return false;
-      if (!s8write(wdh, (uint8_t) (fT->tm_mon+1), err))     /* s.datcre.mon */
+      if (!s8write(wdh, (uint8_t) (fT->tm_mon+1), err, err_info))         /* s.datcre.mon */
             return false;
-      if (!s16write(wdh, (uint16_t) (fT->tm_year + 1900), err)) /* s.datcre.year */
+      if (!s16write(wdh, (uint16_t) (fT->tm_year + 1900), err, err_info)) /* s.datcre.year */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_mday, err))        /* s.datclo.day */
+      if (!s8write(wdh, (uint8_t) fT->tm_mday, err, err_info))            /* s.datclo.day */
             return false;
-      if (!s8write(wdh, (uint8_t) (fT->tm_mon+1), err))     /* s.datclo.mon */
+      if (!s8write(wdh, (uint8_t) (fT->tm_mon+1), err, err_info))         /* s.datclo.mon */
             return false;
-      if (!s16write(wdh, (uint16_t) (fT->tm_year + 1900), err)) /* s.datclo.year */
+      if (!s16write(wdh, (uint16_t) (fT->tm_year + 1900), err, err_info)) /* s.datclo.year */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_sec, err))         /* s.timeopn.second */
+      if (!s8write(wdh, (uint8_t) fT->tm_sec, err, err_info))             /* s.timeopn.second */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_min, err))         /* s.timeopn.minute */
+      if (!s8write(wdh, (uint8_t) fT->tm_min, err, err_info))             /* s.timeopn.minute */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_hour, err))        /* s.timeopn.hour */
+      if (!s8write(wdh, (uint8_t) fT->tm_hour, err, err_info))            /* s.timeopn.hour */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_mday, err))        /* s.timeopn.mday */
+      if (!s8write(wdh, (uint8_t) fT->tm_mday, err, err_info))            /* s.timeopn.mday */
             return false;
-      if (!s0write(wdh, 2, err))
+      if (!s0write(wdh, 2, err, err_info))
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_sec, err))         /* s.timeclo.second */
+      if (!s8write(wdh, (uint8_t) fT->tm_sec, err, err_info))             /* s.timeclo.second */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_min, err))         /* s.timeclo.minute */
+      if (!s8write(wdh, (uint8_t) fT->tm_min, err, err_info))             /* s.timeclo.minute */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_hour, err))        /* s.timeclo.hour */
+      if (!s8write(wdh, (uint8_t) fT->tm_hour, err, err_info))            /* s.timeclo.hour */
             return false;
-      if (!s8write(wdh, (uint8_t) fT->tm_mday, err))        /* s.timeclo.mday */
+      if (!s8write(wdh, (uint8_t) fT->tm_mday, err, err_info))            /* s.timeclo.mday */
             return false;
-      if (!s0write(wdh, 2, err))
+      if (!s0write(wdh, 2, err, err_info))
             return false;
-      if (!s0write(wdh, 6, err))                           /* EAddr  == 0      */
+      if (!s0write(wdh, 6, err, err_info))                                /* EAddr  == 0      */
             return false;
-      if (!s16write(wdh, 1, err))                  /* s.mxseqno */
+      if (!s16write(wdh, 1, err, err_info))                               /* s.mxseqno */
             return false;
-      if (!s16write(wdh, 0, err))                  /* s.slcoffo */
+      if (!s16write(wdh, 0, err, err_info))                               /* s.slcoffo */
             return false;
-      if (!s16write(wdh, 1514, err))               /* s.mxslc */
+      if (!s16write(wdh, 1514, err, err_info))                            /* s.mxslc */
             return false;
-      if (!s32write(wdh, itmp->pkts, err))         /* s.totpktt */
+      if (!s32write(wdh, itmp->pkts, err, err_info))                      /* s.totpktt */
             return false;
       /*
        * statrg == 0; ? -1
        * stptrg == 0; ? -1
        * s.mxpkta[0]=0
        */
-      if (!s0write(wdh, 12, err))
+      if (!s0write(wdh, 12, err, err_info))
             return false;
-      if (!s32write(wdh, itmp->pkts, err))         /* sr.s.mxpkta[1]  */
+      if (!s32write(wdh, itmp->pkts, err, err_info))                      /* sr.s.mxpkta[1]  */
             return false;
-      if (!s0write(wdh, 34*4, err))                /* s.mxpkta[2-33]=0  */
+      if (!s0write(wdh, 34*4, err, err_info))                             /* s.mxpkta[2-33]=0  */
             return false;
-      if (!s16write(wdh, board_type, err))
+      if (!s16write(wdh, board_type, err, err_info))
             return false;
-      if (!s0write(wdh, 20, err))                     /* board_version == 0 */
+      if (!s0write(wdh, 20, err, err_info))                               /* board_version == 0 */
             return false;
       /*-----------------------------------------------------------------*/
-      if (!s16write(wdh, RT_SubfileSummary, err))     /* ssr.rid */
+      if (!s16write(wdh, RT_SubfileSummary, err, err_info))               /* ssr.rid */
             return false;
-      if (!s16write(wdh, LA_SubfileSummaryRecordSize-4, err)) /* ssr.rlen */
+      if (!s16write(wdh, LA_SubfileSummaryRecordSize-4, err, err_info))   /* ssr.rlen */
             return false;
-      if (!s16write(wdh, 1, err))                     /* ssr.seqno */
+      if (!s16write(wdh, 1, err, err_info))                               /* ssr.seqno */
             return false;
-      if (!s32write(wdh, itmp->pkts, err))            /* ssr.totpkts */
+      if (!s32write(wdh, itmp->pkts, err, err_info))                      /* ssr.totpkts */
             return false;
       /*-----------------------------------------------------------------*/
       if (!wtap_dump_file_write(wdh, &LA_CyclicInformationFake,
-                                sizeof LA_CyclicInformationFake, err))
+                                sizeof LA_CyclicInformationFake, err, err_info))
             return false;
       /*-----------------------------------------------------------------*/
-      if (!s16write(wdh, RT_Index, err))              /* rid */
+      if (!s16write(wdh, RT_Index, err, err_info))                        /* rid */
             return false;
-      if (!s16write(wdh, LA_IndexRecordSize -4, err)) /* rlen */
+      if (!s16write(wdh, LA_IndexRecordSize -4, err, err_info))           /* rlen */
             return false;
-      if (!s16write(wdh, LA_IndexSize, err))          /* idxsp */
+      if (!s16write(wdh, LA_IndexSize, err, err_info))                    /* idxsp */
             return false;
-      if (!s0write(wdh, LA_IndexRecordSize - 6, err))
+      if (!s0write(wdh, LA_IndexRecordSize - 6, err, err_info))
             return false;
 
       return true;
@@ -959,14 +959,14 @@ static bool lanalyzer_dump_header(wtap_dumper *wdh, int *err)
  * Returns true on success, false on failure.
  *---------------------------------------------------*/
 static bool lanalyzer_dump_finish(wtap_dumper *wdh, int *err,
-        char **err_info _U_)
+        char **err_info)
 {
       /* bytes_dumped already accounts for the size of the header,
        * but lanalyzer_dump_header() (via wtap_dump_file_write())
        * will keep incrementing it.
        */
-      int64_t saved_bytes_dumped = wdh->bytes_dumped;
-      lanalyzer_dump_header(wdh,err);
+      uint64_t saved_bytes_dumped = wdh->bytes_dumped;
+      lanalyzer_dump_header(wdh, err, err_info);
       wdh->bytes_dumped = saved_bytes_dumped;
       return *err ? false : true;
 }

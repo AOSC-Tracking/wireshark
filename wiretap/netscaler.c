@@ -2151,7 +2151,7 @@ static bool nstrace_35_dump_open(wtap_dumper *wdh, int *err,
     return nstrace_dump_open(wdh, NSTRACE_3_5, err, err_info);
 }
 
-static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
+static bool nstrace_add_signature(wtap_dumper *wdh, int *err, char **err_info)
 {
     nstrace_dump_t *nstrace = (nstrace_dump_t *)wdh->priv;
 
@@ -2170,7 +2170,7 @@ static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
 
         /* Write the record into the file */
         if (!wtap_dump_file_write(wdh, &sig10, nspr_signature_v10_s,
-            err))
+            err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2186,7 +2186,7 @@ static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
 
         /* Write the record into the file */
         if (!wtap_dump_file_write(wdh, &sig20, sig20.sig_RecordSize,
-            err))
+            err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2202,7 +2202,7 @@ static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
 
         /* Write the record into the file */
         if (!wtap_dump_file_write(wdh, &sig30, sig30.sig_RecordSize,
-            err))
+            err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2217,7 +2217,7 @@ static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
 
         /* Write the record into the file */
         if (!wtap_dump_file_write(wdh, &sig35, sig35.sig_RecordSize,
-            err))
+            err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2234,7 +2234,7 @@ static bool nstrace_add_signature(wtap_dumper *wdh, int *err)
 
 static bool
 nstrace_add_abstime(wtap_dumper *wdh, const wtap_rec *rec,
-     const uint8_t *pd, int *err)
+     const uint8_t *pd, int *err, char **err_info)
 {
     nstrace_dump_t *nstrace = (nstrace_dump_t *)wdh->priv;
     uint64_t nsg_creltime;
@@ -2260,7 +2260,7 @@ nstrace_add_abstime(wtap_dumper *wdh, const wtap_rec *rec,
         memcpy(abs10.abs_Time, &abstime, sizeof abs10.abs_Time);
 
         /* Write the record into the file */
-        if (!wtap_dump_file_write(wdh, &abs10, nspr_abstime_v10_s, err))
+        if (!wtap_dump_file_write(wdh, &abs10, nspr_abstime_v10_s, err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2284,7 +2284,7 @@ nstrace_add_abstime(wtap_dumper *wdh, const wtap_rec *rec,
         memcpy(abs20.abs_Time, &abstime, sizeof abs20.abs_Time);
 
         /* Write the record into the file */
-        if (!wtap_dump_file_write(wdh, &abs20, nspr_abstime_v20_s, err))
+        if (!wtap_dump_file_write(wdh, &abs20, nspr_abstime_v20_s, err, err_info))
             return false;
 
         /* Move forward the page offset */
@@ -2303,7 +2303,7 @@ nstrace_add_abstime(wtap_dumper *wdh, const wtap_rec *rec,
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool nstrace_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
     nstrace_dump_t *nstrace = (nstrace_dump_t *)wdh->priv;
     const uint8_t *pd;
@@ -2330,8 +2330,8 @@ static bool nstrace_dump(wtap_dumper *wdh, const wtap_rec *rec,
     {
         nstrace->newfile = false;
         /* Add the signature record and abs time record */
-        if (!nstrace_add_signature(wdh, err) ||
-            !nstrace_add_abstime(wdh, rec, pd, err))
+        if (!nstrace_add_signature(wdh, err, err_info) ||
+            !nstrace_add_abstime(wdh, rec, pd, err, err_info))
             return false;
     }
 
@@ -2350,12 +2350,12 @@ static bool nstrace_dump(wtap_dumper *wdh, const wtap_rec *rec,
                 nstrace->page_offset = 0;
 
                 /* Possibly add signature and abstime records and increment offset */
-                if (!nstrace_add_signature(wdh, err))
+                if (!nstrace_add_signature(wdh, err, err_info))
                     return false;
             }
 
             /* Write the actual record as is */
-            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err))
+            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err, err_info))
                 return false;
 
             nstrace->page_offset += (uint16_t) rec->rec_header.packet_header.caplen;
@@ -2389,12 +2389,12 @@ static bool nstrace_dump(wtap_dumper *wdh, const wtap_rec *rec,
                 nstrace->page_offset = 0;
 
                 /* Possibly add signature and abstime records and increment offset */
-                if (!nstrace_add_signature(wdh, err))
+                if (!nstrace_add_signature(wdh, err, err_info))
                     return false;
             }
 
             /* Write the actual record as is */
-            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err))
+            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err, err_info))
                 return false;
 
             nstrace->page_offset += (uint16_t) rec->rec_header.packet_header.caplen;
@@ -2423,12 +2423,12 @@ static bool nstrace_dump(wtap_dumper *wdh, const wtap_rec *rec,
                 nstrace->page_offset = 0;
 
                 /* Possibly add signature and abstime records and increment offset */
-                if (!nstrace_add_signature(wdh, err))
+                if (!nstrace_add_signature(wdh, err, err_info))
                     return false;
             }
 
             /* Write the actual record as is */
-            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err))
+            if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err, err_info))
                 return false;
 
             nstrace->page_offset += (uint16_t) rec->rec_header.packet_header.caplen;

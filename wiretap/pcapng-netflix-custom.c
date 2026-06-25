@@ -274,27 +274,27 @@ pcapng_write_nflx_custom_block(wtap_dumper *wdh, const wtap_rec *rec, int *err,
     }
     ws_debug("writing %u bytes, type %u",
              bh.block_total_length, mandatory_data->type);
-    if (!wtap_dump_file_write(wdh, &bh, sizeof(bh), err)) {
+    if (!wtap_dump_file_write(wdh, &bh, sizeof(bh), err, err_info)) {
         return false;
     }
 
     /* write PEN */
     pen = PEN_NFLX;
-    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err)) {
+    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err, err_info)) {
         return false;
     }
     ws_debug("wrote PEN = %u", pen);
 
     /* write type */
     type = GUINT32_TO_LE(mandatory_data->type);
-    if (!wtap_dump_file_write(wdh, &type, sizeof(uint32_t), err)) {
+    if (!wtap_dump_file_write(wdh, &type, sizeof(uint32_t), err, err_info)) {
         return false;
     }
     ws_debug("wrote type = %u", mandatory_data->type);
 
     if (mandatory_data->type == NFLX_BLOCK_TYPE_SKIP) {
         skipped = GUINT32_TO_LE(mandatory_data->skipped);
-        if (!wtap_dump_file_write(wdh, &skipped, sizeof(uint32_t), err)) {
+        if (!wtap_dump_file_write(wdh, &skipped, sizeof(uint32_t), err, err_info)) {
             return false;
         }
         ws_debug("wrote skipped = %u", mandatory_data->skipped);
@@ -313,7 +313,7 @@ pcapng_write_nflx_custom_block(wtap_dumper *wdh, const wtap_rec *rec, int *err,
 
     /* write block footer */
     if (!wtap_dump_file_write(wdh, &bh.block_total_length,
-                              sizeof bh.block_total_length, err)) {
+                              sizeof bh.block_total_length, err, err_info)) {
         return false;
     }
 

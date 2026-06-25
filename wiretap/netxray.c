@@ -1771,7 +1771,7 @@ netxray_dump_open_1_1(wtap_dumper *wdh, int *err, char **err_info _U_)
    Returns true on success, false on failure. */
 static bool
 netxray_dump_1_1(wtap_dumper *wdh, const wtap_rec *rec,
-		 int *err, char **err_info _U_)
+		 int *err, char **err_info)
 {
 	netxray_dump_t *netxray = (netxray_dump_t *)wdh->priv;
 	uint64_t timestamp;
@@ -1840,12 +1840,12 @@ netxray_dump_1_1(wtap_dumper *wdh, const wtap_rec *rec,
 	rec_hdr.orig_len = GUINT16_TO_LE(rec->rec_header.packet_header.len);
 	rec_hdr.incl_len = GUINT16_TO_LE(rec->rec_header.packet_header.caplen);
 
-	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err))
+	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err, err_info))
 		return false;
 
 	/* write the packet data */
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 
 	netxray->nframes++;
@@ -1856,22 +1856,33 @@ netxray_dump_1_1(wtap_dumper *wdh, const wtap_rec *rec,
 /* Finish writing to a dump file.
    Returns true on success, false on failure. */
 static bool
-netxray_dump_finish_1_1(wtap_dumper *wdh, int *err, char **err_info _U_)
+netxray_dump_finish_1_1(wtap_dumper *wdh, int *err, char **err_info)
 {
 	char hdr_buf[CAPTUREFILE_HEADER_SIZE - sizeof(netxray_magic)];
 	netxray_dump_t *netxray = (netxray_dump_t *)wdh->priv;
-	int64_t filelen;
+	int64_t tell_result;
+	uint64_t filelen;
 	struct netxray_hdr file_hdr;
 
-	if (-1 == (filelen = wtap_dump_file_tell(wdh, err)))
+	/*
+	 * XXX - should we determine this by getting the file size
+	 * directly?
+	 *
+	 * Should we fail if the size doesn't fit in a 32-bit integer,
+	 * as that isn't supported by NetXRay files, given that the
+	 * file size is 32 bits?
+	 */
+	tell_result = wtap_dump_file_tell(wdh, err);
+	if (-1 == tell_result)
 		return false;
+	filelen = (uint64_t) tell_result;
 
 	/* Go back to beginning */
 	if (wtap_dump_file_seek(wdh, 0, SEEK_SET, err) == -1)
 		return false;
 
 	/* Rewrite the file header. */
-	if (!wtap_dump_file_write(wdh, netxray_magic, sizeof netxray_magic, err))
+	if (!wtap_dump_file_write(wdh, netxray_magic, sizeof netxray_magic, err, err_info))
 		return false;
 
 	/* "sniffer" version ? */
@@ -1888,7 +1899,7 @@ netxray_dump_finish_1_1(wtap_dumper *wdh, int *err, char **err_info _U_)
 
 	memset(hdr_buf, '\0', sizeof hdr_buf);
 	memcpy(hdr_buf, &file_hdr, sizeof(file_hdr));
-	if (!wtap_dump_file_write(wdh, hdr_buf, sizeof hdr_buf, err))
+	if (!wtap_dump_file_write(wdh, hdr_buf, sizeof hdr_buf, err, err_info))
 		return false;
 
 	/* Don't double-count the size of the file header */
@@ -1970,7 +1981,7 @@ netxray_dump_open_2_0(wtap_dumper *wdh, int *err, char **err_info _U_)
    Returns true on success, false on failure. */
 static bool
 netxray_dump_2_0(wtap_dumper *wdh, const wtap_rec *rec,
-		 int *err, char **err_info _U_)
+		 int *err, char **err_info)
 {
 	const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
 	netxray_dump_t *netxray = (netxray_dump_t *)wdh->priv;
@@ -2070,12 +2081,12 @@ netxray_dump_2_0(wtap_dumper *wdh, const wtap_rec *rec,
 		break;
 	}
 
-	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err))
+	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err, err_info))
 		return false;
 
 	/* write the packet data */
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 
 	netxray->nframes++;
@@ -2086,22 +2097,33 @@ netxray_dump_2_0(wtap_dumper *wdh, const wtap_rec *rec,
 /* Finish writing to a dump file.
    Returns true on success, false on failure. */
 static bool
-netxray_dump_finish_2_0(wtap_dumper *wdh, int *err, char **err_info _U_)
+netxray_dump_finish_2_0(wtap_dumper *wdh, int *err, char **err_info)
 {
 	char hdr_buf[CAPTUREFILE_HEADER_SIZE - sizeof(netxray_magic)];
 	netxray_dump_t *netxray = (netxray_dump_t *)wdh->priv;
-	int64_t filelen;
+	int64_t tell_result;
+	uint64_t filelen;
 	struct netxray_hdr file_hdr;
 
-	if (-1 == (filelen = wtap_dump_file_tell(wdh, err)))
+	/*
+	 * XXX - should we determine this by getting the file size
+	 * directly?
+	 *
+	 * Should we fail if the size doesn't fit in a 32-bit integer,
+	 * as that isn't supported by NetXRay files, given that the
+	 * file size is 32 bits?
+	 */
+	tell_result = wtap_dump_file_tell(wdh, err);
+	if (-1 == tell_result)
 		return false;
+	filelen = (uint64_t) tell_result;
 
 	/* Go back to beginning */
 	if (wtap_dump_file_seek(wdh, 0, SEEK_SET, err) == -1)
 		return false;
 
 	/* Rewrite the file header. */
-	if (!wtap_dump_file_write(wdh, netxray_magic, sizeof netxray_magic, err))
+	if (!wtap_dump_file_write(wdh, netxray_magic, sizeof netxray_magic, err, err_info))
 		return false;
 
 	/* "sniffer" version ? */
@@ -2141,7 +2163,7 @@ netxray_dump_finish_2_0(wtap_dumper *wdh, int *err, char **err_info _U_)
 
 	memset(hdr_buf, '\0', sizeof hdr_buf);
 	memcpy(hdr_buf, &file_hdr, sizeof(file_hdr));
-	if (!wtap_dump_file_write(wdh, hdr_buf, sizeof hdr_buf, err))
+	if (!wtap_dump_file_write(wdh, hdr_buf, sizeof hdr_buf, err, err_info))
 		return false;
 
 	/* Don't double-count the size of the file header */

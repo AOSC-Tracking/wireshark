@@ -60,13 +60,18 @@ read_failure_message(const char *filename, int err)
  * Error message for a failed attempt to write to a file other than
  * a capture file.
  * "filename" is the name of the file being written to; "err" is assumed
- * to be a UNIX-style errno.
+ * to be a FILE_ERR__ code or a UNIX-style errno.
  */
 static void
-write_failure_message(const char *filename, int err)
+write_failure_message(const char *filename, int err, const char *err_info)
 {
-    cmdarg_err("An error occurred while writing to the file \"%s\": %s.",
-               filename, g_strerror(err));
+    if (err_info != NULL) {
+        cmdarg_err("An error occurred while writing to the file \"%s\": %s (%s).",
+                   filename, g_strerror(err), err_info);
+    } else {
+        cmdarg_err("An error occurred while writing to the file \"%s\": %s.",
+                   filename, g_strerror(err));
+    }
 }
 
 /*
@@ -500,8 +505,13 @@ cfile_write_failure_message(const char *in_filename, const char *out_filename,
 #endif
 
     default:
-        cmdarg_err("An error occurred while writing to the %s: %s.",
-                   out_file_string, wtap_strerror(err));
+        if (err_info != NULL) {
+            cmdarg_err("An error occurred while writing to the %s: %s (%s).",
+                       out_file_string, wtap_strerror(err), err_info);
+        } else {
+            cmdarg_err("An error occurred while writing to the %s: %s.",
+                       out_file_string, wtap_strerror(err));
+        }
         break;
     }
     g_free(in_frame_string);

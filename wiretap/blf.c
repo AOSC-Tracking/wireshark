@@ -4171,10 +4171,10 @@ blf_init_file_header(wtap_dumper *wdh, int *err) {
 }
 
 static bool
-blf_write_add_padding(wtap_dumper *wdh, int *err, uint8_t count) {
+blf_write_add_padding(wtap_dumper *wdh, int *err, char **err_info, uint8_t count) {
     if (count > 0 && count < 4) {
         uint8_t padding[3] = { 0 };
-        if (!wtap_dump_file_write(wdh, &padding, count, err)) {
+        if (!wtap_dump_file_write(wdh, &padding, count, err, err_info)) {
             return false;
         }
     }
@@ -4182,10 +4182,10 @@ blf_write_add_padding(wtap_dumper *wdh, int *err, uint8_t count) {
 }
 
 static bool
-blf_write_file_header_zeros(wtap_dumper *wdh, int *err) {
+blf_write_file_header_zeros(wtap_dumper *wdh, int *err, char **err_info) {
     /* lets add 144 bytes for the header and padding */
     uint8_t padding[144] = { 0 };
-    if (!wtap_dump_file_write(wdh, &padding, 144, err)) {
+    if (!wtap_dump_file_write(wdh, &padding, 144, err, err_info)) {
         return false;
     }
 
@@ -4214,7 +4214,7 @@ blf_write_date_to_blf_header(blf_fileheader_t *fileheader, bool start, uint64_t 
 }
 
 static bool
-blf_finalize_file_header(wtap_dumper *wdh, int *err) {
+blf_finalize_file_header(wtap_dumper *wdh, int *err, char **err_info) {
     blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
     blf_fileheader_t *fileheader = writer_data->fileheader;
     int64_t bytes_written = wtap_dump_file_tell(wdh, err);
@@ -4247,7 +4247,7 @@ blf_finalize_file_header(wtap_dumper *wdh, int *err) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, fileheader, fileheader->header_length, err)) {
+    if (!wtap_dump_file_write(wdh, fileheader, fileheader->header_length, err, err_info)) {
         return false;
     }
 
@@ -4257,16 +4257,12 @@ blf_finalize_file_header(wtap_dumper *wdh, int *err) {
 static bool blf_dump_write_logcontainer(wtap_dumper *wdh, int *err, char **err_info) {
     blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
 
-    if (!wtap_dump_file_write(wdh, &(writer_data->logcontainer_block_header), sizeof(blf_blockheader_t), err)) {
-        *err = WTAP_ERR_INTERNAL;
-        *err_info = ws_strdup_printf("blf: cannot write Log Container Block Header");
+    if (!wtap_dump_file_write(wdh, &(writer_data->logcontainer_block_header), sizeof(blf_blockheader_t), err, err_info)) {
         ws_warning("Cannot write Log Container Block Header");
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(writer_data->logcontainer_header), sizeof(blf_logcontainerheader_t), err)) {
-        *err = WTAP_ERR_INTERNAL;
-        *err_info = ws_strdup_printf("blf: cannot write Log Container");
+    if (!wtap_dump_file_write(wdh, &(writer_data->logcontainer_header), sizeof(blf_logcontainerheader_t), err, err_info)) {
         ws_warning("Cannot write Log Container");
         return false;
     }
@@ -4274,7 +4270,7 @@ static bool blf_dump_write_logcontainer(wtap_dumper *wdh, int *err, char **err_i
     return true;
 }
 
-static bool blf_dump_pad_last_object(wtap_dumper *wdh, int *err, uint8_t padding_count) {
+static bool blf_dump_pad_last_object(wtap_dumper *wdh, int *err, char **err_info, uint8_t padding_count) {
     blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
 
     int64_t current_position = wtap_dump_file_tell(wdh, err);
@@ -4282,7 +4278,7 @@ static bool blf_dump_pad_last_object(wtap_dumper *wdh, int *err, uint8_t padding
         return false;
     }
 
-    if(!blf_write_add_padding(wdh, err, padding_count)) {
+    if(!blf_write_add_padding(wdh, err, err_info, padding_count)) {
         return false;
     }
     current_position += padding_count;
@@ -4297,7 +4293,7 @@ static bool blf_dump_pad_last_object(wtap_dumper *wdh, int *err, uint8_t padding
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(blockheader), sizeof(blf_blockheader_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(blockheader), sizeof(blf_blockheader_t), err, err_info)) {
         return false;
     }
 
@@ -4326,7 +4322,7 @@ static bool blf_dump_close_logcontainer(wtap_dumper *wdh, int *err, char **err_i
     uint8_t padding_needed = logcontainer_length % 4;
     if (padding_needed != 0) {
         padding_needed = 4 - padding_needed;
-        if (!blf_dump_pad_last_object(wdh, err, padding_needed)) {
+        if (!blf_dump_pad_last_object(wdh, err, err_info, padding_needed)) {
             return false;
         }
         logcontainer_length += padding_needed;
@@ -4403,7 +4399,7 @@ static bool blf_dump_check_logcontainer_full(wtap_dumper *wdh, int *err, char **
     return blf_dump_start_logcontainer(wdh, err, err_info);
 }
 
-static bool blf_dump_objheader(wtap_dumper *wdh, int *err, uint64_t obj_timestamp, uint32_t obj_type, uint32_t obj_length) {
+static bool blf_dump_objheader(wtap_dumper *wdh, int *err, char **err_info, uint64_t obj_timestamp, uint32_t obj_type, uint32_t obj_length) {
     blf_writer_data_t *writer_data = (blf_writer_data_t *)wdh->priv;
     blf_logobjectheader_t logheader;
     logheader.flags = BLF_TIMESTAMP_RESOLUTION_1NS;
@@ -4429,11 +4425,11 @@ static bool blf_dump_objheader(wtap_dumper *wdh, int *err, uint64_t obj_timestam
 
     fix_endianness_blf_blockheader(&blockheader);
 
-    if (!wtap_dump_file_write(wdh, &(blockheader), sizeof(blf_blockheader_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(blockheader), sizeof(blf_blockheader_t), err, err_info)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(logheader), sizeof(blf_logobjectheader_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(logheader), sizeof(blf_logobjectheader_t), err, err_info)) {
         return false;
     }
 
@@ -4517,24 +4513,24 @@ static bool blf_dump_ethernet(wtap_dumper *wdh, const wtap_rec *rec, int *err, c
     ethheader.res = 0;
     fix_endianness_blf_ethernetframeheader(&ethheader);
 
-    if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_ETHERNET_FRAME, sizeof(blf_ethernetframeheader_t) + ethheader.payloadlength)) {
+    if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_ETHERNET_FRAME, sizeof(blf_ethernetframeheader_t) + ethheader.payloadlength)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(ethheader), sizeof(blf_ethernetframeheader_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(ethheader), sizeof(blf_ethernetframeheader_t), err, err_info)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(pd[offset]), ethheader.payloadlength, err)) {
+    if (!wtap_dump_file_write(wdh, &(pd[offset]), ethheader.payloadlength, err, err_info)) {
         return false;
     }
 
     /* Add strange padding to 4 bytes. */
     uint8_t padding_needed = (sizeof(blf_ethernetframeheader_t) + ethheader.payloadlength) % 4;
-    return blf_write_add_padding(wdh, err, padding_needed);
+    return blf_write_add_padding(wdh, err, err_info, padding_needed);
 }
 
-static bool blf_dump_socketcanxl(wtap_dumper *wdh, const wtap_rec *rec, int *err _U_, char **err_info _U_, uint64_t obj_timestamp,
+static bool blf_dump_socketcanxl(wtap_dumper *wdh, const wtap_rec *rec, int *err _U_, char **err_info, uint64_t obj_timestamp,
                                  const uint8_t *pd, size_t length, bool is_rx, bool is_tx) {
     /* LINKTYPE_CAN_SOCKETCAN */
     /* https://www.tcpdump.org/linktypes/LINKTYPE_CAN_SOCKETCAN.html */
@@ -4595,15 +4591,15 @@ static bool blf_dump_socketcanxl(wtap_dumper *wdh, const wtap_rec *rec, int *err
 
     fix_endianness_blf_canxlchannelframe(&canxl);
 
-    if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_CAN_XL_CHANNEL_FRAME, sizeof(blf_canxlchannelframe_t) + socketcan_payload_length)) {
+    if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_CAN_XL_CHANNEL_FRAME, sizeof(blf_canxlchannelframe_t) + socketcan_payload_length)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(canxl), sizeof(blf_canxlchannelframe_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(canxl), sizeof(blf_canxlchannelframe_t), err, err_info)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(pd[12]), socketcan_payload_length, err)) {
+    if (!wtap_dump_file_write(wdh, &(pd[12]), socketcan_payload_length, err, err_info)) {
         return false;
     }
 
@@ -4724,11 +4720,11 @@ static bool blf_dump_socketcan(wtap_dumper *wdh, const wtap_rec *rec, int *err, 
 
         fix_endianness_blf_canfdmessage64(&canfdmsg);
 
-        if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_CAN_FD_MESSAGE_64, sizeof(blf_canfdmessage64_t) + payload_length)) {
+        if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_CAN_FD_MESSAGE_64, sizeof(blf_canfdmessage64_t) + payload_length)) {
             return false;
         }
 
-        if (!wtap_dump_file_write(wdh, &(canfdmsg), sizeof(blf_canfdmessage64_t), err)) {
+        if (!wtap_dump_file_write(wdh, &(canfdmsg), sizeof(blf_canfdmessage64_t), err, err_info)) {
             return false;
         }
     } else {
@@ -4762,22 +4758,22 @@ static bool blf_dump_socketcan(wtap_dumper *wdh, const wtap_rec *rec, int *err, 
 
         fix_endianness_blf_canmessage(&canmsg);
 
-        if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_CAN_MESSAGE, sizeof(blf_canmessage_t) + 8)) {
+        if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_CAN_MESSAGE, sizeof(blf_canmessage_t) + 8)) {
             return false;
         }
 
-        if (!wtap_dump_file_write(wdh, &(canmsg), sizeof(blf_canmessage_t), err)) {
+        if (!wtap_dump_file_write(wdh, &(canmsg), sizeof(blf_canmessage_t), err, err_info)) {
             return false;
         }
     }
 
-    if (!wtap_dump_file_write(wdh, &(pd[8]), payload_length, err)) {
+    if (!wtap_dump_file_write(wdh, &(pd[8]), payload_length, err, err_info)) {
         return false;
     }
 
     if (!canfd && payload_length < 8) {
         uint8_t padding[8] = { 0 };
-        if (!wtap_dump_file_write(wdh, &padding, 8 - payload_length, err)) {
+        if (!wtap_dump_file_write(wdh, &padding, 8 - payload_length, err, err_info)) {
             return false;
         }
     }
@@ -4949,11 +4945,11 @@ static bool blf_dump_flexray(wtap_dumper *wdh, const wtap_rec *rec, int *err, ch
 
         fix_endianness_blf_flexrayrcvmessage(&frmsg);
 
-        if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_FLEXRAY_RCVMESSAGE, sizeof(blf_flexrayrcvmessage_t) + 254)) {
+        if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_FLEXRAY_RCVMESSAGE, sizeof(blf_flexrayrcvmessage_t) + 254)) {
             return false;
         }
 
-        if (!wtap_dump_file_write(wdh, &(frmsg), sizeof(blf_flexrayrcvmessage_t), err)) {
+        if (!wtap_dump_file_write(wdh, &(frmsg), sizeof(blf_flexrayrcvmessage_t), err, err_info)) {
             return false;
         }
 
@@ -4965,7 +4961,7 @@ static bool blf_dump_flexray(wtap_dumper *wdh, const wtap_rec *rec, int *err, ch
         }
 
         if (payload_length > 0) {
-            if (!wtap_dump_file_write(wdh, &(pd[7]), payload_length, err)) {
+            if (!wtap_dump_file_write(wdh, &(pd[7]), payload_length, err, err_info)) {
                 return false;
             }
         }
@@ -4973,7 +4969,7 @@ static bool blf_dump_flexray(wtap_dumper *wdh, const wtap_rec *rec, int *err, ch
         const uint8_t zero_bytes[256] = { 0 };
 
         if (payload_length < 254) {
-            if (!wtap_dump_file_write(wdh, &zero_bytes[0], 254 - payload_length, err)) {
+            if (!wtap_dump_file_write(wdh, &zero_bytes[0], 254 - payload_length, err, err_info)) {
                 return false;
             }
         }
@@ -5052,17 +5048,17 @@ static bool blf_dump_lin(wtap_dumper *wdh, const wtap_rec *rec, int *err, char *
 
     fix_endianness_blf_linmessage(&linmsg);
 
-    if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_LIN_MESSAGE, sizeof(blf_linmessage_t) + 4)) {
+    if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_LIN_MESSAGE, sizeof(blf_linmessage_t) + 4)) {
         return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &(linmsg), sizeof(blf_linmessage_t), err)) {
+    if (!wtap_dump_file_write(wdh, &(linmsg), sizeof(blf_linmessage_t), err, err_info)) {
         return false;
     }
 
     uint8_t rest_of_header[4] = { 0, 0, 0, 0};
 
-    if (!wtap_dump_file_write(wdh, &(rest_of_header), 4, err)) {
+    if (!wtap_dump_file_write(wdh, &(rest_of_header), 4, err, err_info)) {
         return false;
     }
 
@@ -5196,7 +5192,7 @@ static bool blf_dump_upper_pdu(wtap_dumper *wdh, const wtap_rec *rec, int *err, 
                     last_round = true;
                 }
 
-                if (!blf_dump_objheader(wdh, err, obj_timestamp, BLF_OBJTYPE_APP_TEXT, sizeof(blf_apptext_t) + chunk_size)) {
+                if (!blf_dump_objheader(wdh, err, err_info, obj_timestamp, BLF_OBJTYPE_APP_TEXT, sizeof(blf_apptext_t) + chunk_size)) {
                     return false;
                 }
 
@@ -5206,21 +5202,21 @@ static bool blf_dump_upper_pdu(wtap_dumper *wdh, const wtap_rec *rec, int *err, 
 
                 apptext_header.textLength = chunk_size;
                 fix_endianness_blf_apptext_header(&apptext_header);
-                if (!wtap_dump_file_write(wdh, &(apptext_header), sizeof(blf_apptext_t), err)) {
+                if (!wtap_dump_file_write(wdh, &(apptext_header), sizeof(blf_apptext_t), err, err_info)) {
                     return false;
                 }
                 if (!last_round) {
                     fix_endianness_blf_apptext_header(&apptext_header);
                 }
 
-                if (!wtap_dump_file_write(wdh, &(pd[pos]), chunk_size, err)) {
+                if (!wtap_dump_file_write(wdh, &(pd[pos]), chunk_size, err, err_info)) {
                     return false;
                 }
                 pos += chunk_size;
 
                 /* Add strange padding to 4 bytes. */
                 uint8_t padding_needed = (sizeof(blf_apptext_t) + chunk_size) % 4;
-                if (!blf_write_add_padding(wdh, err, padding_needed)) {
+                if (!blf_write_add_padding(wdh, err, err_info, padding_needed)) {
                     return false;
                 }
 
@@ -5494,7 +5490,7 @@ static bool blf_dump_finish(wtap_dumper *wdh, int *err, char **err_info) {
         return false;
     }
 
-    if (!blf_finalize_file_header(wdh, err)) {
+    if (!blf_finalize_file_header(wdh, err, err_info)) {
         blf_dump_free(wdh);
         return false;
     }
@@ -5546,7 +5542,7 @@ blf_dump_open(wtap_dumper *wdh, int *err, char **err_info) {
     }
 
     /* write space in output file for header */
-    if (!blf_write_file_header_zeros(wdh, err)) {
+    if (!blf_write_file_header_zeros(wdh, err, err_info)) {
         blf_dump_free(wdh);
         return false;
     }

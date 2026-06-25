@@ -479,7 +479,7 @@ static const struct { int e; const char* s; } encaps[] = {
 
 static bool
 k12text_dump(wtap_dumper *wdh, const wtap_rec *rec,
-	     int *err, char **err_info _U_) {
+	     int *err, char **err_info) {
 #define K12BUF_SIZE 196808
 	const uint8_t *pd;
 	char *buf;
@@ -544,7 +544,7 @@ k12text_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	wl = snprintf(p, left, "\r\n\r\n");
 	left -= wl;
 
-	ret = wtap_dump_file_write(wdh, buf, K12BUF_SIZE - left, err);
+	ret = wtap_dump_file_write(wdh, buf, K12BUF_SIZE - left, err, err_info);
 
 	g_free(buf);
 	return ret;

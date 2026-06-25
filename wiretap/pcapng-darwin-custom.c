@@ -120,7 +120,7 @@ put_dpib_option(wtap_block_t block _U_, unsigned option_code, wtap_opttype_e opt
 }
 
 bool
-pcapng_write_legacy_darwin_process_event_block(wtap_dumper *wdh, wtap_block_t sdata, int *err)
+pcapng_write_legacy_darwin_process_event_block(wtap_dumper *wdh, wtap_block_t sdata, int *err, char **err_info)
 {
     pcapng_block_header_t              bh;
     wtapng_ft_specific_mandatory_t     *dpib_mand;
@@ -164,7 +164,7 @@ pcapng_write_legacy_darwin_process_event_block(wtap_dumper *wdh, wtap_block_t sd
     /* Copy the block trailer */
     memcpy(block_data + block_off, &bh.block_total_length, sizeof(bh.block_total_length));
 
-    if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err)) {
+    if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err, err_info)) {
         g_free(block_data);
         return false;
     }
@@ -173,7 +173,7 @@ pcapng_write_legacy_darwin_process_event_block(wtap_dumper *wdh, wtap_block_t sd
 }
 
 static bool
-pcapng_write_darwin_legacy_uint32_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+pcapng_write_darwin_legacy_uint32_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
@@ -183,17 +183,17 @@ pcapng_write_darwin_legacy_uint32_option(wtap_dumper *wdh, unsigned option_id, w
     ws_noisy("%s: type: %hu len: %hu value: %u", __func__,
         option_hdr.type, option_hdr.value_length, optval->uint32val);
 
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->uint32val, 4, err))
+    if (!wtap_dump_file_write(wdh, &optval->uint32val, 4, err, err_info))
         return false;
 
     return true;
 }
 
 static bool
-pcapng_write_darwin_legacy_uint16_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+pcapng_write_darwin_legacy_uint16_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
     uint16_t                    option_val;
@@ -206,17 +206,17 @@ pcapng_write_darwin_legacy_uint16_option(wtap_dumper *wdh, unsigned option_id, w
     ws_noisy("%s: type: %hu len: %hu value: %u", __func__,
         option_hdr.type, option_hdr.value_length, optval->uint32val);
 
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &option_val, 2, err))
+    if (!wtap_dump_file_write(wdh, &option_val, 2, err, err_info))
         return false;
 
-    return pcapng_write_padding(wdh, 2, err);
+    return pcapng_write_padding(wdh, 2, err, err_info);
 }
 
 static bool
-pcapng_write_darwin_legacy_string_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+pcapng_write_darwin_legacy_string_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
     size_t size = strlen(optval->stringval);
@@ -243,14 +243,14 @@ pcapng_write_darwin_legacy_string_option(wtap_dumper *wdh, unsigned option_id, w
     ws_noisy("%s: type: %hu len: %hu value: %s ", __func__,
         option_hdr.type, option_hdr.value_length, optval->stringval);
 
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, optval->stringval, size, err))
+    if (!wtap_dump_file_write(wdh, optval->stringval, size, err, err_info))
         return false;
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
 
@@ -291,7 +291,7 @@ pcapng_compute_epb_legacy_darwin_size(unsigned option_id, wtap_optval_t *optval)
 
 bool
 pcapng_write_epb_legacy_darwin_option(wtap_dumper *wdh, wtap_block_t sdata _U_,
-        unsigned option_id, wtap_opttype_e option_type _U_, wtap_optval_t *optval, int *err, char **err_info _U_)
+        unsigned option_id, wtap_opttype_e option_type _U_, wtap_optval_t *optval, int *err, char **err_info)
 {
     switch (option_id) {
     /* 32-bit options that refer to the DPIBs */
@@ -303,7 +303,7 @@ pcapng_write_epb_legacy_darwin_option(wtap_dumper *wdh, wtap_block_t sdata _U_,
             ws_warning("Attempting to write a DPIB option while no DPIBs are present. Writing anyway.");
             // return true;
         }
-        if (!pcapng_write_darwin_legacy_uint32_option(wdh, option_id, optval, err)) {
+        if (!pcapng_write_darwin_legacy_uint32_option(wdh, option_id, optval, err, err_info)) {
             /* Write error */
             return false;
         }
@@ -315,7 +315,7 @@ pcapng_write_epb_legacy_darwin_option(wtap_dumper *wdh, wtap_block_t sdata _U_,
     case OPT_PKT_DARWIN_FLOW_ID:
     case OPT_PKT_DARWIN_DROP_REASON:
     case OPT_PKT_DARWIN_COMP_GENCNT: {
-        if (!pcapng_write_darwin_legacy_uint32_option(wdh, option_id, optval, err)) {
+        if (!pcapng_write_darwin_legacy_uint32_option(wdh, option_id, optval, err, err_info)) {
             /* Write error */
             return false;
         }
@@ -324,7 +324,7 @@ pcapng_write_epb_legacy_darwin_option(wtap_dumper *wdh, wtap_block_t sdata _U_,
     /* 16-bit options (independent of DPIBs) */
     case OPT_PKT_DARWIN_DROP_LINE:
     case OPT_PKT_DARWIN_TRACE_TAG: {
-        if (!pcapng_write_darwin_legacy_uint16_option(wdh, option_id, optval, err)) {
+        if (!pcapng_write_darwin_legacy_uint16_option(wdh, option_id, optval, err, err_info)) {
             /* Write error */
             return false;
         }
@@ -332,7 +332,7 @@ pcapng_write_epb_legacy_darwin_option(wtap_dumper *wdh, wtap_block_t sdata _U_,
     }
     /* String options */
     case OPT_PKT_DARWIN_DROP_FUNC: {
-        if (!pcapng_write_darwin_legacy_string_option(wdh, option_id, optval, err)) {
+        if (!pcapng_write_darwin_legacy_string_option(wdh, option_id, optval, err, err_info)) {
             /* Write error */
             return false;
         }

@@ -767,18 +767,18 @@ static bool observer_dump_open(wtap_dumper *wdh, int *err,
 
     /* write the file header, swapping any multibyte fields first */
     CAPTURE_FILE_HEADER_TO_LE_IN_PLACE(file_header);
-    if (!wtap_dump_file_write(wdh, &file_header, sizeof(file_header), err)) {
+    if (!wtap_dump_file_write(wdh, &file_header, sizeof(file_header), err, err_info)) {
         return false;
     }
 
     /* write the comment TLV */
     {
         TLV_HEADER_TO_LE_IN_PLACE(comment_header);
-        if (!wtap_dump_file_write(wdh, &comment_header, sizeof(comment_header), err)) {
+        if (!wtap_dump_file_write(wdh, &comment_header, sizeof(comment_header), err, err_info)) {
             return false;
         }
 
-        if (!wtap_dump_file_write(wdh, &comment, comment_length, err)) {
+        if (!wtap_dump_file_write(wdh, &comment, comment_length, err, err_info)) {
             return false;
         }
     }
@@ -786,12 +786,12 @@ static bool observer_dump_open(wtap_dumper *wdh, int *err,
     /* write the time info TLV */
     {
         TLV_HEADER_TO_LE_IN_PLACE(time_info_header);
-        if (!wtap_dump_file_write(wdh, &time_info_header, sizeof(time_info_header), err)) {
+        if (!wtap_dump_file_write(wdh, &time_info_header, sizeof(time_info_header), err, err_info)) {
             return false;
         }
 
         TLV_TIME_INFO_TO_LE_IN_PLACE(time_info);
-        if (!wtap_dump_file_write(wdh, &time_info, sizeof(time_info), err)) {
+        if (!wtap_dump_file_write(wdh, &time_info, sizeof(time_info), err, err_info)) {
             return false;
         }
     }
@@ -809,7 +809,7 @@ static bool observer_dump_open(wtap_dumper *wdh, int *err,
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool observer_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
     observer_dump_private_state * private_state = NULL;
     packet_entry_header           packet_header;
@@ -879,12 +879,12 @@ static bool observer_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
     /* write the packet header */
     PACKET_ENTRY_HEADER_TO_LE_IN_PLACE(packet_header);
-    if (!wtap_dump_file_write(wdh, &packet_header, sizeof(packet_header), err)) {
+    if (!wtap_dump_file_write(wdh, &packet_header, sizeof(packet_header), err, err_info)) {
         return false;
     }
 
     /* write the packet data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err)) {
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info)) {
         return false;
     }
 

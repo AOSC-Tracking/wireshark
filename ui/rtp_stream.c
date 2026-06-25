@@ -86,7 +86,7 @@ bool rtpstream_save(rtpstream_tapinfo_t *tapinfo, capture_file *cap_file, rtpstr
 
     rtp_write_header(stream, tapinfo->save_file);
     if (ferror(tapinfo->save_file)) {
-        report_write_failure(filename, errno);
+        report_write_failure(filename, errno, NULL);
         fclose(tapinfo->save_file);
         return false;
     }
@@ -103,13 +103,13 @@ bool rtpstream_save(rtpstream_tapinfo_t *tapinfo, capture_file *cap_file, rtpstr
         remove_tap_listener_rtpstream(tapinfo);
 
     if (ferror(tapinfo->save_file)) {
-        report_write_failure(filename, errno);
+        report_write_failure(filename, errno, NULL);
         fclose(tapinfo->save_file);
         return false;
     }
 
     if (fclose(tapinfo->save_file) == EOF) {
-        report_write_failure(filename, errno);
+        report_write_failure(filename, errno, NULL);
         return false;
     }
     return true;

@@ -674,7 +674,7 @@ static int nettl_dump_can_write_encap(int encap)
 
 /* Returns true on success, false on failure;
    sets "*err" to an error code on failure */
-static bool nettl_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool nettl_dump_open(wtap_dumper *wdh, int *err, char **err_info)
 {
     struct nettl_file_hdr file_hdr;
 
@@ -691,7 +691,7 @@ static bool nettl_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
     file_hdr.os_v=0x55;
     (void) g_strlcpy(file_hdr.model,"9000/800",11);
     file_hdr.unknown=g_htons(0x406);
-    if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err))
+    if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err, err_info))
         return false;
 
     return true;
@@ -700,7 +700,7 @@ static bool nettl_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool nettl_dump(wtap_dumper *wdh, const wtap_rec *rec,
-                       int *err, char **err_info _U_)
+                       int *err, char **err_info)
 {
     const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
     struct nettlrec_hdr rec_hdr;
@@ -798,32 +798,32 @@ static bool nettl_dump(wtap_dumper *wdh, const wtap_rec *rec,
             return false;
     }
 
-    if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err))
+    if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof(rec_hdr), err, err_info))
         return false;
 
     /* Write out 4 extra bytes of unknown stuff for HP-UX11
      * header format.
      */
     memset(dummyc, 0, sizeof dummyc);
-    if (!wtap_dump_file_write(wdh, dummyc, 4, err))
+    if (!wtap_dump_file_write(wdh, dummyc, 4, err, err_info))
         return false;
 
     if ((rec->rec_header.packet_header.pkt_encap == WTAP_ENCAP_FDDI_BITSWAPPED) ||
         (rec->rec_header.packet_header.pkt_encap == WTAP_ENCAP_NETTL_FDDI)) {
         /* add those weird 3 bytes of padding */
-        if (!wtap_dump_file_write(wdh, dummyc, 3, err))
+        if (!wtap_dump_file_write(wdh, dummyc, 3, err, err_info))
             return false;
     }
 /*
   } else if (rec->rec_header.packet_header.pkt_encap == WTAP_ENCAP_NETTL_X25) {
-  if (!wtap_dump_file_write(wdh, dummyc, 24, err))
+  if (!wtap_dump_file_write(wdh, dummyc, 24, err, err_info))
   return false;
   }
 */
 
     /* write actual PDU data */
 
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
         return false;
 
     return true;

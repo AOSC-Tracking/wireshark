@@ -353,8 +353,8 @@ typedef bool (*write_option_func)(wtap_dumper *wdh, wtap_block_t block,
  * @param byte_order Byte order of the options.
  * @param block Block containing the options.
  * @param write_option Function pointer to write an option.
- * @param err Error code if an error occurs.
- * @param err_info Error information if an error occurs.
+ * @param err Pointer to an integer that will hold any error code.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true if successful, false otherwise.
  */
 WS_DLL_PUBLIC
@@ -407,11 +407,13 @@ void register_pcapng_custom_block_enterprise_handler(unsigned enterprise_number,
  * @param block_type The type of the block.
  * @param block_content_length Length of the block content.
  * @param err Pointer to an integer where an error code will be stored if an error occurs.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true if successful, false otherwise.
  */
 WS_DLL_PUBLIC
 bool pcapng_write_block_header(wtap_dumper *wdh, uint32_t block_type,
-                               uint32_t block_content_length, int *err);
+                               uint32_t block_content_length,
+                               int *err, char **err_info);
 
 /*
  * Write padding after a chunk of data.
@@ -422,14 +424,15 @@ bool pcapng_write_block_header(wtap_dumper *wdh, uint32_t block_type,
  * @param wdh Pointer to the wtap_dumper structure.
  * @param pad The amount of padding to write.
  * @param err Pointer to an integer where any error code will be stored.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true if successful, false otherwise.
  */
 static inline bool
-pcapng_write_padding(wtap_dumper *wdh, size_t pad, int *err)
+pcapng_write_padding(wtap_dumper *wdh, size_t pad, int *err, char **err_info)
 {
     if (pad != 0) {
         const uint32_t zero_pad = 0;
-        if (!wtap_dump_file_write(wdh, &zero_pad, pad, err))
+        if (!wtap_dump_file_write(wdh, &zero_pad, pad, err, err_info))
             return false;
     }
 
@@ -445,11 +448,12 @@ pcapng_write_padding(wtap_dumper *wdh, size_t pad, int *err)
  * @param wdh Pointer to the wtap_dumper structure.
  * @param block_content_length Length of the block content.
  * @param err Pointer to an integer that will hold any error code.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true if successful, false otherwise.
  */
 WS_DLL_PUBLIC
 bool pcapng_write_block_footer(wtap_dumper *wdh, uint32_t block_content_length,
-                               int *err);
+                               int *err, char **err_info);
 
 /**
  * @brief Holds the allocation and deallocation callbacks for custom or local block data

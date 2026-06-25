@@ -82,12 +82,12 @@ report_read_failure(const char *filename, int err)
 
 /*
  * Report an error when trying to write a file.
- * "err" is assumed to be a UNIX-style errno.
+ * "err" is assumed to be a FILE_ERR_ value or a UNIX-style errno.
  */
 void
-report_write_failure(const char *filename, int err)
+report_write_failure(const char *filename, int err, const char *err_info)
 {
-	(*routines->report_write_failure)(filename, err);
+	(*routines->report_write_failure)(filename, err, err_info);
 }
 
 /*

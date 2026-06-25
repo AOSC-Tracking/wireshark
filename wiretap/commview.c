@@ -432,7 +432,7 @@ commview_ncf_dump_open(wtap_dumper *wdh, int *err _U_, char **err_info _U_)
  * Returns true on success, false on failure. */
 static bool
 commview_ncf_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
 	commview_ncf_header_t cv_hdr = {0};
 	struct tm *tm;
@@ -595,43 +595,43 @@ commview_ncf_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		return false;
 	}
 
-	if (!wtap_dump_file_write(wdh, &cv_hdr.data_len, 2, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.data_len, 2, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.source_data_len, 2, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.source_data_len, 2, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.version, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.version, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.year, 2, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.year, 2, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.month, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.month, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.day, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.day, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.hours, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.hours, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.minutes, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.minutes, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.seconds, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.seconds, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.usecs, 4, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.usecs, 4, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.flags, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.flags, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.signal_level_percent, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.signal_level_percent, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.rate, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.rate, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.band, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.band, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.channel, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.channel, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.direction, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.direction, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.signal_level_dbm, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.signal_level_dbm, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.noise_level_dbm, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.noise_level_dbm, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 	return true;
 }
@@ -1198,7 +1198,7 @@ commview_ncfx_dump_open(wtap_dumper *wdh, int *err _U_, char **err_info _U_)
  * Returns true on success, false on failure. */
 static bool
 commview_ncfx_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
 	commview_ncfx_header_t cv_hdr = {0};
 	struct tm *tm;
@@ -1325,37 +1325,37 @@ commview_ncfx_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		return false;
 	}
 
-	if (!wtap_dump_file_write(wdh, &cv_hdr.data_len, 4, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.data_len, 4, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.year, 2, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.year, 2, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.month, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.month, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.day, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.day, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.hours, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.hours, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.minutes, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.minutes, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.seconds, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.seconds, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.usecs, 4, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.usecs, 4, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.medium_type, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.medium_type, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.decryption_flag, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.decryption_flag, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.direction, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.direction, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.reserved1, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.reserved1, 1, err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, &cv_hdr.reserved2, 1, err))
+	if (!wtap_dump_file_write(wdh, &cv_hdr.reserved2, 1, err, err_info))
 		return false;
 
 	/* XXX - RF and MCS headers */
 
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 
 	return true;

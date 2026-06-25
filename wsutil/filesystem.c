@@ -2246,7 +2246,7 @@ const char *
 file_open_error_message(int err, bool for_writing)
 {
     const char *errmsg;
-    static char errmsg_errno[1024+1];
+    static WS_THREAD_LOCAL char errmsg_errno[1024+1];
 
     switch (err) {
 
@@ -2344,33 +2344,62 @@ file_open_error_message(int err, bool for_writing)
 }
 
 /*
- * Return an error message for UNIX-style errno indications on write
- * operations.
+ * Return an error message for FILE_ERR_ and UNIX-style errno indications
+ * on write operations.
  */
 const char *
-file_write_error_message(int err)
+file_write_error_message(int err, const char *err_info)
 {
     const char *errmsg;
-    static char errmsg_errno[1024+1];
+    static WS_THREAD_LOCAL char errmsg_errno[1024+1];
 
-    switch (err) {
+    if (err < 0) {
+        switch (err) {
 
-    case ENOSPC:
-        errmsg = "The file \"%s\" could not be saved because there is no space left on the file system.";
-        break;
+        case FILE_ERR_CANT_COMPRESS:
+            snprintf(errmsg_errno, sizeof errmsg_errno,
+                "A compression error occurred writing to the file \"%%s\": %s.",
+                     err_info != NULL ? err_info : "no information supplied");
+            errmsg = errmsg_errno;
+            break;
+
+        case FILE_ERR_SHORT_WRITE:
+            errmsg = "A full header couldn't be written to the file \"%s\"";
+            break;
+
+        case FILE_ERR_INTERNAL:
+            snprintf(errmsg_errno, sizeof errmsg_errno,
+                     "An internal error occurred writing to the file \"%%s\": %s",
+                     err_info != NULL ? err_info : "no information supplied");
+            errmsg = errmsg_errno;
+            break;
+
+        default:
+            snprintf(errmsg_errno, sizeof errmsg_errno,
+                   "An error occurred while writing to the file \"%%s\": %d",
+                   err);
+            errmsg = errmsg_errno;
+            break;
+        }
+    } else {
+        switch (err) {
+        case ENOSPC:
+            errmsg = "The file \"%s\" could not be saved because there is no space left on the file system.";
+            break;
 
 #ifdef EDQUOT
-    case EDQUOT:
-        errmsg = "The file \"%s\" could not be saved because you are too close to, or over, your disk quota.";
-        break;
+        case EDQUOT:
+            errmsg = "The file \"%s\" could not be saved because you are too close to, or over, your disk quota.";
+            break;
 #endif
 
-    default:
-        snprintf(errmsg_errno, sizeof(errmsg_errno),
-               "An error occurred while writing to the file \"%%s\": %s.",
-               g_strerror(err));
-        errmsg = errmsg_errno;
-        break;
+        default:
+            snprintf(errmsg_errno, sizeof(errmsg_errno),
+                   "An error occurred while writing to the file \"%%s\": %s.",
+                   g_strerror(err));
+            errmsg = errmsg_errno;
+            break;
+        }
     }
     return errmsg;
 }
@@ -2620,7 +2649,7 @@ write_file_binary_mode(const char *filename, const void *content, size_t content
             } else {
                 err = FILE_ERR_SHORT_WRITE;
             }
-            report_write_failure(filename, err);
+            report_write_failure(filename, err, NULL);
             ws_close(fd);
             return false;
         }
@@ -2676,7 +2705,7 @@ copy_file_binary_mode(const char *from_filename, const char *to_filename)
                 err = errno;
             else
                 err = FILE_ERR_SHORT_WRITE;
-            report_write_failure(to_filename, err);
+            report_write_failure(to_filename, err, NULL);
             ws_close(from_fd);
             ws_close(to_fd);
             goto done;
@@ -2691,7 +2720,7 @@ copy_file_binary_mode(const char *from_filename, const char *to_filename)
     }
     ws_close(from_fd);
     if (ws_close(to_fd) < 0) {
-        report_write_failure(to_filename, errno);
+        report_write_failure(to_filename, errno, NULL);
         goto done;
     }
 

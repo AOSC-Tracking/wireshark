@@ -943,16 +943,17 @@ static int process_buffer_response_ios(ssh_channel channel, uint8_t* packet, ws_
 					ws_debug("Read packet %d\n", read_packets);
 					if (read_packets > *processed_packets) {
 						int err;
+						const char *err_info;
 
 						ws_debug("Exporting packet %d\n", *processed_packets);
 						/*  dump the packet to the pcap file */
 						if (!libpcap_write_packet(fp,
 								pkt_time, pkt_usec,
-								packet_size, packet_size, packet, &bytes_written, &err)) {
+								packet_size, packet_size, packet, &bytes_written, &err, &err_info)) {
 							ws_debug("Error in libpcap_write_packet(): %s", g_strerror(err));
 							break;
 						}
-						ws_cwstream_flush(fp, &err);
+						ws_cwstream_flush(fp, &err, &err_info);
 						ws_debug("Dumped packet %u size: %u\n", *processed_packets, packet_size);
 						(*processed_packets)++;
 					}
@@ -1062,17 +1063,18 @@ static int process_buffer_response_ios_xe_16(ssh_channel channel, uint8_t* packe
 					ws_debug("Read packet %d\n", read_packets);
 					if (read_packets > *processed_packets) {
 						int err;
+						const char *err_info;
 						int64_t cur_time = g_get_real_time();
 
 						ws_debug("Exporting packet %d\n", *processed_packets);
 						/*  dump the packet to the pcap file */
 						if (!libpcap_write_packet(fp,
 								(uint32_t)(cur_time / WS_USECS_PER_SEC), (uint32_t)(cur_time % WS_USECS_PER_SEC),
-								packet_size, packet_size, packet, &bytes_written, &err)) {
+								packet_size, packet_size, packet, &bytes_written, &err, &err_info)) {
 							ws_debug("Error in libpcap_write_packet(): %s", g_strerror(err));
 							break;
 						}
-						ws_cwstream_flush(fp, &err);
+						ws_cwstream_flush(fp, &err, &err_info);
 						ws_debug("Dumped packet %u size: %u\n", *processed_packets, packet_size);
 						(*processed_packets)++;
 					}
@@ -1136,17 +1138,18 @@ static int process_buffer_response_ios_xe_17(ssh_channel channel, uint8_t* packe
 					ws_debug("Read packet %d\n", read_packets);
 					if (read_packets > *processed_packets) {
 						int err;
+						const char *err_info;
 						int64_t cur_time = g_get_real_time();
 
 						ws_debug("Exporting packet %d\n", *processed_packets);
 						/*  dump the packet to the pcap file */
 						if (!libpcap_write_packet(fp,
 								(uint32_t)(cur_time / WS_USECS_PER_SEC), (uint32_t)(cur_time % WS_USECS_PER_SEC),
-								packet_size, packet_size, packet, &bytes_written, &err)) {
+								packet_size, packet_size, packet, &bytes_written, &err, &err_info)) {
 							ws_debug("Error in libpcap_write_packet(): %s", g_strerror(err));
 							break;
 						}
-						ws_cwstream_flush(fp, &err);
+						ws_cwstream_flush(fp, &err, &err_info);
 						ws_debug("Dumped packet %u size: %u\n", *processed_packets, packet_size);
 						(*processed_packets)++;
 					}
@@ -1288,16 +1291,17 @@ static int process_buffer_response_asa(ssh_channel channel, uint8_t* packet, ws_
 					if (status == CISCODUMP_PARSER_END_PACKET) {
 						ws_debug("Read packet %d\n", read_packets);
 						int err;
+						const char *err_info;
 
 						ws_debug("Exporting packet %d\n", *processed_packets);
 						/*  dump the packet to the pcap file */
 						if (!libpcap_write_packet(fp,
 								pkt_time, pkt_usec,
-								packet_size, packet_size, packet, &bytes_written, &err)) {
+								packet_size, packet_size, packet, &bytes_written, &err, &err_info)) {
 							ws_debug("Error in libpcap_write_packet(): %s", g_strerror(err));
 							break;
 						}
-						ws_cwstream_flush(fp, &err);
+						ws_cwstream_flush(fp, &err, &err_info);
 						ws_debug("Dumped packet %u size: %u\n", *processed_packets, packet_size);
 						(*processed_packets)++;
 						packet_size = 0;
@@ -2159,8 +2163,9 @@ static int ssh_open_remote_connection(const ssh_params_t* ssh_params, const char
 	ws_cwstream* fp;
 	uint64_t bytes_written = 0;
 	int err;
+	const char *err_info;
 	int ret = EXIT_FAILURE;
-	char* err_info = NULL;
+	char *ssh_err_info = NULL;
 
 	if (g_strcmp0(fifo, "-")) {
 		/* Open or create the output file */
@@ -2177,17 +2182,17 @@ static int ssh_open_remote_connection(const ssh_params_t* ssh_params, const char
 		}
 	}
 
-	if (!libpcap_write_file_header(fp, 1, PCAP_SNAPLEN, false, &bytes_written, &err)) {
+	if (!libpcap_write_file_header(fp, 1, PCAP_SNAPLEN, false, &bytes_written, &err, &err_info)) {
 		ws_warning("Can't write pcap file header");
 		goto cleanup;
 	}
 
-	ws_cwstream_flush(fp, &err);
+	ws_cwstream_flush(fp, &err, &err_info);
 
 	ws_debug("Create first ssh session");
-	sshs = create_ssh_connection(ssh_params, &err_info);
+	sshs = create_ssh_connection(ssh_params, &ssh_err_info);
 	if (!sshs) {
-		ws_warning("Error creating connection: %s", err_info);
+		ws_warning("Error creating connection: %s", ssh_err_info);
 		goto cleanup;
 	}
 
@@ -2225,9 +2230,9 @@ static int ssh_open_remote_connection(const ssh_params_t* ssh_params, const char
 	ssh_cleanup(&sshs, &channel);
 
 	ws_debug("Create second ssh session");
-	sshs = create_ssh_connection(ssh_params, &err_info);
+	sshs = create_ssh_connection(ssh_params, &ssh_err_info);
 	if (!sshs) {
-		ws_warning("Error creating connection: %s", err_info);
+		ws_warning("Error creating connection: %s", ssh_err_info);
 		goto cleanup;
 	}
 
@@ -2246,7 +2251,7 @@ static int ssh_open_remote_connection(const ssh_params_t* ssh_params, const char
 
 	ret = EXIT_SUCCESS;
 cleanup:
-	ws_cwstream_close(fp, NULL);
+	ws_cwstream_close(fp, NULL, NULL);
 
 	return ret;
 }

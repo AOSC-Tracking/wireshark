@@ -314,7 +314,8 @@ read_eyesdn_rec(FILE_T fh, wtap_rec *rec, int *err, char **err_info)
 
 
 static bool
-esc_write(wtap_dumper *wdh, const uint8_t *buf, int len, int *err)
+esc_write(wtap_dumper *wdh, const uint8_t *buf, int len,
+           int *err, char **err_info)
 {
 	int i;
 	uint8_t byte;
@@ -326,11 +327,13 @@ esc_write(wtap_dumper *wdh, const uint8_t *buf, int len, int *err)
 			/*
 			 * Escape the frame delimiter and escape byte.
 			 */
-			if (!wtap_dump_file_write(wdh, &esc, sizeof esc, err))
+			if (!wtap_dump_file_write(wdh, &esc, sizeof esc,
+			    err, err_info))
 				return false;
 			byte-=2;
 		}
-		if (!wtap_dump_file_write(wdh, &byte, sizeof byte, err))
+		if (!wtap_dump_file_write(wdh, &byte, sizeof byte,
+		    err, err_info))
 			return false;
 	}
 	return true;
@@ -339,12 +342,12 @@ esc_write(wtap_dumper *wdh, const uint8_t *buf, int len, int *err)
 static bool eyesdn_dump(wtap_dumper *wdh, const wtap_rec *rec,
 			int *err, char **err_info);
 
-static bool eyesdn_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool eyesdn_dump_open(wtap_dumper *wdh, int *err, char **err_info)
 {
 	wdh->subtype_write=eyesdn_dump;
 
 	if (!wtap_dump_file_write(wdh, eyesdn_hdr_magic,
-	    EYESDN_HDR_MAGIC_SIZE, err))
+	    EYESDN_HDR_MAGIC_SIZE, err, err_info))
 		return false;
 	*err=0;
 	return true;
@@ -371,7 +374,7 @@ static int eyesdn_dump_can_write_encap(int encap)
 /* Write a record for a packet to a dump file.
  *    Returns true on success, false on failure. */
 static bool eyesdn_dump(wtap_dumper *wdh, const wtap_rec *rec,
-			int *err, char **err_info _U_)
+			int *err, char **err_info)
 {
 	static const uint8_t start_flag = 0xff;
 	const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
@@ -457,11 +460,13 @@ static bool eyesdn_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	phtonu16(&buf[10], size);				/* 10-11 */
 
 	/* start flag */
-	if (!wtap_dump_file_write(wdh, &start_flag, sizeof start_flag, err))
+	if (!wtap_dump_file_write(wdh, &start_flag, sizeof start_flag,
+	    err, err_info))
 		return false;
-	if (!esc_write(wdh, buf, 12, err))
+	if (!esc_write(wdh, buf, 12, err, err_info))
 		return false;
-	if (!esc_write(wdh, ws_buffer_start_ptr(&rec->data), size, err))
+	if (!esc_write(wdh, ws_buffer_start_ptr(&rec->data), size,
+	    err, err_info))
 		return false;
 	return true;
 }

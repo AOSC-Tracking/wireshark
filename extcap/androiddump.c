@@ -483,8 +483,8 @@ static struct extcap_dumper extcap_dumper_open(char *fifo, int encap) {
         exit(EXIT_CODE_CANNOT_SAVE_WIRETAP_DUMP);
     }
     extcap_dumper.encap = encap;
-    if (!wtap_dump_flush(extcap_dumper.dumper.wtap, &err)) {
-        report_cfile_dump_open_failure(fifo, err, NULL, file_type_subtype);
+    if (!wtap_dump_flush(extcap_dumper.dumper.wtap, &err, &err_info)) {
+        report_cfile_dump_open_failure(fifo, err, err_info, file_type_subtype);
         exit(EXIT_CODE_CANNOT_SAVE_WIRETAP_DUMP);
     }
 #endif
@@ -544,8 +544,8 @@ static bool extcap_dumper_dump(struct extcap_dumper extcap_dumper,
         return false;
     }
 
-    if (!wtap_dump_flush(extcap_dumper.dumper.wtap, &err)) {
-        report_cfile_write_failure(NULL, fifo, err, NULL, 0,
+    if (!wtap_dump_flush(extcap_dumper.dumper.wtap, &err, &err_info)) {
+        report_cfile_write_failure(NULL, fifo, err, err_info, 0,
                                    wtap_dump_file_type_subtype(extcap_dumper.dumper.wtap));
         wtap_rec_cleanup(&rec);
         return false;

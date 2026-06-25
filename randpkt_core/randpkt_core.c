@@ -623,9 +623,9 @@ void randpkt_loop(randpkt_example* example, uint64_t produce_count, uint64_t pac
 		}
 		if (packet_delay_ms) {
 			g_usleep(1000 * (unsigned long)packet_delay_ms);
-			if (!wtap_dump_flush(example->dump, &err)) {
+			if (!wtap_dump_flush(example->dump, &err, &err_info)) {
 				report_cfile_write_failure(NULL,
-				    example->filename, err, NULL, 0,
+				    example->filename, err, err_info, 0,
 				    wtap_dump_file_type_subtype(example->dump));
 			}
 		}

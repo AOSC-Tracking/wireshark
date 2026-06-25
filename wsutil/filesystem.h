@@ -531,10 +531,11 @@ WS_DLL_PUBLIC const char *file_open_error_message(int err, bool for_writing);
  * Converts a UNIX-style errno value into a descriptive error message suitable for
  * reporting issues encountered during file write operations.
  *
- * @param err The errno value indicating the specific write error.
+ * @param err The FILE_ERR_ or errno value indicating the specific write error.
+ * @param err_info Auxiliary error information string for the errro; may be NULL.
  * @return A pointer to a statically allocated string describing the error.
  */
-WS_DLL_PUBLIC const char *file_write_error_message(int err);
+WS_DLL_PUBLIC const char *file_write_error_message(int err, const char *err_info);
 
 /**
  * @brief Returns the last component of a pathname.

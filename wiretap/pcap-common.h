@@ -81,9 +81,11 @@ extern unsigned pcap_get_phdr_size(int encap,
  * @param wtap_encap The encapsulation type of the packet.
  * @param pseudo_header Pointer to the pseudo-header of the packet.
  * @param err Pointer to an integer where any error code will be stored.
+ * @param err_info Pointer to a char * where a pointer to an error info
+ *                 string, or a null poitner, will be stored.
  * @return true if the header was successfully written, false otherwise.
  */
 extern bool pcap_write_phdr(wtap_dumper *wdh, int wtap_encap,
-    const union wtap_pseudo_header *pseudo_header, int *err);
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info);
 
 #endif

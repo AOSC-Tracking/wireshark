@@ -268,7 +268,7 @@ pcapng_write_sysdig_event_block(wtap_dumper* wdh, const wtap_rec* rec,
 
     /* write block header */
     if (!pcapng_write_block_header(wdh, rec->rec_header.syscall_header.record_type,
-                                   block_content_length, err))
+                                   block_content_length, err, err_info))
         return false;
 
     uint16_t cpu_id = rec->rec_header.syscall_header.cpu_id;
@@ -278,42 +278,42 @@ pcapng_write_sysdig_event_block(wtap_dumper* wdh, const wtap_rec* rec,
     uint16_t event_type = rec->rec_header.syscall_header.event_type;
 
     // Preamble
-    if (!wtap_dump_file_write(wdh, &cpu_id, sizeof cpu_id, err))
+    if (!wtap_dump_file_write(wdh, &cpu_id, sizeof cpu_id, err, err_info))
         return false;
 
     if (has_flags) {
         uint32_t flags = rec->rec_header.syscall_header.flags;
-        if (!wtap_dump_file_write(wdh, &flags, sizeof(flags), err)) {
+        if (!wtap_dump_file_write(wdh, &flags, sizeof(flags), err, err_info)) {
             return false;
         }
     }
 
     // Event header
-    if (!wtap_dump_file_write(wdh, &ts, sizeof(ts), err))
+    if (!wtap_dump_file_write(wdh, &ts, sizeof(ts), err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &thread_id, sizeof(thread_id), err))
+    if (!wtap_dump_file_write(wdh, &thread_id, sizeof(thread_id), err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &event_len, sizeof(event_len), err))
+    if (!wtap_dump_file_write(wdh, &event_len, sizeof(event_len), err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &event_type, sizeof(event_type), err))
+    if (!wtap_dump_file_write(wdh, &event_type, sizeof(event_type), err, err_info))
         return false;
 
     if (has_nparams) {
         uint32_t nparams = rec->rec_header.syscall_header.nparams;
-        if (!wtap_dump_file_write(wdh, &nparams, sizeof(nparams), err)) {
+        if (!wtap_dump_file_write(wdh, &nparams, sizeof(nparams), err, err_info)) {
             return false;
         }
     }
 
     /* Event data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.syscall_header.event_data_len, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.syscall_header.event_data_len, err, err_info))
         return false;
 
     /* Write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* Write options, if we have any */
@@ -324,7 +324,7 @@ pcapng_write_sysdig_event_block(wtap_dumper* wdh, const wtap_rec* rec,
     }
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 /* Process a Sysdig meta event block that we have just read. */

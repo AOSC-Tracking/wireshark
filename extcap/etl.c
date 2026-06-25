@@ -1043,9 +1043,11 @@ void wtap_etl_rec_dump(char* etl_record, ULONG total_packet_length, ULONG origin
     }
 
     /* Only flush when live session */
-    if (g_is_live_session && !wtap_dump_flush(g_pdh, &err)) {
+    if (g_is_live_session && !wtap_dump_flush(g_pdh, &err, &err_info)) {
         g_err = err;
         sprintf_s(g_err_info, sizeof(g_err_info), "wtap_dump failed, 0x%x", err);
+        /* XXX - show a description of the error, including the err_info */
+        g_free(err_info);
     }
     wtap_rec_cleanup(&rec);
 }

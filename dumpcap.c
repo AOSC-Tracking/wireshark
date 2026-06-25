@@ -341,6 +341,7 @@ typedef struct _loop_data {
     /* common */
     bool      go;                  /**< true as long as we're supposed to keep capturing */
     int       err;                 /**< if non-zero, error seen while capturing */
+    const char *err_info;          /**< if err is non-zero and if non-null, additional information string for that error */
     int       packets_captured;    /**< Number of packets we have already captured */
     unsigned  inpkts_to_sync_pipe; /**< Packets not already send out to the sync_pipe */
 #ifdef SIGINFO
@@ -428,7 +429,8 @@ static void capture_loop_queue_pcapng_cb(capture_src *pcap_src, const pcapng_blo
 static void capture_loop_get_errmsg(char *errmsg, size_t errmsglen,
                                     char *secondary_errmsg,
                                     size_t secondary_errmsglen,
-                                    const char *fname, int err,
+                                    const char *fname,
+                                    int err, const char *err_info,
                                     bool is_close);
 
 static const char* get_vcs_version_info(void);
@@ -3295,7 +3297,7 @@ capture_loop_init_filter(pcap_t *pcap_h, bool from_cap_pipe,
  */
 static bool
 capture_loop_init_pcapng_output(capture_options *capture_opts, loop_data *ld,
-                                int *err)
+                                int *err, const char **err_info)
 {
     g_rw_lock_reader_lock (&ld->saved_shb_idb_lock);
 
@@ -3325,7 +3327,7 @@ capture_loop_init_pcapng_output(capture_options *capture_opts, loop_data *ld,
             bh.block_total_length = GUINT32_SWAP_LE_BE(bh.block_total_length);
         }
 
-        successful = pcapng_write_block(ld->pdh, ld->saved_shb, bh.block_total_length, &ld->bytes_written, err);
+        successful = pcapng_write_block(ld->pdh, ld->saved_shb, bh.block_total_length, &ld->bytes_written, err, err_info);
 
         ws_debug("%s: wrote saved passthrough SHB %d", G_STRFUNC, successful);
     } else {
@@ -3339,7 +3341,8 @@ capture_loop_init_pcapng_output(capture_options *capture_opts, loop_data *ld,
                                                        get_appname_and_version(),
                                                        -1,                          /* section_length */
                                                        &ld->bytes_written,
-                                                       err);
+                                                       err,
+                                                       err_info);
         ws_debug("%s: wrote dumpcap SHB %d", G_STRFUNC, successful);
         g_string_free(cpu_info_str, TRUE);
     }
@@ -3372,10 +3375,11 @@ capture_loop_init_pcapng_output(capture_options *capture_opts, loop_data *ld,
                                                                   &(global_ld.bytes_written),
                                                                   0,                                /* IDB_IF_SPEED      8 */
                                                                   6,                                /* IDB_TSRESOL       9 */
-                                                                  &global_ld.err);
+                                                                  &global_ld.err,
+                                                                  &global_ld.err_info);
             ws_debug("%s: skipping deleted pcapng IDB %u", G_STRFUNC, i);
         } else if (idb_source.idb && idb_source.idb_len) {
-            successful = pcapng_write_block(global_ld.pdh, idb_source.idb, idb_source.idb_len, &ld->bytes_written, err);
+            successful = pcapng_write_block(global_ld.pdh, idb_source.idb, idb_source.idb_len, &ld->bytes_written, err, err_info);
             ws_debug("%s: wrote pcapng IDB %d", G_STRFUNC, successful);
         } else if (idb_source.interface_id < capture_opts->ifaces->len) {
             unsigned if_id = idb_source.interface_id;
@@ -3398,7 +3402,8 @@ capture_loop_init_pcapng_output(capture_options *capture_opts, loop_data *ld,
                                                                   &(global_ld.bytes_written),
                                                                   0,                          /* IDB_IF_SPEED      8 */
                                                                   pcap_src->ts_nsec ? 9 : 6,  /* IDB_TSRESOL       9 */
-                                                                  &global_ld.err);
+                                                                  &global_ld.err,
+                                                                  &global_ld.err_info);
             ws_debug("%s: wrote capture_opts IDB %d: %d", G_STRFUNC, if_id, successful);
         }
     }
@@ -3414,6 +3419,7 @@ static bool
 capture_loop_init_output(capture_options *capture_opts, loop_data *ld, char *errmsg, int errmsg_len)
 {
     int err = 0;
+    const char *err_info = NULL;
 
     ws_debug("capture_loop_init_output");
 
@@ -3433,7 +3439,7 @@ capture_loop_init_output(capture_options *capture_opts, loop_data *ld, char *err
     if (ld->pdh) {
         bool successful;
         if (capture_opts->use_pcapng) {
-            successful = capture_loop_init_pcapng_output(capture_opts, ld, &err);
+            successful = capture_loop_init_pcapng_output(capture_opts, ld, &err, &err_info);
         } else {
             capture_src *pcap_src;
             pcap_src = g_array_index(ld->pcaps, capture_src *, 0);
@@ -3443,10 +3449,10 @@ capture_loop_init_output(capture_options *capture_opts, loop_data *ld, char *err
                 pcap_src->snaplen = pcap_snapshot(pcap_src->pcap_h);
             }
             successful = libpcap_write_file_header(ld->pdh, pcap_src->linktype, pcap_src->snaplen,
-                                                pcap_src->ts_nsec, &ld->bytes_written, &err);
+                                                pcap_src->ts_nsec, &ld->bytes_written, &err, &err_info);
         }
         if (!successful) {
-            ws_cwstream_close(ld->pdh, NULL);
+            ws_cwstream_close(ld->pdh, NULL, NULL);
             ld->pdh = NULL;
         }
     }
@@ -3472,7 +3478,7 @@ capture_loop_init_output(capture_options *capture_opts, loop_data *ld, char *err
 }
 
 static bool
-capture_loop_close_output(capture_options *capture_opts, loop_data *ld, int *err_close)
+capture_loop_close_output(capture_options *capture_opts, loop_data *ld, int *err_close, const char **err_info_close)
 {
 
     unsigned int i;
@@ -3483,7 +3489,8 @@ capture_loop_close_output(capture_options *capture_opts, loop_data *ld, int *err
     ws_debug("capture_loop_close_output");
 
     if (capture_opts->multi_files_on) {
-        return ringbuf_libpcap_dump_close(&capture_opts->save_file, err_close);
+        return ringbuf_libpcap_dump_close(&capture_opts->save_file,
+                                          err_close, err_info_close);
     } else {
         if (capture_opts->use_pcapng) {
             for (i = 0; i < global_ld.pcaps->len; i++) {
@@ -3507,11 +3514,12 @@ capture_loop_close_output(capture_options *capture_opts, loop_data *ld, int *err
                                                             end_time,
                                                             isb_ifrecv,
                                                             isb_ifdrop,
-                                                            err_close);
+                                                            err_close,
+                                                            err_info_close);
                 }
             }
         }
-        success = ws_cwstream_close(ld->pdh, err_close);
+        success = ws_cwstream_close(ld->pdh, err_close, err_info_close);
         return success;
     }
 }
@@ -3947,22 +3955,23 @@ do_file_switch_or_stop(capture_options *capture_opts)
 
         /* Switch to the next ringbuffer file */
         if (ringbuf_switch_file(&global_ld.pdh, &capture_opts->save_file,
-                                &global_ld.save_file_fd, &global_ld.err)) {
+                                &global_ld.save_file_fd,
+                                &global_ld.err, &global_ld.err_info)) {
 
             /* File switch succeeded: reset the conditions */
             global_ld.bytes_written = 0;
             global_ld.packets_written = 0;
             if (capture_opts->use_pcapng) {
-                successful = capture_loop_init_pcapng_output(capture_opts, &global_ld, &global_ld.err);
+                successful = capture_loop_init_pcapng_output(capture_opts, &global_ld, &global_ld.err, &global_ld.err_info);
             } else {
                 capture_src *pcap_src;
                 pcap_src = g_array_index(global_ld.pcaps, capture_src *, 0);
                 successful = libpcap_write_file_header(global_ld.pdh, pcap_src->linktype, pcap_src->snaplen,
-                                                       pcap_src->ts_nsec, &global_ld.bytes_written, &global_ld.err);
+                                                       pcap_src->ts_nsec, &global_ld.bytes_written, &global_ld.err, &global_ld.err_info);
             }
 
             if (!successful) {
-                ws_cwstream_close(global_ld.pdh, NULL);
+                ws_cwstream_close(global_ld.pdh, NULL, NULL);
                 global_ld.pdh = NULL;
                 global_ld.go = false;
                 return false;
@@ -3973,7 +3982,7 @@ do_file_switch_or_stop(capture_options *capture_opts)
             if (global_ld.next_interval_time) {
                 global_ld.next_interval_time = get_next_time_interval(global_ld.interval_s);
             }
-            ws_cwstream_flush(global_ld.pdh, NULL);
+            ws_cwstream_flush(global_ld.pdh, NULL, NULL);
             if (global_ld.inpkts_to_sync_pipe) {
                 if (!quiet)
                     report_packet_count(global_ld.inpkts_to_sync_pipe);
@@ -4094,6 +4103,7 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
     struct timeval    upd_time, cur_time;
 #endif
     int               err_close;
+    const char       *err_info_close;
     int               inpkts;
     GTimer           *autostop_duration_timer = NULL;
     bool              write_ok;
@@ -4192,7 +4202,7 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
            message to our parent so that they'll open the capture file and
            update its windows to indicate that we have a live capture in
            progress. */
-        ws_cwstream_flush(global_ld.pdh, NULL);
+        ws_cwstream_flush(global_ld.pdh, NULL, NULL);
         report_new_capture_file(capture_opts->save_file);
     } else {
         /* If we're not writing to a file, we're not writing to a pipe.
@@ -4290,7 +4300,7 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
 
         if (inpkts > 0) {
             if (capture_opts->output_to_pipe) {
-                ws_cwstream_flush(global_ld.pdh, NULL);
+                ws_cwstream_flush(global_ld.pdh, NULL, NULL);
             }
         } /* inpkts */
 
@@ -4320,7 +4330,7 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
             /* Let the parent process know. */
             if (global_ld.inpkts_to_sync_pipe) {
                 /* do sync here */
-                ws_cwstream_flush(global_ld.pdh, NULL);
+                ws_cwstream_flush(global_ld.pdh, NULL, NULL);
 
                 /* Send our parent a message saying we've written out
                    "global_ld.inpkts_to_sync_pipe" packets to the capture file. */
@@ -4368,7 +4378,7 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
                 break;
             }
             if (capture_opts->output_to_pipe) {
-                ws_cwstream_flush(global_ld.pdh, NULL);
+                ws_cwstream_flush(global_ld.pdh, NULL, NULL);
             }
         }
     }
@@ -4503,14 +4513,16 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
     } else {
         capture_loop_get_errmsg(errmsg, sizeof(errmsg), secondary_errmsg,
                                 sizeof(secondary_errmsg),
-                                capture_opts->save_file, global_ld.err, false);
+                                capture_opts->save_file,
+                                global_ld.err, global_ld.err_info,
+                                false);
         report_capture_error(errmsg, secondary_errmsg);
         write_ok = false;
     }
 
     if (capture_opts->saving_to_file) {
         /* close the output file */
-        close_ok = capture_loop_close_output(capture_opts, &global_ld, &err_close);
+        close_ok = capture_loop_close_output(capture_opts, &global_ld, &err_close, &err_info_close);
     } else
         close_ok = true;
 
@@ -4527,7 +4539,9 @@ capture_loop_start(capture_options *capture_opts, bool *stats_known, struct pcap
     if (!close_ok && write_ok) {
         capture_loop_get_errmsg(errmsg, sizeof(errmsg), secondary_errmsg,
                                 sizeof(secondary_errmsg),
-                                capture_opts->save_file, err_close, true);
+                                capture_opts->save_file,
+                                err_close, err_info_close,
+                                true);
         report_capture_error(errmsg, secondary_errmsg);
     }
 
@@ -4624,7 +4638,7 @@ capture_loop_stop(void)
 static void
 capture_loop_get_errmsg(char *errmsg, size_t errmsglen, char *secondary_errmsg,
                         size_t secondary_errmsglen, const char *fname,
-                        int err, bool is_close)
+                        int err, const char *err_info _U_, bool is_close)
 {
     static const char find_space[] =
         "You will need to free up space on that file system"
@@ -4661,6 +4675,10 @@ capture_loop_get_errmsg(char *errmsg, size_t errmsglen, char *secondary_errmsg,
      * have more user-friendly messages than what g_strerror provides. */
 
     default:
+        /*
+         * XXX - we need a g_strerror() equivalent that handles
+         * FILE_ERR_ codes and err_info.
+         */
         if (is_close) {
             snprintf(errmsg, errmsglen,
                        "The file to which the capture was being saved\n"
@@ -4695,13 +4713,13 @@ capture_loop_wrote_one_packet(capture_src *pcap_src) {
 
     /* check -c NUM */
     if (global_capture_opts.has_autostop_packets && global_ld.packets_captured >= global_capture_opts.autostop_packets) {
-        ws_cwstream_flush(global_ld.pdh, NULL);
+        ws_cwstream_flush(global_ld.pdh, NULL, NULL);
         global_ld.go = false;
         return;
     }
     /* check -a packets:NUM (treat like -c NUM) */
     if (global_capture_opts.has_autostop_written_packets && global_ld.packets_captured >= global_capture_opts.autostop_written_packets) {
-        ws_cwstream_flush(global_ld.pdh, NULL);
+        ws_cwstream_flush(global_ld.pdh, NULL, NULL);
         global_ld.go = false;
         return;
     }
@@ -4725,6 +4743,7 @@ static void
 capture_loop_write_pcapng_cb(capture_src *pcap_src, const pcapng_block_header_t *bh, uint8_t *pd)
 {
     int          err;
+    const char  *err_info;
 
     /*
      * This should never be called if we're not writing pcapng.
@@ -4759,11 +4778,11 @@ capture_loop_write_pcapng_cb(capture_src *pcap_src, const pcapng_block_header_t 
 
         /* We're supposed to write the packet to a file; do so.
            If this fails, set "ld->go" to false, to stop the capture, and set
-           "ld->err" to the error. */
+           "ld->err" to the error and "ld->err_info" to the error info string. */
         successful = pcapng_write_block(global_ld.pdh,
                                        pd,
                                        bh->block_total_length,
-                                       &global_ld.bytes_written, &err);
+                                       &global_ld.bytes_written, &err, &err_info);
 
         if (!successful) {
             global_ld.go = false;
@@ -4775,7 +4794,7 @@ capture_loop_write_pcapng_cb(capture_src *pcap_src, const pcapng_block_header_t 
                    bh->block_type, bh->block_total_length, pcap_src->interface_id);
             capture_loop_wrote_one_packet(pcap_src);
         } else if (bh->block_type == BLOCK_TYPE_SHB && report_capture_filename) {
-            ws_cwstream_flush(global_ld.pdh, NULL);
+            ws_cwstream_flush(global_ld.pdh, NULL, NULL);
             ws_debug("Sending SP_FILE on first SHB");
             /* SHB is now ready for capture parent to read on SP_FILE message */
             sync_pipe_write_string_msg(sync_pipe_fd, SP_FILE, report_capture_filename);
@@ -4791,6 +4810,7 @@ capture_loop_write_packet_cb(uint8_t *pcap_src_p, const struct pcap_pkthdr *phdr
 {
     capture_src *pcap_src = (capture_src *) (void *) pcap_src_p;
     int          err;
+    const char  *err_info;
     unsigned     ts_mul    = pcap_src->ts_nsec ? 1000000000 : 1000000;
 
     ws_debug("capture_loop_write_packet_cb");
@@ -4808,7 +4828,7 @@ capture_loop_write_packet_cb(uint8_t *pcap_src_p, const struct pcap_pkthdr *phdr
 
         /* We're supposed to write the packet to a file; do so.
            If this fails, set "ld->go" to false, to stop the capture, and set
-           "ld->err" to the error. */
+           "ld->err" to the error and "ld->err_info" to the error info string. */
         if (global_capture_opts.use_pcapng) {
             successful = pcapng_write_enhanced_packet_block(global_ld.pdh,
                                                             NULL,
@@ -4817,13 +4837,17 @@ capture_loop_write_packet_cb(uint8_t *pcap_src_p, const struct pcap_pkthdr *phdr
                                                             pcap_src->idb_id,
                                                             ts_mul,
                                                             pd, 0,
-                                                            &global_ld.bytes_written, &err);
+                                                            &global_ld.bytes_written,
+                                                            &err,
+                                                            &err_info);
         } else {
             successful = libpcap_write_packet(global_ld.pdh,
                                               phdr->ts.tv_sec, (int32_t)phdr->ts.tv_usec,
                                               phdr->caplen, phdr->len,
                                               pd,
-                                              &global_ld.bytes_written, &err);
+                                              &global_ld.bytes_written,
+                                              &err,
+                                              &err_info);
         }
         if (!successful) {
             global_ld.go = false;

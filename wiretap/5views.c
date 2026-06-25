@@ -351,7 +351,7 @@ static bool _5views_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool _5views_dump(wtap_dumper *wdh, const wtap_rec *rec,
-	int *err, char **err_info _U_)
+	int *err, char **err_info)
 {
 	_5views_dump_t *_5views = (_5views_dump_t *)wdh->priv;
 	t_5VW_TimeStamped_Header HeaderFrame;
@@ -404,11 +404,12 @@ static bool _5views_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
 	/* write the record header */
 	if (!wtap_dump_file_write(wdh, &HeaderFrame,
-	    sizeof(t_5VW_TimeStamped_Header), err))
+	    sizeof(t_5VW_TimeStamped_Header), err, err_info))
 		return false;
 
 	/* write the data */
-	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 
 	_5views->nframes ++;
@@ -416,7 +417,7 @@ static bool _5views_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	return true;
 }
 
-static bool _5views_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool _5views_dump_finish(wtap_dumper *wdh, int *err, char **err_info)
 {
 	_5views_dump_t *_5views = (_5views_dump_t *)wdh->priv;
 	t_5VW_Capture_Header file_hdr;
@@ -459,7 +460,7 @@ static bool _5views_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_)
 
 	/* Write the file header. */
 	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof(t_5VW_Capture_Header),
-	    err))
+	    err, err_info))
 		return false;
 
 	return true;

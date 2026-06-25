@@ -25,7 +25,7 @@
 static void
 open_failure_alert_box(const char *filename, int err, bool for_writing);
 static void
-write_failure_alert_box(const char *filename, int err);
+write_failure_alert_box(const char *filename, int err, const char *err_info);
 
 /*
  * Alert boxes for general errors and warnings.
@@ -471,8 +471,9 @@ cfile_write_failure_alert_box(const char *in_filename, const char *out_filename,
         }
         g_free(in_file_string);
     } else {
-        /* OS error. */
-        write_failure_alert_box(out_filename, err);
+        /* FILE_ERR_ error or OS error. */
+        write_failure_alert_box(out_filename, err, err_info);
+        g_free(err_info);
     }
 }
 
@@ -545,9 +546,10 @@ cfile_close_failure_alert_box(const char *filename, int err, char *err_info)
         }
         g_free(display_basename);
     } else {
-        /* OS error.
+        /* FILE_ERR_ error or OS error.
            We assume that a close error from the OS is really a write error. */
-        write_failure_alert_box(filename, err);
+        write_failure_alert_box(filename, err, err_info);
+        g_free(err_info);
     }
 }
 
@@ -602,13 +604,14 @@ read_failure_alert_box(const char *filename, int err)
  * typical Wireshark user is, but....
  */
 static void
-write_failure_alert_box(const char *filename, int err)
+write_failure_alert_box(const char *filename, int err, const char *err_info)
 {
     char *display_basename;
 
     display_basename = g_filename_display_basename(filename);
     simple_message_box(ESD_TYPE_ERROR, NULL, NULL,
-                       file_write_error_message(err), display_basename);
+                       file_write_error_message(err, err_info),
+                       display_basename);
     g_free(display_basename);
 }
 

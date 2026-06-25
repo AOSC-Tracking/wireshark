@@ -188,7 +188,7 @@ void ExportDissectionDialog::dialogAccepted(const QStringList &selected)
                 report_open_failure(print_args_.file, errno, true);
                 break;
             case CF_PRINT_WRITE_ERROR:
-                report_write_failure(print_args_.file, errno);
+                report_write_failure(print_args_.file, errno, NULL);
                 break;
         }
 

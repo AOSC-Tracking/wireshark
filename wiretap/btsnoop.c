@@ -367,16 +367,16 @@ static bool btsnoop_dump(wtap_dumper *wdh, const wtap_rec *rec,
     ts_usec += KUnixTimeBase;
     rec_hdr.ts_usec = GINT64_TO_BE(ts_usec);
 
-    if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err))
+    if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err, err_info))
         return false;
-    if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err))
+    if (!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen, err, err_info))
         return false;
     return true;
 }
 
 /* Returns true on success, false on failure; sets "*err" to an error code on
    failure */
-static bool btsnoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool btsnoop_dump_open(wtap_dumper *wdh, int *err, char **err_info)
 {
     struct btsnoop_hdr file_hdr;
     uint32_t datalink;
@@ -408,7 +408,7 @@ static bool btsnoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
     }
 
     /* Write the file header. */
-    if (!wtap_dump_file_write(wdh, btsnoop_magic, sizeof btsnoop_magic, err))
+    if (!wtap_dump_file_write(wdh, btsnoop_magic, sizeof btsnoop_magic, err, err_info))
         return false;
 
     /* current "btsnoop" format is 1 */
@@ -416,7 +416,7 @@ static bool btsnoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
     /* HCI type encoded in first byte */
     file_hdr.datalink = GUINT32_TO_BE(datalink);
 
-    if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err))
+    if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err, err_info))
         return false;
 
     return true;

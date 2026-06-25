@@ -416,6 +416,7 @@ WSLUA_METHOD File_write(lua_State* L) {
     int nargs = lua_gettop(L) - 1;
     int status = true;
     int err = 0;
+    char *err_info = NULL;
 
     if (!f->wdh) {
         ws_warning("Error in File read: this File object instance is for reading only");
@@ -427,12 +428,13 @@ WSLUA_METHOD File_write(lua_State* L) {
     for (; nargs--; arg++) {
         size_t len;
         const char *s = luaL_checklstring(L, arg, &len);
-        status = wtap_dump_file_write(f->wdh, s, len, &err);
+        status = wtap_dump_file_write(f->wdh, s, len, &err, &err_info);
         if (!status) break;
         f->wdh->bytes_dumped += len;
     }
 
     if (!status) {
+        g_free(err_info);
         lua_pop(L,1); /* pop the extraneous File object */
         lua_pushnil(L);
         lua_pushfstring(L, "File write error: %s", g_strerror(err));
@@ -483,7 +485,7 @@ static int File_get_compressed(lua_State* L) {
     if (file_is_reader(f)) {
         lua_pushboolean(L, file_iscompressed(f->file));
     } else {
-        lua_pushboolean(L, f->wdh->compression_type != WS_FILE_UNCOMPRESSED);
+        lua_pushboolean(L, ws_cwstream_compression_type(f->wdh->fh) != WS_FILE_UNCOMPRESSED);
     }
     return 1;
 }
