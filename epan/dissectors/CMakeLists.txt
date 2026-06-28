@@ -337,6 +337,7 @@ set(DISSECTOR_PUBLIC_HEADERS
 	packet-q931.h
 	packet-q932.h
 	packet-qsig.h
+	packet-qmux.h
 	packet-quic.h
 	packet-raknet.h
 	packet-rlc-3gpp-common.h
@@ -1494,6 +1495,7 @@ set(DISSECTOR_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-quake2.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-quake3.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-quakeworld.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-qmux.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-quic.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-r09.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-radius.c

@@ -77,6 +77,14 @@ typedef struct quic_cid {
 void    quic_stream_add_proto_data(struct _packet_info *pinfo, quic_stream_info *stream_info, void *proto_data);
 void   *quic_stream_get_proto_data(struct _packet_info *pinfo, quic_stream_info *stream_info);
 
+/* QMux support: create a minimal quic_info_data with only stream maps and
+ * app handles initialized (no crypto/packet/CID state). */
+struct quic_info_data *quic_info_data_create_for_qmux(dissector_handle_t app_handle, dissector_handle_t app_datagram_handle);
+
+/* Dissect a single QUIC frame for QMux. Returns offset after the frame. */
+int dissect_quic_frame_type_for_qmux(tvbuff_t *tvb, struct _packet_info *pinfo, proto_tree *tree,
+                                     unsigned offset, struct quic_info_data *quic_info, bool from_server);
+
 /** Returns the number of items for quic.connection.number. */
 WS_DLL_PUBLIC uint32_t get_quic_connections_count(void);
 
