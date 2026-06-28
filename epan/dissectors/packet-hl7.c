@@ -1,6 +1,6 @@
 /* packet-hl7.c
  * Routines for Health Level 7 (HL7) dissection: HL7 messages wrapped in the
- * Minimal Lower Layer Protocol (MLLP) as specified in 'HL7 Implementation 
+ * Minimal Lower Layer Protocol (MLLP) as specified in 'HL7 Implementation
  * Support Guide' version 2.3, 'Appendix C: Lower Layer Protocols', 
  * section C.4. See page 306-308:
  * https://web.archive.org/web/20031005202343/http://www.hl7.org/Special/IG/final.pdf
