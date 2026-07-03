@@ -9592,10 +9592,11 @@ dissect_ieee1905_tlvs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
         eom_seen = (tlv_type == EOM_TLV) ? true : false;
         /*
         * We can only deal with the reported length remaining ATM so take the
-        * min of the TLV len and the reported len.
+        * min of the TLV len and the reported len. We have to allow 3 for the
+        * type and len
         */
         tlv_len = min(tvb_get_ntohs(tvb, offset + 1),
-                    tvb_reported_length_remaining(tvb, offset));
+                    tvb_reported_length_remaining(tvb, offset) - 3);
 
         tlv_tree = proto_tree_add_subtree(tree, tvb, offset, tlv_len + 3,
                                           ett_tlv, NULL, val_to_str_ext(pinfo->pool, tlv_type,
