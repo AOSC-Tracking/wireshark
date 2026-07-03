@@ -410,11 +410,9 @@ struct _protocol {
 	bool        is_enabled;         /* true if protocol is enabled */
 	bool        enabled_by_default; /* true if protocol is enabled by default */
 	bool        can_toggle;         /* true if is_enabled can be changed */
-	int         parent_proto_id;    /* Used to identify "pino"s (Protocol In Name Only).
-	                                   For dissectors that need a protocol name so they
-	                                   can be added to a dissector table, but use the
-	                                   parent_proto_id for things like enable/disable */
+	bool        is_pino;		/* True for "pino"s (Protocol In Name Only) */
 	GList      *heur_list;          /* Heuristic dissectors associated with this protocol */
+	GList      *pino_children;	/* pino helpers registered with this protocol */
 };
 
 /* List of all protocols */
@@ -706,8 +704,7 @@ proto_cleanup_base(void)
 		DISSECTOR_ASSERT(protocol->proto_id == hfinfo->id);
 
 		g_slice_free(header_field_info, hfinfo);
-		if (protocol->parent_proto_id != -1) {
-			// pino protocol
+		if (protocol->is_pino) {
 			DISSECTOR_ASSERT(protocol->fields == NULL); //helpers should not have any registered fields
 			DISSECTOR_ASSERT(protocol->heur_list == NULL); //helpers should not have a heuristic list
 		} else {
@@ -716,6 +713,7 @@ proto_cleanup_base(void)
 			}
 			g_list_free(protocol->heur_list);
 		}
+		g_list_free(protocol->pino_children);
 		protocols = g_list_remove(protocols, protocol);
 		g_free(protocol);
 	}
@@ -8522,8 +8520,9 @@ proto_register_protocol(const char *name, const char *short_name,
 	protocol->is_enabled = true; /* protocol is enabled by default */
 	protocol->enabled_by_default = true; /* see previous comment */
 	protocol->can_toggle = true;
-	protocol->parent_proto_id = -1;
+	protocol->is_pino = false;
 	protocol->heur_list = NULL;
+	protocol->pino_children = NULL;
 
 	/* List will be sorted later by name, when all protocols completed registering */
 	protocols = g_list_prepend(protocols, protocol);
@@ -8569,6 +8568,7 @@ proto_register_protocol_in_name_only(const char *name, const char *short_name, c
 {
 	protocol_t *protocol;
 	header_field_info *hfinfo;
+	protocol_t* parent;
 
 	/*
 	 * Helper protocols don't need the strict rules as a "regular" protocol
@@ -8578,7 +8578,7 @@ proto_register_protocol_in_name_only(const char *name, const char *short_name, c
 		REPORT_DISSECTOR_BUG("Pino \"%s\" must be of type FT_PROTOCOL or FT_BYTES.", name);
 	}
 
-	if (parent_proto <= 0) {
+	if (parent_proto <= 0 || (parent = find_protocol_by_id(parent_proto)) == NULL) {
 		REPORT_DISSECTOR_BUG("Must have a valid parent protocol for helper protocol \"%s\"!"
 			" This might be caused by an inappropriate plugin or a development error.", name);
 	}
@@ -8591,15 +8591,14 @@ proto_register_protocol_in_name_only(const char *name, const char *short_name, c
 	protocol->short_name = short_name;
 	protocol->filter_name = filter_name;
 	protocol->fields = NULL; /* Delegate until actually needed */
-
-	/* Enabling and toggling is really determined by parent protocol,
-	   but provide default values here */
-	protocol->is_enabled = true;
-	protocol->enabled_by_default = true;
-	protocol->can_toggle = true;
-
-	protocol->parent_proto_id = parent_proto;
+	protocol->is_enabled = parent->is_enabled;
+	protocol->enabled_by_default = parent->enabled_by_default;
+	protocol->can_toggle = parent->can_toggle;
+	protocol->is_pino = true;
 	protocol->heur_list = NULL;
+	protocol->pino_children = NULL;
+
+	parent->pino_children = g_list_prepend(parent->pino_children, protocol);
 
 	/* List will be sorted later by name, when all protocols completed registering */
 	protocols = g_list_prepend(protocols, protocol);
@@ -8652,6 +8651,8 @@ proto_deregister_protocol(const char *short_name)
 	}
 
 	g_list_free(protocol->heur_list);
+	/* XXX - Shall we deregister also the pino helper protocols? */
+	g_list_free(protocol->pino_children);
 
 	/* Remove this protocol from the list of known protocols */
 	protocols = g_list_remove(protocols, protocol);
@@ -8969,44 +8970,27 @@ proto_get_layer_num(const packet_info *pinfo, const int proto_id)
 bool
 proto_is_pino(const protocol_t *protocol)
 {
-	return (protocol->parent_proto_id != -1);
+	return protocol->is_pino;
 }
 
 bool
-// NOLINTNEXTLINE(misc-no-recursion)
 proto_is_protocol_enabled(const protocol_t *protocol)
 {
-	if (protocol == NULL)
-		return false;
-
-	//parent protocol determines enable/disable for helper dissectors
-	if (proto_is_pino(protocol))
-		return proto_is_protocol_enabled(find_protocol_by_id(protocol->parent_proto_id));
-
-	return protocol->is_enabled;
+	return protocol && protocol->is_enabled;
 }
 
 bool
-// NOLINTNEXTLINE(misc-no-recursion)
 proto_is_protocol_enabled_by_default(const protocol_t *protocol)
 {
-	//parent protocol determines enable/disable for helper dissectors
-	if (proto_is_pino(protocol))
-		return proto_is_protocol_enabled_by_default(find_protocol_by_id(protocol->parent_proto_id));
-
 	return protocol->enabled_by_default;
 }
 
 bool
-// NOLINTNEXTLINE(misc-no-recursion)
 proto_can_toggle_protocol(const int proto_id)
 {
 	protocol_t *protocol;
 
 	protocol = find_protocol_by_id(proto_id);
-	//parent protocol determines toggling for helper dissectors
-	if (proto_is_pino(protocol))
-		return proto_can_toggle_protocol(protocol->parent_proto_id);
 
 	return protocol->can_toggle;
 }
@@ -9015,23 +8999,40 @@ void
 proto_disable_by_default(const int proto_id)
 {
 	protocol_t *protocol;
+	GList* list_item;
 
 	protocol = find_protocol_by_id(proto_id);
 	DISSECTOR_ASSERT(protocol->can_toggle);
 	DISSECTOR_ASSERT(proto_is_pino(protocol) == false);
 	protocol->is_enabled = false;
 	protocol->enabled_by_default = false;
+
+	list_item = protocol->pino_children;
+	while (list_item) {
+		protocol = (protocol_t*)list_item->data;
+		protocol->is_enabled = false;
+		protocol->enabled_by_default = false;
+		list_item = g_list_next(list_item);
+	}
 }
 
 void
 proto_set_decoding(const int proto_id, const bool enabled)
 {
 	protocol_t *protocol;
+	GList* list_item;
 
 	protocol = find_protocol_by_id(proto_id);
 	DISSECTOR_ASSERT(protocol->can_toggle);
 	DISSECTOR_ASSERT(proto_is_pino(protocol) == false);
 	protocol->is_enabled = enabled;
+
+	list_item = protocol->pino_children;
+	while (list_item) {
+		protocol = (protocol_t*)list_item->data;
+		protocol->is_enabled = enabled;
+		list_item = g_list_next(list_item);
+	}
 }
 
 void
