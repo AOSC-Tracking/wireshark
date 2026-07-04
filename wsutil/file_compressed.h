@@ -11,8 +11,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#ifndef __WSUTIL_FILE_COMPRESSED_H__
-#define __WSUTIL_FILE_COMPRESSED_H__
+#pragma once
 
 #ifdef __cplusplus
 extern "C" {
@@ -107,7 +106,7 @@ WS_DLL_PUBLIC GSList *
 ws_get_all_output_compression_type_names_list(void);
 
 /*
- * (Possibly) compressed writable stream.
+ * Possibly-compressed writable stream.
  * Data is written to the stream using one of the above compression
  * types, if the type supports writing.
  *
@@ -117,7 +116,7 @@ ws_get_all_output_compression_type_names_list(void);
 typedef struct ws_cwstream ws_cwstream;
 
 /**
- * @brief Opens a compressed file stream.
+ * @brief Opens a possibly-compressed file stream.
  *
  * @param filename The name of the file to open.
  * @param ctype The compression type to use.
@@ -128,7 +127,8 @@ WS_DLL_PUBLIC ws_cwstream*
 ws_cwstream_open(const char *filename, ws_compression_type ctype, int *err);
 
 /**
- * @brief Opens a compressed file stream from an existing file descriptor.
+ * @brief Opens a possibly=compressed file stream from an existing file
+ * descriptor.
  *
  * @param fd The file descriptor of the file to open.
  * @param ctype The compression type to use for the file.
@@ -139,7 +139,7 @@ WS_DLL_PUBLIC ws_cwstream*
 ws_cwstream_fdopen(int fd, ws_compression_type ctype, int *err);
 
 /**
- * @brief Opens a compressed stream for writing to stdout.
+ * @brief Opens a possibly-compressed stream for writing to stdout.
  *
  * @param ctype The compression type to use.
  * @param err Pointer to an integer where error codes will be stored.
@@ -148,30 +148,77 @@ ws_cwstream_fdopen(int fd, ws_compression_type ctype, int *err);
 WS_DLL_PUBLIC ws_cwstream*
 ws_cwstream_open_stdout(ws_compression_type ctype, int *err);
 
-/* Write to file */
 /**
- * @brief Writes data to a compressed writable stream.
+ * @brief Writes data to a possibly-compressed writable stream.
  *
  * @param pfile Pointer to the compressed writable stream.
  * @param data Pointer to the data to be written.
  * @param data_length Length of the data to be written.
  * @param bytes_written Optional pointer to store the number of bytes actually written.
  * @param err Optional pointer to store an error code if an error occurs.
- * @return true on success, false and sets err (if provided) on failure.
+ * @param err_info Optional pointer to store a pointer to an additional
+ *                 error string or a NULL pointer if an error occurs.
+ * @return true on success, false and sets err and err_info (if provided)
+ *                 on failure.
  */
 WS_DLL_PUBLIC bool
 ws_cwstream_write(ws_cwstream* pfile, const uint8_t* data, size_t data_length,
-                  uint64_t *bytes_written, int *err);
+                  uint64_t *bytes_written, int *err, const char **err_info);
+
+/**
+ * @brief Seeks on a possibly-compressed writable stream.
+ *
+ * @param pfile Pointer to the compressed writable stream.
+ * @param offset Seek offset.
+ * @param whence Seek type, as per the C standard's fseek().
+ * @param err Optional pointer to store an error code if an error occurs.
+ * @return The resulting seek offset on success, -1  and sets err (if provided)
+ *         on failure.
+ */
+WS_DLL_PUBLIC int64_t
+ws_cwstream_seek(ws_cwstream* pfile, int64_t offset, int whence, int *err);
+
+/**
+ * @brief Get the current seek position on a possibly-compressed writable
+ * stream.
+ *
+ * @param pfile Pointer to the compressed writable stream.
+ * @param err Optional pointer to store an error code if an error occurs.
+ * @return The current  seek offset on success, -1  and sets err (if provided)
+ *         on failure.
+ */
+WS_DLL_PUBLIC int64_t
+ws_cwstream_tell(ws_cwstream* pfile, int *err);
 
 /**
  * @brief Flushes the compressed writable stream.
  *
  * @param pfile Pointer to the ws_cwstream structure.
  * @param err Optional pointer to an integer where the error code will be stored if an error occurs.
+ * @param err_info Optional pointer to store a pointer to an additional
+ *                 error string or a NULL pointer if an error occurs.
  * @return true on success, false and sets err (if not NULL) on failure.
  */
 WS_DLL_PUBLIC bool
-ws_cwstream_flush(ws_cwstream* pfile, int *err);
+ws_cwstream_flush(ws_cwstream* pfile, int *err, const char **err_info);
+
+/**
+ * @brief Returns the compreesion type of a possibly-compressed writable stream.
+ *
+ * @param pfile Pointer to the ws_cwstream structure.
+ * @return The compresion type.
+ */
+WS_DLL_PUBLIC ws_compression_type
+ws_cwstream_compression_type(ws_cwstream* pfile);
+
+/**
+ * @brief Tests whether we can seek on a possibly-compressed writable stream.
+ *
+ * @param pfile Pointer to the ws_cwstream structure.
+ * @return true if seeking is possible, false otherwise.
+ */
+WS_DLL_PUBLIC bool
+ws_cwstream_can_seek(ws_cwstream* pfile);
 
 /**
  * Close open file handles and frees memory associated with pfile.
@@ -184,35 +231,12 @@ ws_cwstream_flush(ws_cwstream* pfile, int *err);
  *
  * @param pfile Pointer to the ws_cwstream structure representing the file stream.
  * @param err Pointer to an integer where an error code will be stored if an error occurs.
+ * @param err_info Pointer to store a pointer to an additional error string
+ *                 or a NULL pointer if an error occurs.
  */
 WS_DLL_PUBLIC bool
-ws_cwstream_close(ws_cwstream* pfile, int *err);
-
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-
-typedef struct gzip_writer *GZWFILE_T;
-
-WS_DLL_PUBLIC GZWFILE_T gzwfile_open(const char *path);
-WS_DLL_PUBLIC GZWFILE_T gzwfile_fdopen(int fd);
-WS_DLL_PUBLIC unsigned gzwfile_write(GZWFILE_T state, const void *buf, unsigned len);
-WS_DLL_PUBLIC int gzwfile_flush(GZWFILE_T state);
-WS_DLL_PUBLIC int gzwfile_close(GZWFILE_T state);
-WS_DLL_PUBLIC int gzwfile_geterr(GZWFILE_T state);
-#endif /* HAVE_ZLIB */
-
-#ifdef HAVE_LZ4
-typedef struct lz4_writer *LZ4WFILE_T;
-
-WS_DLL_PUBLIC LZ4WFILE_T lz4wfile_open(const char *path);
-WS_DLL_PUBLIC LZ4WFILE_T lz4wfile_fdopen(int fd);
-WS_DLL_PUBLIC size_t lz4wfile_write(LZ4WFILE_T state, const void *buf, size_t len);
-WS_DLL_PUBLIC int lz4wfile_flush(LZ4WFILE_T state);
-WS_DLL_PUBLIC int lz4wfile_close(LZ4WFILE_T state);
-WS_DLL_PUBLIC int lz4wfile_geterr(LZ4WFILE_T state);
-#endif
+ws_cwstream_close(ws_cwstream* pfile, int *err, const char **err_info);
 
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
-
-#endif /* __WSUTIL_FILE_COMPRESSED_H__ */

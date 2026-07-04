@@ -25,6 +25,7 @@
 #include <errno.h>
 
 #include <wsutil/filesystem.h>
+#include <wsutil/file_util.h>
 #include <wsutil/report_message.h>
 #include <wsutil/cmdarg_err.h>
 
@@ -69,13 +70,47 @@ read_failure_message_simple(const char *filename, int err)
  * Error message for a failed attempt to write to a file other than
  * a capture file.
  * "filename" is the name of the file being written to; "err" is assumed
- * to be a UNIX-style errno.
+ * to be a FILE_ERR_ value or a UNIX-style errno.
  */
 static void
-write_failure_message_simple(const char *filename, int err)
+write_failure_message_simple(const char *filename, int err, const char *err_info)
 {
-    cmdarg_err("An error occurred while writing to the file \"%s\": %s.",
-               filename, g_strerror(err));
+    if (err < 0) {
+        switch (err) {
+
+        case FILE_ERR_CANT_OPEN:
+            cmdarg_err("The file \"%s\" could not be opened for some unknown reason.",
+                       filename);
+            break;
+
+        case FILE_ERR_CANT_COMPRESS:
+            cmdarg_err("A compression error occurred writing the file \"%s\".\n"
+                       "(%s)",
+                       filename,
+                       err_info != NULL ? err_info : "no information supplied");
+            break;
+
+        case FILE_ERR_SHORT_WRITE:
+            cmdarg_err("A full write couldn't be done to the file \"%s\".",
+                       filename);
+            break;
+
+        case FILE_ERR_CANT_CLOSE:
+            cmdarg_err("The file \"%s\" couldn't be closed for some unknown reason.",
+                       filename);
+            break;
+
+        case FILE_ERR_INTERNAL:
+            cmdarg_err("An internal error occurred closing the file \"%s\".\n"
+                       "(%s)",
+                       filename,
+                       err_info != NULL ? err_info : "no information supplied");
+            break;
+        }
+    } else {
+        cmdarg_err("An error occurred while writing to the file \"%s\": %s.",
+                   filename, g_strerror(err));
+    }
 }
 
 /*

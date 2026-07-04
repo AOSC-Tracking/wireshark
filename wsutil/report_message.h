@@ -56,8 +56,9 @@ struct report_message_routines {
 
     /** @brief Reports a failure to write to a file.
      *  @param filename  Path of the file that could not be written.
-     *  @param err       errno value describing the failure. */
-    void (*report_write_failure)(const char *filename, int err);
+     *  @param err       errno or FILE_ERR_ value describing the failure.
+     *  @param err_info  Additional error detail string, or NULL. */
+    void (*report_write_failure)(const char *filename, int err, const char *err_info);
 
     /** @brief Reports a failure to rename a file.
      *  @param old_filename  Original path of the file.
@@ -67,7 +68,7 @@ struct report_message_routines {
 
     /** @brief Reports a failure to open a capture file.
      *  @param filename  Path of the capture file that could not be opened.
-     *  @param err       errno or wtap error code describing the failure.
+     *  @param err       errno or WTAP_ERR_ code describing the failure.
      *  @param err_info  Additional error detail string, or NULL. */
     void (*report_cfile_open_failure)(const char *filename, int err, char *err_info);
 
@@ -164,9 +165,11 @@ WS_DLL_PUBLIC void report_read_failure(const char *filename, int err);
 /**
  * @brief Reports an error encountered while writing a file.
  * @param filename Path of the file that could not be written.
- * @param err      UNIX errno error code describing the failure.
+ * @param err      FILE_ERR_ value or UNIX errno error code describing
+ *                 the failure.
+ * @param err_info Auxiliary error information string; may be @c NULL.
  */
-WS_DLL_PUBLIC void report_write_failure(const char *filename, int err);
+WS_DLL_PUBLIC void report_write_failure(const char *filename, int err, const char *err_info);
 
 /**
  * @brief Reports an error encountered while renaming a file.

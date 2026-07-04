@@ -31,11 +31,13 @@
  * @param ts_nsecs Indicates whether the timestamp should have nanosecond resolution.
  * @param bytes_written Pointer to a variable where the number of bytes written will be stored.
  * @param err Pointer to an integer where any error code will be stored.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true on success, false on failure.
  */
 extern bool
 libpcap_write_file_header(ws_cwstream* pfile, int linktype, int snaplen,
-                          bool ts_nsecs, uint64_t *bytes_written, int *err);
+                          bool ts_nsecs, uint64_t *bytes_written,
+                          int *err, const char **err_info);
 
 /**
  * @brief Writes a packet to a pcap file.
@@ -51,6 +53,7 @@ libpcap_write_file_header(ws_cwstream* pfile, int linktype, int snaplen,
  * @param pd The data of the packet.
  * @param bytes_written Pointer to store the number of bytes written.
  * @param err Pointer to store any error code.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true if the packet was successfully written, false otherwise.
  */
 extern bool
@@ -58,7 +61,8 @@ libpcap_write_packet(ws_cwstream* pfile,
                      time_t sec, uint32_t usec,
                      uint32_t caplen, uint32_t len,
                      const uint8_t *pd,
-                     uint64_t *bytes_written, int *err);
+                     uint64_t *bytes_written,
+                     int *err, const char **err_info);
 
 /* Writing pcapng files */
 
@@ -72,6 +76,7 @@ libpcap_write_packet(ws_cwstream* pfile,
  * @param block_total_length The length of the data.
  * @param bytes_written Pointer to store the number of bytes written.
  * @param err Pointer to store any error encountered during writing.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true if the block was successfully written, false otherwise.
  */
 extern bool
@@ -79,7 +84,8 @@ pcapng_write_block(ws_cwstream* pfile,
                    const uint8_t *data,
                    uint32_t block_total_length,
                    uint64_t *bytes_written,
-                   int *err);
+                   int *err,
+                   const char **err_info);
 
 /**
  * @brief Write a section header block (SHB)
@@ -100,7 +106,8 @@ pcapng_write_section_header_block(ws_cwstream* pfile,  /**< Write information */
                                                          */
                                   uint64_t section_length, /**< Length of section */
                                   uint64_t *bytes_written, /**< Number of written bytes */
-                                  int *err /**< Error type */
+                                  int *err,                /**< Error code */
+                                  const char **err_info    /**< Error info string */
                                   );
 
 /**
@@ -117,6 +124,11 @@ pcapng_write_section_header_block(ws_cwstream* pfile,  /**< Write information */
  * @param hardware The hardware description of the interface.
  * @param link_type The link type of the interface (e.g., Ethernet, Wi-Fi).
  * @param snap_len The snapshot length for packet capture.
+ * @param bytes_written Pointer to store the number of bytes written.
+ * @param if_speed The speed of the interface, in bits/sec.
+ * @param tsresol The time stamp resolution of the interface.
+ * @param err Pointer to store any error encountered during writing.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true if the IDB was successfully written, false otherwise.
  */
 extern bool
@@ -132,7 +144,8 @@ pcapng_write_interface_description_block(ws_cwstream* pfile,
                                          uint64_t *bytes_written,
                                          uint64_t if_speed,     /* IDB_IF_SPEED          8 */
                                          uint8_t tsresol,       /* IDB_TSRESOL           9 */
-                                         int *err);
+                                         int *err,
+                                         const char **err_info);
 
 /**
  * @brief Writes an Interface Statistics Block to a pcapng file.
@@ -146,6 +159,7 @@ pcapng_write_interface_description_block(ws_cwstream* pfile,
  * @param isb_ifrecv Number of packets received by the interface (ISB_IFRECV).
  * @param isb_ifdrop Number of packets dropped by the interface (ISB_IFDROP).
  * @param err Pointer to store any error code.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true if successful, false otherwise.
  */
 extern bool
@@ -157,7 +171,8 @@ pcapng_write_interface_statistics_block(ws_cwstream* pfile,
                                         uint64_t isb_endtime,   /* ISB_ENDTIME           3 */
                                         uint64_t isb_ifrecv,    /* ISB_IFRECV            4 */
                                         uint64_t isb_ifdrop,    /* ISB_IFDROP            5 */
-                                        int *err);
+                                        int *err,
+                                        const char **err_info);
 
 /**
  * @brief Writes an Enhanced Packet Block (EPB) to a pcapng file.
@@ -173,6 +188,8 @@ pcapng_write_interface_statistics_block(ws_cwstream* pfile,
  * @param pd Pointer to the captured data.
  * @param flags Flags for the packet.
  * @param bytes_written Pointer to store the number of bytes written.
+ * @param err Pointer to store any error code.
+ * @param err_info Pointer to a string that will be set to an error message if an error occurs.
  * @return true if successful, false otherwise.
  */
 extern bool
@@ -185,4 +202,5 @@ pcapng_write_enhanced_packet_block(ws_cwstream* pfile,
                                    const uint8_t *pd,
                                    uint32_t flags,
                                    uint64_t *bytes_written,
-                                   int *err);
+                                   int *err,
+                                   const char **err_info);

@@ -517,10 +517,20 @@ WSLUA_METHOD Dumper_flush(lua_State* L) {
      */
     Dumper d = checkDumper(L,1);
     int err;
+    char *err_info;
 
     if (!d) return 0;
 
-    if (!wtap_dump_flush(d, &err)) {
+    if (!wtap_dump_flush(d, &err, &err_info)) {
+        /*
+         * XXX - luaL_error() never returns, so we have to free
+         * any string pointed to by err_info *before* calling it.
+         *
+         * We should change this method to return nil on success
+         * and a constructed error message string on failure, and
+         * let the caller handle the error as they choose.
+         */
+        g_free(err_info);
         luaL_error(L,"error while dumping: %s",
                    wtap_strerror(err));
     }

@@ -99,6 +99,7 @@ static int setup_dumpfile(const char* fifo, ws_cwstream** fp)
 {
 	uint64_t bytes_written = 0;
 	int err;
+	const char *err_info;
 
 	if (!g_strcmp0(fifo, "-")) {
 		*fp = ws_cwstream_open_stdout(WS_FILE_UNCOMPRESSED, &err);
@@ -116,12 +117,12 @@ static int setup_dumpfile(const char* fifo, ws_cwstream** fp)
 		return EXIT_FAILURE;
 	}
 
-	if (!libpcap_write_file_header(*fp, 275, PCAP_SNAPLEN, false, &bytes_written, &err)) {
+	if (!libpcap_write_file_header(*fp, 275, PCAP_SNAPLEN, false, &bytes_written, &err, &err_info)) {
 		ws_warning("Can't write pcap file header");
 		return EXIT_FAILURE;
 	}
 
-        ws_cwstream_flush(*fp, &err);
+        ws_cwstream_flush(*fp, &err, &err_info);
 
 	return EXIT_SUCCESS;
 }
@@ -130,14 +131,15 @@ static int dump_packet(ws_cwstream* fp, const char* buf, const uint32_t buflen, 
 {
 	uint64_t bytes_written = 0;
 	int err;
+	const char *err_info;
 	int ret = EXIT_SUCCESS;
 
-	if (!libpcap_write_packet(fp, ts_usecs / 1000000, ts_usecs % 1000000, buflen, buflen, (const uint8_t*)buf, &bytes_written, &err)) {
+	if (!libpcap_write_packet(fp, ts_usecs / 1000000, ts_usecs % 1000000, buflen, buflen, (const uint8_t*)buf, &bytes_written, &err, &err_info)) {
 		ws_warning("Can't write packet");
 		ret = EXIT_FAILURE;
 	}
 
-	ws_cwstream_flush(fp, &err);
+	ws_cwstream_flush(fp, &err, &err_info);
 
 	return ret;
 }
@@ -473,7 +475,7 @@ err_out:
 free_out:
 	nl_socket_free(sock);
 close_out:
-	ws_cwstream_close(pcap_fp, NULL);
+	ws_cwstream_close(pcap_fp, NULL, NULL);
 }
 
 int main(int argc, char *argv[])

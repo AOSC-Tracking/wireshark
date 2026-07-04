@@ -963,7 +963,7 @@ pcap_read_sunatm_pseudoheader(FILE_T fh,
 
 static bool
 pcap_write_sunatm_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t atm_hdr[SUNATM_LEN];
 
@@ -1001,7 +1001,7 @@ pcap_write_sunatm_pseudoheader(wtap_dumper *wdh,
 	}
 	atm_hdr[SUNATM_VPI] = (uint8_t)pseudo_header->atm.vpi;
 	phtonu16(&atm_hdr[SUNATM_VCI], pseudo_header->atm.vci);
-	if (!wtap_dump_file_write(wdh, atm_hdr, sizeof(atm_hdr), err))
+	if (!wtap_dump_file_write(wdh, atm_hdr, sizeof(atm_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -1048,7 +1048,7 @@ pcap_read_irda_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_irda_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t irda_hdr[IRDA_SLL_LEN];
 
@@ -1058,7 +1058,7 @@ pcap_write_irda_pseudoheader(wtap_dumper *wdh,
 	memset(irda_hdr, 0, sizeof(irda_hdr));
 	phtonu16(&irda_hdr[IRDA_SLL_PKTTYPE_OFFSET], pseudo_header->irda.pkttype);
 	phtonu16(&irda_hdr[IRDA_SLL_PROTOCOL_OFFSET], 0x0017);
-	if (!wtap_dump_file_write(wdh, irda_hdr, sizeof(irda_hdr), err))
+	if (!wtap_dump_file_write(wdh, irda_hdr, sizeof(irda_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -1099,7 +1099,7 @@ pcap_read_mtp2_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_mtp2_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t mtp2_hdr[MTP2_HDR_LEN];
 
@@ -1111,7 +1111,7 @@ pcap_write_mtp2_pseudoheader(wtap_dumper *wdh,
 	mtp2_hdr[MTP2_ANNEX_A_USED_OFFSET] = pseudo_header->mtp2.annex_a_used;
 	phtonu16(&mtp2_hdr[MTP2_LINK_NUMBER_OFFSET],
 	    pseudo_header->mtp2.link_number);
-	if (!wtap_dump_file_write(wdh, mtp2_hdr, sizeof(mtp2_hdr), err))
+	if (!wtap_dump_file_write(wdh, mtp2_hdr, sizeof(mtp2_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -1164,7 +1164,7 @@ pcap_read_lapd_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_lapd_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t lapd_hdr[LAPD_SLL_LEN];
 
@@ -1176,7 +1176,7 @@ pcap_write_lapd_pseudoheader(wtap_dumper *wdh,
 	phtonu16(&lapd_hdr[LAPD_SLL_PROTOCOL_OFFSET], ETH_P_LAPD);
 	lapd_hdr[LAPD_SLL_ADDR_OFFSET + 0] =
 	    pseudo_header->lapd.we_network?0x01:0x00;
-	if (!wtap_dump_file_write(wdh, lapd_hdr, sizeof(lapd_hdr), err))
+	if (!wtap_dump_file_write(wdh, lapd_hdr, sizeof(lapd_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -1221,7 +1221,7 @@ pcap_read_sita_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_sita_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t sita_hdr[SITA_HDR_LEN];
 
@@ -1234,7 +1234,7 @@ pcap_write_sita_pseudoheader(wtap_dumper *wdh,
 	sita_hdr[SITA_ERRORS1_OFFSET] = pseudo_header->sita.sita_errors1;
 	sita_hdr[SITA_ERRORS2_OFFSET] = pseudo_header->sita.sita_errors2;
 	sita_hdr[SITA_PROTO_OFFSET]   = pseudo_header->sita.sita_proto;
-	if (!wtap_dump_file_write(wdh, sita_hdr, sizeof(sita_hdr), err))
+	if (!wtap_dump_file_write(wdh, sita_hdr, sizeof(sita_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -1275,14 +1275,14 @@ pcap_read_bt_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_bt_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint32_t direction;
 	struct pcap_bt_phdr bt_hdr;
 
 	direction = pseudo_header->p2p.sent ? LIBPCAP_BT_PHDR_SENT : LIBPCAP_BT_PHDR_RECV;
 	bt_hdr.direction = GUINT32_TO_BE(direction);
-	if (!wtap_dump_file_write(wdh, &bt_hdr, sizeof bt_hdr, err))
+	if (!wtap_dump_file_write(wdh, &bt_hdr, sizeof bt_hdr, err, err_info))
 		return false;
 	return true;
 }
@@ -1324,14 +1324,14 @@ pcap_read_bt_monitor_pseudoheader(FILE_T fh,
 
 static bool
 pcap_write_bt_monitor_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	struct pcap_bt_monitor_phdr bt_monitor_hdr;
 
 	bt_monitor_hdr.adapter_id = GUINT16_TO_BE(pseudo_header->btmon.adapter_id);
 	bt_monitor_hdr.opcode = GUINT16_TO_BE(pseudo_header->btmon.opcode);
 
-	if (!wtap_dump_file_write(wdh, &bt_monitor_hdr, sizeof bt_monitor_hdr, err))
+	if (!wtap_dump_file_write(wdh, &bt_monitor_hdr, sizeof bt_monitor_hdr, err, err_info))
 		return false;
 	return true;
 }
@@ -1365,13 +1365,13 @@ pcap_read_llcp_pseudoheader(FILE_T fh,
 
 static bool
 pcap_write_llcp_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t phdr[LLCP_HEADER_LEN];
 
 	phdr[LLCP_ADAPTER_OFFSET] = pseudo_header->llcp.adapter;
 	phdr[LLCP_FLAGS_OFFSET] = pseudo_header->llcp.flags;
-	if (!wtap_dump_file_write(wdh, &phdr, sizeof phdr, err))
+	if (!wtap_dump_file_write(wdh, &phdr, sizeof phdr, err, err_info))
 		return false;
 	return true;
 }
@@ -1412,13 +1412,13 @@ pcap_read_ppp_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_header,
 
 static bool
 pcap_write_ppp_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	struct pcap_ppp_phdr ppp_hdr;
 
 	/* Any non-zero value means "sent" */
 	ppp_hdr.direction = (pseudo_header->p2p.sent ? 1 : 0);
-	if (!wtap_dump_file_write(wdh, &ppp_hdr, sizeof ppp_hdr, err))
+	if (!wtap_dump_file_write(wdh, &ppp_hdr, sizeof ppp_hdr, err, err_info))
 		return false;
 	return true;
 }
@@ -1590,7 +1590,7 @@ pcap_read_erf_pseudoheader(FILE_T fh, wtap_rec *rec,
 
 static bool
 pcap_write_erf_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	uint8_t erf_hdr[sizeof(struct erf_phdr)];
 	uint8_t erf_subhdr[sizeof(union erf_subhdr)];
@@ -1616,7 +1616,7 @@ pcap_write_erf_pseudoheader(wtap_dumper *wdh,
 
 	phtonu16(&erf_hdr[12], pseudo_header->erf.phdr.lctr);
 	phtonu16(&erf_hdr[14], pseudo_header->erf.phdr.wlen);
-	if (!wtap_dump_file_write(wdh, erf_hdr,  sizeof(struct erf_phdr), err))
+	if (!wtap_dump_file_write(wdh, erf_hdr,  sizeof(struct erf_phdr), err, err_info))
 		return false;
 
 	/*
@@ -1633,7 +1633,7 @@ pcap_write_erf_pseudoheader(wtap_dumper *wdh,
 			/* Clear more extension headers bit if > 8 */
 			if(i == max-1)
 				erf_exhdr[0] = erf_exhdr[0] & 0x7F;
-			if (!wtap_dump_file_write(wdh, erf_exhdr, 8, err))
+			if (!wtap_dump_file_write(wdh, erf_exhdr, 8, err, err_info))
 				return false;
 			i++;
 		} while (type & 0x80 && i < max);
@@ -1652,13 +1652,13 @@ pcap_write_erf_pseudoheader(wtap_dumper *wdh,
 	case ERF_TYPE_COLOR_MC_HDLC_POS:
 		phtonu32(&erf_subhdr[0], pseudo_header->erf.subhdr.mc_hdr);
 		if (!wtap_dump_file_write(wdh, erf_subhdr,
-		    sizeof(struct erf_mc_hdr), err))
+		    sizeof(struct erf_mc_hdr), err, err_info))
 			return false;
 		break;
 	case ERF_TYPE_AAL2:
 		phtonu32(&erf_subhdr[0], pseudo_header->erf.subhdr.aal2_hdr);
 		if (!wtap_dump_file_write(wdh, erf_subhdr,
-		    sizeof(struct erf_aal2_hdr), err))
+		    sizeof(struct erf_aal2_hdr), err, err_info))
 			return false;
 		break;
 	case ERF_TYPE_ETH:
@@ -1667,7 +1667,7 @@ pcap_write_erf_pseudoheader(wtap_dumper *wdh,
 	case ERF_TYPE_COLOR_HASH_ETH:
 		memcpy(&erf_subhdr[0], &pseudo_header->erf.subhdr.eth_hdr, sizeof pseudo_header->erf.subhdr.eth_hdr);
 		if (!wtap_dump_file_write(wdh, erf_subhdr,
-		    sizeof(struct erf_eth_hdr), err))
+		    sizeof(struct erf_eth_hdr), err, err_info))
 			return false;
 		break;
 	default:
@@ -1713,7 +1713,7 @@ pcap_read_i2c_linux_pseudoheader(FILE_T fh, union wtap_pseudo_header *pseudo_hea
 
 static bool
 pcap_write_i2c_linux_pseudoheader(wtap_dumper *wdh,
-    const union wtap_pseudo_header *pseudo_header, int *err)
+    const union wtap_pseudo_header *pseudo_header, int *err, char **err_info)
 {
 	struct i2c_linux_file_hdr i2c_linux_hdr;
 
@@ -1724,7 +1724,7 @@ pcap_write_i2c_linux_pseudoheader(wtap_dumper *wdh,
 	i2c_linux_hdr.bus = pseudo_header->i2c.bus |
 			(pseudo_header->i2c.is_event ? 0x80 : 0x00);
 	phtonu32((uint8_t *)&i2c_linux_hdr.flags, pseudo_header->i2c.flags);
-	if (!wtap_dump_file_write(wdh, &i2c_linux_hdr, sizeof(i2c_linux_hdr), err))
+	if (!wtap_dump_file_write(wdh, &i2c_linux_hdr, sizeof(i2c_linux_hdr), err, err_info))
 		return false;
 	return true;
 }
@@ -2833,62 +2833,62 @@ pcap_get_phdr_size(int encap, const union wtap_pseudo_header *pseudo_header)
 
 bool
 pcap_write_phdr(wtap_dumper *wdh, int encap, const union wtap_pseudo_header *pseudo_header,
-    int *err)
+    int *err, char **err_info)
 {
 	switch (encap) {
 
 	case WTAP_ENCAP_ATM_PDUS:
-		if (!pcap_write_sunatm_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_sunatm_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_IRDA:
-		if (!pcap_write_irda_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_irda_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_MTP2_WITH_PHDR:
-		if (!pcap_write_mtp2_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_mtp2_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_LINUX_LAPD:
-		if (!pcap_write_lapd_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_lapd_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_SITA:
-		if (!pcap_write_sita_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_sita_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_BLUETOOTH_H4_WITH_PHDR:
-		if (!pcap_write_bt_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_bt_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_BLUETOOTH_LINUX_MONITOR:
-		if (!pcap_write_bt_monitor_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_bt_monitor_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_NFC_LLCP:
-		if (!pcap_write_llcp_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_llcp_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_PPP_WITH_PHDR:
-		if (!pcap_write_ppp_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_ppp_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_ERF:
-		if (!pcap_write_erf_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_erf_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 
 	case WTAP_ENCAP_I2C_LINUX:
-		if (!pcap_write_i2c_linux_pseudoheader(wdh, pseudo_header, err))
+		if (!pcap_write_i2c_linux_pseudoheader(wdh, pseudo_header, err, err_info))
 			return false;
 		break;
 	}

@@ -4190,7 +4190,7 @@ typedef struct write_options_t
 }
 write_options_t;
 
-static bool pcapng_write_option_eofopt(wtap_dumper *wdh, int *err)
+static bool pcapng_write_option_eofopt(wtap_dumper *wdh, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
@@ -4203,74 +4203,74 @@ static bool pcapng_write_option_eofopt(wtap_dumper *wdh, int *err)
      */
     option_hdr.type = OPT_EOFOPT;
     option_hdr.value_length = 0;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
     return true;
 }
 
-static bool pcapng_write_uint8_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_uint8_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)1;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->uint8val, 1, err))
+    if (!wtap_dump_file_write(wdh, &optval->uint8val, 1, err, err_info))
         return false;
 
-    if (!pcapng_write_padding(wdh, 3, err))
+    if (!pcapng_write_padding(wdh, 3, err, err_info))
         return false;
 
     return true;
 }
 
-static bool pcapng_write_uint32_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_uint32_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)4;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->uint32val, 4, err))
+    if (!wtap_dump_file_write(wdh, &optval->uint32val, 4, err, err_info))
         return false;
 
     return true;
 }
 
-static bool pcapng_write_uint64_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_uint64_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)8;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->uint64val, 8, err))
+    if (!wtap_dump_file_write(wdh, &optval->uint64val, 8, err, err_info))
         return false;
 
     return true;
 }
 
-static bool pcapng_write_timestamp_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_timestamp_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
     uint32_t high, low;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)8;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
     high = (uint32_t)(optval->uint64val >> 32);
     low = (uint32_t)(optval->uint64val >> 0);
-    if (!wtap_dump_file_write(wdh, &high, 4, err))
+    if (!wtap_dump_file_write(wdh, &high, 4, err, err_info))
         return false;
-    if (!wtap_dump_file_write(wdh, &low, 4, err))
+    if (!wtap_dump_file_write(wdh, &low, 4, err, err_info))
         return false;
 
     return true;
@@ -4329,18 +4329,18 @@ static bool pcapng_write_string_option(wtap_dumper *wdh,
                                      byte_order);
         return true;
     }
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, optval->stringval, size, err))
+    if (!wtap_dump_file_write(wdh, optval->stringval, size, err, err_info))
         return false;
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
 #if 0
-static bool pcapng_write_bytes_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_bytes_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
     size_t size = g_bytes_get_size(optval->byteval);
@@ -4360,48 +4360,48 @@ static bool pcapng_write_bytes_option(wtap_dumper *wdh, unsigned option_id, wtap
     /* Bytes options don't consider pad bytes part of the length */
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)size;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, optval->stringval, size, err))
+    if (!wtap_dump_file_write(wdh, optval->stringval, size, err, err_info))
         return false;
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
-static bool pcapng_write_ipv4_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_ipv4_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)4;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->ipv4val, 1, err))
+    if (!wtap_dump_file_write(wdh, &optval->ipv4val, 1, err, err_info))
         return false;
 
     return true;
 }
 
-static bool pcapng_write_ipv6_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_ipv6_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     struct pcapng_option_header option_hdr;
 
     option_hdr.type         = (uint16_t)option_id;
     option_hdr.value_length = (uint16_t)IPv6_ADDR_SIZE;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &optval->ipv6val.bytes, IPv6_ADDR_SIZE, err))
+    if (!wtap_dump_file_write(wdh, &optval->ipv6val.bytes, IPv6_ADDR_SIZE, err, err_info))
         return false;
 
     return true;
 }
 #endif
 
-static bool pcapng_write_if_filter_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_if_filter_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     if_filter_opt_t* filter = &optval->if_filterval;
     uint32_t size;
@@ -4448,23 +4448,23 @@ static bool pcapng_write_if_filter_option(wtap_dumper *wdh, unsigned option_id, 
 
     option_hdr.type         = option_id;
     option_hdr.value_length = size;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
     /* Write the filter type */
-    if (!wtap_dump_file_write(wdh, &filter_type, 1, err))
+    if (!wtap_dump_file_write(wdh, &filter_type, 1, err, err_info))
         return false;
 
     switch (filter->type) {
 
     case if_filter_pcap:
         /* Write the filter string */
-        if (!wtap_dump_file_write(wdh, filter->data.filter_str, filter_data_len, err))
+        if (!wtap_dump_file_write(wdh, filter->data.filter_str, filter_data_len, err, err_info))
             return false;
         break;
 
     case if_filter_bpf:
-        if (!wtap_dump_file_write(wdh, filter->data.bpf_prog.bpf_prog, filter_data_len, err))
+        if (!wtap_dump_file_write(wdh, filter->data.bpf_prog.bpf_prog, filter_data_len, err, err_info))
             return false;
         break;
 
@@ -4474,7 +4474,7 @@ static bool pcapng_write_if_filter_option(wtap_dumper *wdh, unsigned option_id, 
     }
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
 static bool pcapng_write_custom_string_option(wtap_dumper *wdh,
@@ -4538,19 +4538,19 @@ static bool pcapng_write_custom_string_option(wtap_dumper *wdh,
                                      byte_order);
         return true;
     }
-    if (!wtap_dump_file_write(wdh, &option_hdr, sizeof(struct pcapng_option_header), err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, sizeof(struct pcapng_option_header), err, err_info))
         return false;
-    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err))
+    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err, err_info))
         return false;
 
     /* write custom data */
-    if (!wtap_dump_file_write(wdh, optval->custom_stringval.string, stringlen, err)) {
+    if (!wtap_dump_file_write(wdh, optval->custom_stringval.string, stringlen, err, err_info)) {
         return false;
     }
     ws_debug("Wrote custom option: type %u, length %u", option_hdr.type, option_hdr.value_length);
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
 static bool pcapng_write_custom_binary_option(wtap_dumper *wdh,
@@ -4611,22 +4611,22 @@ static bool pcapng_write_custom_binary_option(wtap_dumper *wdh,
                                      byte_order);
         return true;
     }
-    if (!wtap_dump_file_write(wdh, &option_hdr, sizeof(struct pcapng_option_header), err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, sizeof(struct pcapng_option_header), err, err_info))
         return false;
-    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err))
+    if (!wtap_dump_file_write(wdh, &pen, sizeof(uint32_t), err, err_info))
         return false;
 
     /* write custom data */
-    if (!wtap_dump_file_write(wdh, optval->custom_binaryval.data.custom_data, optval->custom_binaryval.data.custom_data_len, err)) {
+    if (!wtap_dump_file_write(wdh, optval->custom_binaryval.data.custom_data, optval->custom_binaryval.data.custom_data_len, err, err_info)) {
         return false;
     }
     ws_debug("Wrote custom option: type %u, length %u", option_hdr.type, option_hdr.value_length);
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
-static bool pcapng_write_packet_verdict_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_packet_verdict_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     packet_verdict_opt_t* verdict = &optval->packet_verdictval;
     struct pcapng_option_header option_hdr;
@@ -4649,45 +4649,45 @@ static bool pcapng_write_packet_verdict_option(wtap_dumper *wdh, unsigned option
         }
         option_hdr.type         = option_id;
         option_hdr.value_length = (uint16_t)size;
-        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
             return false;
 
         type = packet_verdict_hardware;
-        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err))
+        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err, err_info))
             return false;
 
         if (!wtap_dump_file_write(wdh, verdict->data.verdict_bytes->data,
-                                  verdict->data.verdict_bytes->len, err))
+                                  verdict->data.verdict_bytes->len, err, err_info))
             return false;
         break;
 
     case packet_verdict_linux_ebpf_tc:
         option_hdr.type         = option_id;
         option_hdr.value_length = (uint16_t)size;
-        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
             return false;
 
         type = packet_verdict_linux_ebpf_tc;
-        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err))
+        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err, err_info))
             return false;
 
         if (!wtap_dump_file_write(wdh, &verdict->data.verdict_linux_ebpf_tc,
-                                  sizeof(uint64_t), err))
+                                  sizeof(uint64_t), err, err_info))
             return false;
         break;
 
     case packet_verdict_linux_ebpf_xdp:
         option_hdr.type         = option_id;
         option_hdr.value_length = (uint16_t)size;
-        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+        if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
             return false;
 
         type = packet_verdict_linux_ebpf_xdp;
-        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err))
+        if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err, err_info))
             return false;
 
         if (!wtap_dump_file_write(wdh, &verdict->data.verdict_linux_ebpf_xdp,
-                                  sizeof(uint64_t), err))
+                                  sizeof(uint64_t), err, err_info))
             return false;
         break;
 
@@ -4697,10 +4697,10 @@ static bool pcapng_write_packet_verdict_option(wtap_dumper *wdh, unsigned option
     }
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
-static bool pcapng_write_packet_hash_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err)
+static bool pcapng_write_packet_hash_option(wtap_dumper *wdh, unsigned option_id, wtap_optval_t *optval, int *err, char **err_info)
 {
     packet_hash_opt_t* hash = &optval->packet_hash;
     struct pcapng_option_header option_hdr;
@@ -4736,18 +4736,18 @@ static bool pcapng_write_packet_hash_option(wtap_dumper *wdh, unsigned option_id
     option_hdr.type         = option_id;
     /* Include type byte */
     option_hdr.value_length = (uint16_t)size;
-    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err))
+    if (!wtap_dump_file_write(wdh, &option_hdr, 4, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err))
+    if (!wtap_dump_file_write(wdh, &type, sizeof(uint8_t), err, err_info))
         return false;
 
     if (!wtap_dump_file_write(wdh, hash->hash_bytes->data, size - 1,
-                              err))
+                              err, err_info))
         return false;
 
     /* write padding (if any) */
-    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err);
+    return pcapng_write_padding(wdh, WS_PADDING_TO_4(size), err, err_info);
 }
 
 static bool write_block_option(wtap_block_t block,
@@ -4822,7 +4822,7 @@ pcapng_write_options(wtap_dumper *wdh, pcapng_opt_byte_order_e byte_order,
         return false;
 
     /* Write end of options */
-    return pcapng_write_option_eofopt(wdh, err);
+    return pcapng_write_option_eofopt(wdh, err, err_info);
 }
 
 static bool write_wtap_shb_option(wtap_dumper *wdh, wtap_block_t block _U_,
@@ -4876,7 +4876,7 @@ pcapng_write_section_header_block(wtap_dumper *wdh, int *err, char **err_info)
 
     /* write block header */
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_SHB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
@@ -4890,7 +4890,7 @@ pcapng_write_section_header_block(wtap_dumper *wdh, int *err, char **err_info)
         shb.section_length = -1;
     }
 
-    if (!wtap_dump_file_write(wdh, &shb, sizeof shb, err))
+    if (!wtap_dump_file_write(wdh, &shb, sizeof shb, err, err_info))
         return false;
 
     if (wdh_shb) {
@@ -4904,7 +4904,7 @@ pcapng_write_section_header_block(wtap_dumper *wdh, int *err, char **err_info)
     }
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 /* options defined in Section 2.5 (Options)
@@ -4996,36 +4996,36 @@ static bool write_wtap_epb_option(wtap_dumper *wdh, wtap_block_t block _U_,
                                   unsigned option_id,
                                   wtap_opttype_e option_type _U_,
                                   wtap_optval_t *optval,
-                                  int *err, char **err_info _U_)
+                                  int *err, char **err_info)
 {
     switch(option_id)
     {
     case OPT_PKT_FLAGS:
-        if (!pcapng_write_uint32_option(wdh, OPT_PKT_FLAGS, optval, err))
+        if (!pcapng_write_uint32_option(wdh, OPT_PKT_FLAGS, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_HASH:
-        if (!pcapng_write_packet_hash_option(wdh, OPT_PKT_HASH, optval, err))
+        if (!pcapng_write_packet_hash_option(wdh, OPT_PKT_HASH, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_DROPCOUNT:
-        if (!pcapng_write_uint64_option(wdh, OPT_PKT_DROPCOUNT, optval, err))
+        if (!pcapng_write_uint64_option(wdh, OPT_PKT_DROPCOUNT, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_PACKETID:
-        if (!pcapng_write_uint64_option(wdh, OPT_PKT_PACKETID, optval, err))
+        if (!pcapng_write_uint64_option(wdh, OPT_PKT_PACKETID, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_QUEUE:
-        if (!pcapng_write_uint32_option(wdh, OPT_PKT_QUEUE, optval, err))
+        if (!pcapng_write_uint32_option(wdh, OPT_PKT_QUEUE, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_VERDICT:
-        if (!pcapng_write_packet_verdict_option(wdh, OPT_PKT_VERDICT, optval, err))
+        if (!pcapng_write_packet_verdict_option(wdh, OPT_PKT_VERDICT, optval, err, err_info))
             return false;
         break;
     case OPT_PKT_PROCIDTHRDID:
-        if (!pcapng_write_uint64_option(wdh, OPT_PKT_PROCIDTHRDID, optval, err))
+        if (!pcapng_write_uint64_option(wdh, OPT_PKT_PROCIDTHRDID, optval, err, err_info))
             return false;
         break;
     default: {
@@ -5041,7 +5041,7 @@ static bool write_wtap_epb_option(wtap_dumper *wdh, wtap_block_t block _U_,
 
 static bool
 pcapng_write_simple_packet_block(wtap_dumper* wdh, const wtap_rec* rec,
-                                 int* err, char** err_info _U_)
+                                 int* err, char** err_info)
 {
     const union wtap_pseudo_header* pseudo_header = &rec->rec_header.packet_header.pseudo_header;
     uint32_t block_content_length;
@@ -5061,30 +5061,30 @@ pcapng_write_simple_packet_block(wtap_dumper* wdh, const wtap_rec* rec,
     /* write (simple) packet block header */
     block_content_length = (uint32_t)sizeof(spb) + phdr_len + rec->rec_header.packet_header.caplen + pad_len;
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_SPB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
     spb.packet_len = rec->rec_header.packet_header.len + phdr_len;
 
-    if (!wtap_dump_file_write(wdh, &spb, sizeof spb, err))
+    if (!wtap_dump_file_write(wdh, &spb, sizeof spb, err, err_info))
         return false;
 
     /* write pseudo header */
-    if (!pcap_write_phdr(wdh, rec->rec_header.packet_header.pkt_encap, pseudo_header, err)) {
+    if (!pcap_write_phdr(wdh, rec->rec_header.packet_header.pkt_encap, pseudo_header, err, err_info)) {
         return false;
     }
 
     /* write packet data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
         return false;
 
     /* write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static bool
@@ -5182,7 +5182,7 @@ pcapng_write_enhanced_packet_block(wtap_dumper *wdh, const wtap_rec *rec,
     /* write (enhanced) packet block header */
     block_content_length = (uint32_t)sizeof(epb) + phdr_len + rec->rec_header.packet_header.caplen + pad_len + options_size;
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_EPB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
@@ -5202,20 +5202,20 @@ pcapng_write_enhanced_packet_block(wtap_dumper *wdh, const wtap_rec *rec,
     epb.captured_len        = rec->rec_header.packet_header.caplen + phdr_len;
     epb.packet_len          = rec->rec_header.packet_header.len + phdr_len;
 
-    if (!wtap_dump_file_write(wdh, &epb, sizeof epb, err))
+    if (!wtap_dump_file_write(wdh, &epb, sizeof epb, err, err_info))
         return false;
 
     /* write pseudo header */
-    if (!pcap_write_phdr(wdh, rec->rec_header.packet_header.pkt_encap, pseudo_header, err)) {
+    if (!pcap_write_phdr(wdh, rec->rec_header.packet_header.pkt_encap, pseudo_header, err, err_info)) {
         return false;
     }
 
     /* write packet data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
         return false;
 
     /* write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* Write options, if we have any */
@@ -5227,12 +5227,12 @@ pcapng_write_enhanced_packet_block(wtap_dumper *wdh, const wtap_rec *rec,
     }
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static bool
 pcapng_write_systemd_journal_export_block(wtap_dumper *wdh, const wtap_rec *rec,
-                                          int *err, char **err_info _U_)
+                                          int *err, char **err_info)
 {
     uint32_t block_content_length;
     uint32_t pad_len;
@@ -5251,24 +5251,24 @@ pcapng_write_systemd_journal_export_block(wtap_dumper *wdh, const wtap_rec *rec,
              rec->rec_header.systemd_journal_export_header.record_len,
              block_content_length);
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_SYSTEMD_JOURNAL_EXPORT,
-                                   block_content_length, err))
+                                   block_content_length, err, err_info))
         return false;
 
     /* write entry data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.systemd_journal_export_header.record_len, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.systemd_journal_export_header.record_len, err, err_info))
         return false;
 
     /* write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static bool
 pcapng_write_custom_block_copy(wtap_dumper *wdh, const wtap_rec *rec,
-                               int *err, char **err_info _U_)
+                               int *err, char **err_info)
 {
     pcapng_custom_block_enterprise_handler_t const *pen_handler;
     uint32_t block_content_length;
@@ -5302,27 +5302,27 @@ pcapng_write_custom_block_copy(wtap_dumper *wdh, const wtap_rec *rec,
                  (uint32_t)sizeof(cb) + rec->rec_header.custom_block_header.length,
                  block_content_length, rec->rec_header.custom_block_header.pen);
         if (!pcapng_write_block_header(wdh, BLOCK_TYPE_CB_COPY,
-                                       block_content_length, err))
+                                       block_content_length, err, err_info))
             return false;
 
         /* write custom block header */
         cb.pen = rec->rec_header.custom_block_header.pen;
-        if (!wtap_dump_file_write(wdh, &cb, sizeof cb, err)) {
+        if (!wtap_dump_file_write(wdh, &cb, sizeof cb, err, err_info)) {
             return false;
         }
         ws_debug("wrote PEN = %u", cb.pen);
 
         /* write custom data */
-        if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.custom_block_header.length, err)) {
+        if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.custom_block_header.length, err, err_info)) {
             return false;
         }
 
         /* write padding (if any) */
-        if (!pcapng_write_padding(wdh, pad_len, err))
+        if (!pcapng_write_padding(wdh, pad_len, err, err_info))
             return false;
 
         /* write block footer */
-        return pcapng_write_block_footer(wdh, block_content_length, err);
+        return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
     }
     return true;
 }
@@ -5336,7 +5336,7 @@ pcapng_write_custom_block_no_copy(wtap_dumper *wdh _U_, const wtap_rec *rec _U_,
 }
 
 static bool
-pcapng_write_decryption_secrets_block(wtap_dumper *wdh, wtap_block_t sdata, int *err)
+pcapng_write_decryption_secrets_block(wtap_dumper *wdh, wtap_block_t sdata, int *err, char **err_info)
 {
     uint32_t block_content_length;
     pcapng_decryption_secrets_block_t dsb;
@@ -5348,28 +5348,28 @@ pcapng_write_decryption_secrets_block(wtap_dumper *wdh, wtap_block_t sdata, int 
     /* write block header */
     block_content_length = (uint32_t)sizeof(dsb) + mand_data->secrets_len + pad_len;
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_DSB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
     dsb.secrets_type = mand_data->secrets_type;
     dsb.secrets_len = mand_data->secrets_len;
-    if (!wtap_dump_file_write(wdh, &dsb, sizeof dsb, err))
+    if (!wtap_dump_file_write(wdh, &dsb, sizeof dsb, err, err_info))
         return false;
 
-    if (!wtap_dump_file_write(wdh, mand_data->secrets_data, mand_data->secrets_len, err))
+    if (!wtap_dump_file_write(wdh, mand_data->secrets_data, mand_data->secrets_len, err, err_info))
         return false;
 
     /* write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static bool
-pcapng_write_meta_event_block(wtap_dumper *wdh, wtap_block_t mev_data, int *err)
+pcapng_write_meta_event_block(wtap_dumper *wdh, wtap_block_t mev_data, int *err, char **err_info)
 {
     uint32_t block_content_length;
     wtapng_meta_event_mandatory_t *mand_data = (wtapng_meta_event_mandatory_t *)wtap_block_get_mandatory_data(mev_data);
@@ -5380,20 +5380,20 @@ pcapng_write_meta_event_block(wtap_dumper *wdh, wtap_block_t mev_data, int *err)
     /* write block header */
     block_content_length = mand_data->mev_data_len + pad_len;
     if (!pcapng_write_block_header(wdh, mand_data->mev_block_type,
-                                   block_content_length, err))
+                                   block_content_length, err, err_info))
         return false;
     ws_debug("Sysdig mev len %u", block_content_length);
 
     /* write block fixed content */
-    if (!wtap_dump_file_write(wdh, mand_data->mev_data, mand_data->mev_data_len, err))
+    if (!wtap_dump_file_write(wdh, mand_data->mev_data, mand_data->mev_data_len, err, err_info))
         return false;
 
     /* write padding (if any) */
-    if (!pcapng_write_padding(wdh, pad_len, err))
+    if (!pcapng_write_padding(wdh, pad_len, err, err_info))
         return false;
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 /*
@@ -5573,7 +5573,7 @@ put_nrb_options(wtap_dumper *wdh _U_, wtap_block_t nrb, uint8_t *opt_ptr)
 }
 
 static bool
-pcapng_write_name_resolution_block(wtap_dumper *wdh, wtap_block_t sdata, int *err)
+pcapng_write_name_resolution_block(wtap_dumper *wdh, wtap_block_t sdata, int *err, char **err_info)
 {
     pcapng_block_header_t bh;
     pcapng_name_resolution_block_t nrb;
@@ -5690,7 +5690,7 @@ pcapng_write_name_resolution_block(wtap_dumper *wdh, wtap_block_t sdata, int *er
                 ws_debug("Write bh.block_total_length bytes %d, block_off %u",
                          bh.block_total_length, block_off);
 
-                if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err)) {
+                if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err, err_info)) {
                     g_free(block_data);
                     return false;
                 }
@@ -5766,7 +5766,7 @@ pcapng_write_name_resolution_block(wtap_dumper *wdh, wtap_block_t sdata, int *er
                 ws_debug("write bh.block_total_length bytes %d, block_off %u",
                          bh.block_total_length, block_off);
 
-                if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err)) {
+                if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err, err_info)) {
                     g_free(block_data);
                     return false;
                 }
@@ -5814,7 +5814,7 @@ pcapng_write_name_resolution_block(wtap_dumper *wdh, wtap_block_t sdata, int *er
     ws_debug("Write bh.block_total_length bytes %d, block_off %u",
              bh.block_total_length, block_off);
 
-    if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err)) {
+    if (!wtap_dump_file_write(wdh, block_data, bh.block_total_length, err, err_info)) {
         g_free(block_data);
         return false;
     }
@@ -5853,13 +5853,13 @@ static bool write_wtap_isb_option(wtap_dumper *wdh, wtap_block_t block _U_,
                                   unsigned option_id,
                                   wtap_opttype_e option_type _U_,
                                   wtap_optval_t *optval,
-                                  int *err, char **err_info _U_)
+                                  int *err, char **err_info)
 {
     switch(option_id)
     {
     case OPT_ISB_STARTTIME:
     case OPT_ISB_ENDTIME:
-        if (!pcapng_write_timestamp_option(wdh, option_id, optval, err))
+        if (!pcapng_write_timestamp_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     case OPT_ISB_IFRECV:
@@ -5867,7 +5867,7 @@ static bool write_wtap_isb_option(wtap_dumper *wdh, wtap_block_t block _U_,
     case OPT_ISB_FILTERACCEPT:
     case OPT_ISB_OSDROP:
     case OPT_ISB_USRDELIV:
-        if (!pcapng_write_uint64_option(wdh, option_id, optval, err))
+        if (!pcapng_write_uint64_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     default:
@@ -5895,7 +5895,7 @@ pcapng_write_interface_statistics_block(wtap_dumper *wdh,
     /* write block header */
     block_content_length = (uint32_t)sizeof(isb) + options_size;
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_ISB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
@@ -5903,7 +5903,7 @@ pcapng_write_interface_statistics_block(wtap_dumper *wdh,
     isb.timestamp_high              = mand_data->ts_high;
     isb.timestamp_low               = mand_data->ts_low;
 
-    if (!wtap_dump_file_write(wdh, &isb, sizeof isb, err))
+    if (!wtap_dump_file_write(wdh, &isb, sizeof isb, err, err_info))
         return false;
 
     /* Write options */
@@ -5915,7 +5915,7 @@ pcapng_write_interface_statistics_block(wtap_dumper *wdh,
     }
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static uint32_t compute_idb_option_size(wtap_block_t block _U_, unsigned option_id, wtap_opttype_e option_type _U_, wtap_optval_t *optval)
@@ -5970,23 +5970,23 @@ static bool write_wtap_idb_option(wtap_dumper *wdh, wtap_block_t block _U_,
             return false;
         break;
     case OPT_IDB_SPEED:
-        if (!pcapng_write_uint64_option(wdh, option_id, optval, err))
+        if (!pcapng_write_uint64_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     case OPT_IDB_TSRESOL:
-        if (!pcapng_write_uint8_option(wdh, option_id, optval, err))
+        if (!pcapng_write_uint8_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     case OPT_IDB_FILTER:
-        if (!pcapng_write_if_filter_option(wdh, option_id, optval, err))
+        if (!pcapng_write_if_filter_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     case OPT_IDB_FCSLEN:
-        if (!pcapng_write_uint8_option(wdh, option_id, optval, err))
+        if (!pcapng_write_uint8_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
     case OPT_IDB_TSOFFSET:
-        if (!pcapng_write_uint64_option(wdh, option_id, optval, err))
+        if (!pcapng_write_uint64_option(wdh, option_id, optval, err, err_info))
             return false;
         break;
         break;
@@ -6026,7 +6026,7 @@ pcapng_write_if_descr_block(wtap_dumper *wdh, wtap_block_t int_data,
     /* write block header */
     block_content_length = (uint32_t)sizeof(idb) + options_size;
     if (!pcapng_write_block_header(wdh, BLOCK_TYPE_IDB, block_content_length,
-                                   err))
+                                   err, err_info))
         return false;
 
     /* write block fixed content */
@@ -6034,7 +6034,7 @@ pcapng_write_if_descr_block(wtap_dumper *wdh, wtap_block_t int_data,
     idb.reserved    = 0;
     idb.snaplen     = mand_data->snap_len;
 
-    if (!wtap_dump_file_write(wdh, &idb, sizeof idb, err))
+    if (!wtap_dump_file_write(wdh, &idb, sizeof idb, err, err_info))
         return false;
 
     if (options_size != 0) {
@@ -6046,7 +6046,7 @@ pcapng_write_if_descr_block(wtap_dumper *wdh, wtap_block_t int_data,
     }
 
     /* write block footer */
-    return pcapng_write_block_footer(wdh, block_content_length, err);
+    return pcapng_write_block_footer(wdh, block_content_length, err, err_info);
 }
 
 static bool pcapng_add_idb(wtap_dumper *wdh, wtap_block_t idb,
@@ -6058,7 +6058,7 @@ static bool pcapng_add_idb(wtap_dumper *wdh, wtap_block_t idb,
     return pcapng_write_if_descr_block(wdh, idb, err, err_info);
 }
 
-static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
+static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err, char **err_info)
 {
 
     /* Write (optional) Decryption Secrets Blocks that were collected while
@@ -6067,7 +6067,7 @@ static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
         for (unsigned i = wdh->dsbs_growing_written; i < wdh->dsbs_growing->len; i++) {
             ws_debug("writing DSB %u", i);
             wtap_block_t dsb = g_array_index(wdh->dsbs_growing, wtap_block_t, i);
-            if (!pcapng_write_decryption_secrets_block(wdh, dsb, err)) {
+            if (!pcapng_write_decryption_secrets_block(wdh, dsb, err, err_info)) {
                 return false;
             }
             ++wdh->dsbs_growing_written;
@@ -6080,7 +6080,7 @@ static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
         for (unsigned i = wdh->mevs_growing_written; i < wdh->mevs_growing->len; i++) {
             ws_debug("writing Sysdig mev %u", i);
             wtap_block_t mev = g_array_index(wdh->mevs_growing, wtap_block_t, i);
-            if (!pcapng_write_meta_event_block(wdh, mev, err)) {
+            if (!pcapng_write_meta_event_block(wdh, mev, err, err_info)) {
                 return false;
             }
             ++wdh->mevs_growing_written;
@@ -6111,7 +6111,7 @@ static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
         mand_data->ipv4_addr_list = wdh->addrinfo_lists->ipv4_addr_list;
         mand_data->ipv6_addr_list = wdh->addrinfo_lists->ipv6_addr_list;
 
-        if (!pcapng_write_name_resolution_block(wdh, nrb, err)) {
+        if (!pcapng_write_name_resolution_block(wdh, nrb, err, err_info)) {
             return false;
         }
         mand_data->ipv4_addr_list = NULL;
@@ -6140,7 +6140,7 @@ static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
     if (wdh->nrbs_growing) {
         for (unsigned i = wdh->nrbs_growing_written; i < wdh->nrbs_growing->len; i++) {
             wtap_block_t nrb = g_array_index(wdh->nrbs_growing, wtap_block_t, i);
-            if (!pcapng_write_name_resolution_block(wdh, nrb, err)) {
+            if (!pcapng_write_name_resolution_block(wdh, nrb, err, err_info)) {
                 return false;
             }
             ++wdh->nrbs_growing_written;
@@ -6155,7 +6155,7 @@ static bool pcapng_write_internal_blocks(wtap_dumper *wdh, int *err)
         for (unsigned i = wdh->dpibs_growing_written; i < wdh->dpibs_growing->len; i++) {
 
             wtap_block_t dpib = g_array_index(wdh->dpibs_growing, wtap_block_t, i);
-            if (!pcapng_write_legacy_darwin_process_event_block(wdh, dpib, err)) {
+            if (!pcapng_write_legacy_darwin_process_event_block(wdh, dpib, err, err_info)) {
                 return false;
             }
             ++wdh->dpibs_growing_written;
@@ -6171,7 +6171,7 @@ static bool pcapng_dump(wtap_dumper *wdh, const wtap_rec *rec,
     uint32_t block_type;
     pcapng_block_type_information_t* handler;
 
-    if (!pcapng_write_internal_blocks(wdh, err)) {
+    if (!pcapng_write_internal_blocks(wdh, err, err_info)) {
         return false;
     }
 
@@ -6261,7 +6261,7 @@ static bool pcapng_dump(wtap_dumper *wdh, const wtap_rec *rec,
  */
 bool
 pcapng_write_block_header(wtap_dumper *wdh, uint32_t block_type,
-                          uint32_t block_content_length, int *err)
+                          uint32_t block_content_length, int *err, char **err_info)
 {
     pcapng_block_header_t bh;
 
@@ -6273,7 +6273,7 @@ pcapng_write_block_header(wtap_dumper *wdh, uint32_t block_type,
      */
     bh.block_total_length = (uint32_t)sizeof(pcapng_block_header_t) + block_content_length + 4;
     ws_debug("Total len %u", bh.block_total_length);
-    return wtap_dump_file_write(wdh, &bh, sizeof bh, err);
+    return wtap_dump_file_write(wdh, &bh, sizeof bh, err, err_info);
 }
 
 /*
@@ -6281,12 +6281,12 @@ pcapng_write_block_header(wtap_dumper *wdh, uint32_t block_type,
  */
 bool
 pcapng_write_block_footer(wtap_dumper *wdh, uint32_t block_content_length,
-                          int *err)
+                          int *err, char **err_info)
 {
     uint32_t bf;
 
     bf = (uint32_t)sizeof(pcapng_block_header_t) + block_content_length + 4;
-    return wtap_dump_file_write(wdh, &bf, sizeof bf, err);
+    return wtap_dump_file_write(wdh, &bf, sizeof bf, err, err_info);
 }
 
 /* Finish writing to a dump file.
@@ -6296,7 +6296,7 @@ static bool pcapng_dump_finish(wtap_dumper *wdh, int *err, char **err_info)
     unsigned i, j;
 
     /* Flush any hostname resolution or decryption secrets info we may have */
-    if (!pcapng_write_internal_blocks(wdh, err)) {
+    if (!pcapng_write_internal_blocks(wdh, err, err_info)) {
         return false;
     }
 
@@ -6366,7 +6366,7 @@ pcapng_dump_open(wtap_dumper *wdh, int *err, char **err_info)
     if (wdh->dsbs_initial) {
         for (i = 0; i < wdh->dsbs_initial->len; i++) {
             wtap_block_t dsb = g_array_index(wdh->dsbs_initial, wtap_block_t, i);
-            if (!pcapng_write_decryption_secrets_block(wdh, dsb, err)) {
+            if (!pcapng_write_decryption_secrets_block(wdh, dsb, err, err_info)) {
                 return false;
             }
         }

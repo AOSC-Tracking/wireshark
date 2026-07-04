@@ -1510,11 +1510,11 @@ static int libpcap_dump_can_write_encap(int encap)
 }
 
 static bool libpcap_dump_write_file_header(wtap_dumper *wdh, uint32_t magic,
-    int *err)
+    int *err, char **err_info)
 {
 	struct pcap_hdr file_hdr;
 
-	if (!wtap_dump_file_write(wdh, &magic, sizeof magic, err))
+	if (!wtap_dump_file_write(wdh, &magic, sizeof magic, err, err_info))
 		return false;
 
 	/* current "libpcap" format is 2.4 */
@@ -1537,7 +1537,7 @@ static bool libpcap_dump_write_file_header(wtap_dumper *wdh, uint32_t magic,
 	file_hdr.snaplen = (wdh->snaplen != 0) ? (unsigned)wdh->snaplen :
 						 wtap_max_snaplen_for_encap(wdh->file_encap);
 	file_hdr.network = wtap_wtap_encap_to_pcap_encap(wdh->file_encap);
-	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err))
+	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err, err_info))
 		return false;
 
 	return true;
@@ -1547,68 +1547,68 @@ static bool libpcap_dump_write_file_header(wtap_dumper *wdh, uint32_t magic,
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap(wtap_dumper *wdh, int *err, char **err_info _U_)
+libpcap_dump_open_pcap(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err, err_info);
 }
 
 /* Like classic pcap, but with nanosecond resolution.
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap_nsec(wtap_dumper *wdh, int *err, char **err_info _U_)
+libpcap_dump_open_pcap_nsec(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a nanosecond-resolution libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap_nsec;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_NSEC_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_NSEC_MAGIC,
+	    err, err_info);
 }
 
 /* Modified, but with the old magic, sigh.
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap_ss990417(wtap_dumper *wdh, int *err,
-    char **err_info _U_)
+libpcap_dump_open_pcap_ss990417(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a modified-by-patch-SS990417 libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap_ss990417;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err, err_info);
 }
 
 /* New magic, extra crap.
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap_ss990915(wtap_dumper *wdh, int *err,
-    char **err_info _U_)
+libpcap_dump_open_pcap_ss990915(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a modified-by-patch-SS990915 libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap_ss990915;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_MODIFIED_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_MODIFIED_MAGIC,
+	    err, err_info);
 }
 
 /* Same magic as SS990915, *different* extra crap, sigh.
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap_ss991029(wtap_dumper *wdh, int *err,
-    char **err_info _U_)
+libpcap_dump_open_pcap_ss991029(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a modified-by-patch-SS991029 libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap_ss991029;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_MODIFIED_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_MODIFIED_MAGIC,
+	    err, err_info);
 }
 
 static void libpcap_close(wtap *wth)
@@ -1633,13 +1633,13 @@ static void libpcap_close(wtap *wth)
    Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-libpcap_dump_open_pcap_nokia(wtap_dumper *wdh, int *err, char **err_info _U_)
+libpcap_dump_open_pcap_nokia(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* This is a Nokia libpcap file */
 	wdh->subtype_write = libpcap_dump_pcap_nokia;
 
 	/* Write the file header. */
-	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err);
+	return libpcap_dump_write_file_header(wdh, PCAP_MAGIC, err, err_info);
 }
 
 static bool
@@ -1679,14 +1679,14 @@ libpcap_dump_write_packet(wtap_dumper *wdh, const wtap_rec *rec,
 	hdr->incl_len = rec->rec_header.packet_header.caplen + phdrsize;
 	hdr->orig_len = rec->rec_header.packet_header.len + phdrsize;
 
-	if (!wtap_dump_file_write(wdh, hdr, hdr_size, err))
+	if (!wtap_dump_file_write(wdh, hdr, hdr_size, err, err_info))
 		return false;
 
-	if (!pcap_write_phdr(wdh, wdh->file_encap, pseudo_header, err))
+	if (!pcap_write_phdr(wdh, wdh->file_encap, pseudo_header, err, err_info))
 		return false;
 
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 	return true;
 }

@@ -836,7 +836,7 @@ static int snoop_dump_can_write_encap(int encap)
 
 /* Returns true on success, false on failure; sets "*err" to an error code on
    failure */
-static bool snoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
+static bool snoop_dump_open(wtap_dumper *wdh, int *err, char **err_info)
 {
 	struct snoop_hdr file_hdr;
 
@@ -844,13 +844,15 @@ static bool snoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 	wdh->subtype_write = snoop_dump;
 
 	/* Write the file header. */
-	if (!wtap_dump_file_write(wdh, &snoop_magic, sizeof snoop_magic, err))
+	if (!wtap_dump_file_write(wdh, &snoop_magic, sizeof snoop_magic,
+	    err, err_info))
 		return false;
 
 	/* current "snoop" format is 2 */
 	file_hdr.version = g_htonl(2);
 	file_hdr.network = g_htonl(wtap_encap[wdh->file_encap]);
-	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr, err))
+	if (!wtap_dump_file_write(wdh, &file_hdr, sizeof file_hdr,
+	    err, err_info))
 		return false;
 
 	return true;
@@ -859,7 +861,7 @@ static bool snoop_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 /* Write a record for a packet to a dump file.
    Returns true on success, false on failure. */
 static bool snoop_dump(wtap_dumper *wdh, const wtap_rec *rec,
-	int *err, char **err_info _U_)
+	int *err, char **err_info)
 {
 	const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
 	struct snooprec_hdr rec_hdr;
@@ -910,7 +912,7 @@ static bool snoop_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	rec_hdr.cum_drops = 0;
 	rec_hdr.ts_sec = g_htonl(rec->ts.secs);
 	rec_hdr.ts_usec = g_htonl(rec->ts.nsecs / 1000);
-	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err))
+	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err, err_info))
 		return false;
 
 	if (wdh->file_encap == WTAP_ENCAP_ATM_PDUS) {
@@ -948,16 +950,17 @@ static bool snoop_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		}
 		atm_hdr.vpi = (uint8_t) pseudo_header->atm.vpi;
 		atm_hdr.vci = g_htons(pseudo_header->atm.vci);
-		if (!wtap_dump_file_write(wdh, &atm_hdr, sizeof atm_hdr, err))
+		if (!wtap_dump_file_write(wdh, &atm_hdr, sizeof atm_hdr,
+		    err, err_info))
 			return false;
 	}
 
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 
 	/* Now write the padding. */
-	if (!wtap_dump_file_write(wdh, zeroes, padlen, err))
+	if (!wtap_dump_file_write(wdh, zeroes, padlen, err, err_info))
 		return false;
 	return true;
 }

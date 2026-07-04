@@ -1093,25 +1093,25 @@ static int k12_dump_can_write_encap(int encap) {
 
 static const char dumpy_junk[] = { 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 };
 
-static bool k12_dump_record(wtap_dumper *wdh, uint32_t len,  uint8_t* buffer, int *err_p) {
+static bool k12_dump_record(wtap_dumper *wdh, uint32_t len,  uint8_t* buffer, int *err_p, char **err_info_p) {
     k12_dump_t *k12 = (k12_dump_t *)wdh->priv;
     uint32_t junky_offset = (K12_RECORD_SIZE - ( (k12->file_offset - K12_FILE_HDR_LEN) % K12_RECORD_SIZE)) % K12_RECORD_SIZE;
 
     if (len > junky_offset) {
         if (junky_offset) {
-            if (! wtap_dump_file_write(wdh, buffer, junky_offset, err_p))
+            if (! wtap_dump_file_write(wdh, buffer, junky_offset, err_p, err_info_p))
                 return false;
         }
-        if (! wtap_dump_file_write(wdh, dumpy_junk, K12_FILE_BLOB_LEN, err_p))
+        if (! wtap_dump_file_write(wdh, dumpy_junk, K12_FILE_BLOB_LEN, err_p, err_info_p))
             return false;
 
-        if (! wtap_dump_file_write(wdh, buffer+junky_offset, len - junky_offset, err_p))
+        if (! wtap_dump_file_write(wdh, buffer+junky_offset, len - junky_offset, err_p, err_info_p))
             return false;
 
         k12->file_offset += len + K12_FILE_BLOB_LEN;
         k12->file_len += len + K12_FILE_BLOB_LEN;
     } else {
-        if (! wtap_dump_file_write(wdh, buffer, len, err_p))
+        if (! wtap_dump_file_write(wdh, buffer, len, err_p, err_info_p))
             return false;
         k12->file_offset += len;
         k12->file_len += len;
@@ -1232,11 +1232,11 @@ static bool k12_dump_src_setting(k12_src_desc_t *src_desc, wtap_dumper *wdh, int
     obj.record.name_len =  g_htons(obj.record.name_len);
     obj.record.stack_len = g_htons(obj.record.stack_len);
 
-    return k12_dump_record(wdh,len,obj.buffer, err);
+    return k12_dump_record(wdh,len,obj.buffer, err, err_info);
 }
 
 static bool k12_dump(wtap_dumper *wdh, const wtap_rec *rec,
-                     int *err, char **err_info _U_) {
+                     int *err, char **err_info) {
     const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
     k12_dump_t *k12 = (k12_dump_t *)wdh->priv;
     uint32_t len;
@@ -1300,19 +1300,19 @@ static bool k12_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
     memcpy(obj.record.frame,ws_buffer_start_ptr(&rec->data),rec->rec_header.packet_header.caplen);
 
-    return k12_dump_record(wdh,len,obj.buffer, err);
+    return k12_dump_record(wdh,len,obj.buffer, err, err_info);
 }
 
 static const uint8_t k12_eof[] = {0xff,0xff};
 
-static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
+static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info) {
     k12_dump_t *k12 = (k12_dump_t *)wdh->priv;
     union {
         uint8_t b[sizeof(uint32_t)];
         uint32_t u;
     } d;
 
-    if (! wtap_dump_file_write(wdh, k12_eof, 2, err))
+    if (! wtap_dump_file_write(wdh, k12_eof, 2, err, err_info))
         return false;
     k12->file_len += 2;
 
@@ -1321,7 +1321,7 @@ static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
 
     d.u = g_htonl(k12->file_len);
 
-    if (! wtap_dump_file_write(wdh, d.b, 4, err))
+    if (! wtap_dump_file_write(wdh, d.b, 4, err, err_info))
         return false;
 
     if (wtap_dump_file_seek(wdh, K12_FILE_HDR_PAGE_SIZE, SEEK_SET, err) == -1)
@@ -1329,7 +1329,7 @@ static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
 
     d.u = g_htonl(K12_RECORD_SIZE);
 
-    if (! wtap_dump_file_write(wdh, d.b, 4, err))
+    if (! wtap_dump_file_write(wdh, d.b, 4, err, err_info))
         return false;
 
     if (wtap_dump_file_seek(wdh, K12_FILE_HDR_RECORD_COUNT_1, SEEK_SET, err) == -1)
@@ -1337,7 +1337,7 @@ static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
 
     d.u = g_htonl(k12->num_of_records);
 
-    if (! wtap_dump_file_write(wdh, d.b, 4, err))
+    if (! wtap_dump_file_write(wdh, d.b, 4, err, err_info))
         return false;
 
     if (wtap_dump_file_seek(wdh, K12_FILE_HDR_RECORD_COUNT_2, SEEK_SET, err) == -1)
@@ -1345,7 +1345,7 @@ static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
 
     d.u = g_htonl(k12->num_of_records);
 
-    if (! wtap_dump_file_write(wdh, d.b, 4, err))
+    if (! wtap_dump_file_write(wdh, d.b, 4, err, err_info))
         return false;
 
     /* Prevent the above calls to wtap_dump_file_write() from
@@ -1356,10 +1356,10 @@ static bool k12_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_) {
 }
 
 
-static bool k12_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_) {
+static bool k12_dump_open(wtap_dumper *wdh, int *err, char **err_info) {
     k12_dump_t *k12;
 
-    if ( ! wtap_dump_file_write(wdh, k12_file_magic, 8, err)) {
+    if ( ! wtap_dump_file_write(wdh, k12_file_magic, 8, err, err_info)) {
         return false;
     }
 

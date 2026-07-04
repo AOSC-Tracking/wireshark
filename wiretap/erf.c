@@ -104,7 +104,7 @@ static bool erf_comment_to_sections(wtap_dumper *wdh, uint16_t section_type, uin
 static bool erf_wtap_info_to_sections(wtap_dumper *wdh, GPtrArray *sections);
 static bool get_user_comment_string(wtap_dumper *wdh, char** user_comment_ptr);
 
-static bool erf_write_meta_record(wtap_dumper *wdh, erf_dump_t *dump_priv, uint64_t timestamp, GPtrArray *sections, GArray *extra_ehdrs, int *err);
+static bool erf_write_meta_record(wtap_dumper *wdh, erf_dump_t *dump_priv, uint64_t timestamp, GPtrArray *sections, GArray *extra_ehdrs, int *err, char **err_info);
 
 static const struct {
   int erf_encap_value;
@@ -332,7 +332,7 @@ static void erf_meta_tag_free(void *data) {
 }
 
 
-static bool erf_dump_finish(struct wtap_dumper *wdh, int *err, char **err_info _U_) {
+static bool erf_dump_finish(struct wtap_dumper *wdh, int *err, char **err_info) {
   erf_dump_t *dump_priv = (erf_dump_t*)wdh->priv;
   bool ret = true;
 
@@ -353,7 +353,8 @@ static bool erf_dump_finish(struct wtap_dumper *wdh, int *err, char **err_info _
       }
     }
 
-    if (!erf_write_meta_record(wdh, dump_priv, dump_priv->prev_frame_ts, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err)) ret = false;
+    if (!erf_write_meta_record(wdh, dump_priv, dump_priv->prev_frame_ts, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err, err_info))
+      ret = false;
   }
 
   /* Clean up */
@@ -921,7 +922,7 @@ static int wtap_wtap_encap_to_erf_encap(int encap)
   return -1;
 }
 
-static bool erf_write_phdr(wtap_dumper *wdh, int encap, const union wtap_pseudo_header *pseudo_header, int * err)
+static bool erf_write_phdr(wtap_dumper *wdh, int encap, const union wtap_pseudo_header *pseudo_header, int * err, char ** err_info)
 {
   uint8_t erf_hdr[sizeof(struct erf_mc_phdr)];
   uint8_t erf_subhdr[sizeof(union erf_subhdr)];
@@ -972,7 +973,7 @@ static bool erf_write_phdr(wtap_dumper *wdh, int encap, const union wtap_pseudo_
       return false;
 
   }
-  if (!wtap_dump_file_write(wdh, erf_hdr, size, err))
+  if (!wtap_dump_file_write(wdh, erf_hdr, size, err, err_info))
     return false;
 
   /*write out up to MAX_ERF_EHDR extension headers*/
@@ -984,11 +985,11 @@ static bool erf_write_phdr(wtap_dumper *wdh, int encap, const union wtap_pseudo_
       has_more = ehdr[i*8] & 0x80;
       i++;
     }while(has_more && i < MAX_ERF_EHDR);
-    if (!wtap_dump_file_write(wdh, ehdr, 8*i, err))
+    if (!wtap_dump_file_write(wdh, ehdr, 8*i, err, err_info))
       return false;
   }
 
-  if(!wtap_dump_file_write(wdh, erf_subhdr, subhdr_size, err))
+  if(!wtap_dump_file_write(wdh, erf_subhdr, subhdr_size, err, err_info))
     return false;
 
   return true;
@@ -1224,7 +1225,7 @@ static bool erf_wtap_blocks_to_erf_sections(wtap_block_t block, GPtrArray *secti
 }
 
 
-static bool erf_meta_write_tag(wtap_dumper *wdh, struct erf_meta_tag *tag_ptr, int *err) {
+static bool erf_meta_write_tag(wtap_dumper *wdh, struct erf_meta_tag *tag_ptr, int *err, char **err_info) {
 
   uint16_t data[2];
   unsigned pad = 0;
@@ -1235,19 +1236,22 @@ static bool erf_meta_write_tag(wtap_dumper *wdh, struct erf_meta_tag *tag_ptr, i
   data[0] = g_htons(tag_ptr->type);
   data[1] = g_htons(tag_ptr->length);
 
-  if(!wtap_dump_file_write(wdh, data, sizeof(data), err)) return false;
+  if(!wtap_dump_file_write(wdh, data, sizeof(data), err, err_info))
+    return false;
 
-  if(!wtap_dump_file_write(wdh, tag_ptr->value, tag_ptr->length, err)) return false;
+  if(!wtap_dump_file_write(wdh, tag_ptr->value, tag_ptr->length, err, err_info))
+    return false;
 
   if(pad) {
-    if(!wtap_dump_file_write(wdh, &padbuf, pad, err)) return false;
+    if(!wtap_dump_file_write(wdh, &padbuf, pad, err, err_info))
+      return false;
   }
 
   return true;
 
 }
 
-static bool erf_meta_write_section(wtap_dumper *wdh, struct erf_meta_section *section_ptr, int *err) {
+static bool erf_meta_write_section(wtap_dumper *wdh, struct erf_meta_section *section_ptr, int *err, char **err_info) {
 
   struct erf_meta_tag *tag_ptr;
   unsigned i;
@@ -1258,11 +1262,13 @@ static bool erf_meta_write_section(wtap_dumper *wdh, struct erf_meta_section *se
   data[2] = g_htons(section_ptr->section_id);
   data[3] = g_htons(section_ptr->section_length);
 
-  if(!wtap_dump_file_write(wdh, data, sizeof(data), err)) return false;
+  if(!wtap_dump_file_write(wdh, data, sizeof(data), err, err_info))
+    return false;
 
   for(i = 0; i < section_ptr->tags->len; i++) {
     tag_ptr = (struct erf_meta_tag*)g_ptr_array_index(section_ptr->tags, i);
-    if(!erf_meta_write_tag(wdh, tag_ptr, err)) return false;
+    if(!erf_meta_write_tag(wdh, tag_ptr, err, err_info))
+      return false;
   }
 
   return true;
@@ -1471,7 +1477,7 @@ static bool erf_update_host_id_ext_hdrs_list(erf_dump_t *dump_priv, const union 
  * @param err the error value
  * @return A bool value to indicate whether the dump was successful
  */
-static bool erf_write_anchor_meta_update_phdr(wtap_dumper *wdh, erf_dump_t *dump_priv, const wtap_rec *rec, union wtap_pseudo_header *mutable_hdr, int *err) {
+static bool erf_write_anchor_meta_update_phdr(wtap_dumper *wdh, erf_dump_t *dump_priv, const wtap_rec *rec, union wtap_pseudo_header *mutable_hdr, int *err, char **err_info) {
   GArray *meta_ehdrs;
   GPtrArray* sections = NULL;
   uint8_t has_more;
@@ -1664,20 +1670,20 @@ static bool erf_write_anchor_meta_update_phdr(wtap_dumper *wdh, erf_dump_t *dump
 
   /* Write the metadata record, but not the packet record as what we do depends
    * on the WTAP_ENCAP */
-  ret = erf_write_meta_record(wdh, dump_priv, mutable_hdr->erf.phdr.ts, sections, meta_ehdrs, err);
+  ret = erf_write_meta_record(wdh, dump_priv, mutable_hdr->erf.phdr.ts, sections, meta_ehdrs, err, err_info);
   g_ptr_array_free(sections, true);
   g_array_free(meta_ehdrs, true);
 
   return ret;
 }
 
-static bool erf_write_meta_record(wtap_dumper *wdh, erf_dump_t *dump_priv, uint64_t timestamp, GPtrArray *sections, GArray *extra_ehdrs, int *err) {
+static bool erf_write_meta_record(wtap_dumper *wdh, erf_dump_t *dump_priv, uint64_t timestamp, GPtrArray *sections, GArray *extra_ehdrs, int *err, char **err_info) {
   union wtap_pseudo_header other_header;
   struct erf_meta_tag gen_time_tag;
   struct erf_meta_section *section_ptr;
   unsigned total_wlen = 0;
   unsigned total_rlen = 0;
-  int64_t alignbytes = 0;
+  uint64_t alignbytes = 0;
   unsigned i;
   unsigned num_extra_ehdrs = 0;
 
@@ -1733,19 +1739,23 @@ static bool erf_write_meta_record(wtap_dumper *wdh, erf_dump_t *dump_priv, uint6
   /* Make sure we always write out rlen, regardless of what happens */
   alignbytes = wdh->bytes_dumped + other_header.erf.phdr.rlen;
 
-  if(!erf_write_phdr(wdh, WTAP_ENCAP_ERF, &other_header, err)) return false;
+  if(!erf_write_phdr(wdh, WTAP_ENCAP_ERF, &other_header, err, err_info))
+    return false;
 
   /* Generation time */
-  erf_meta_write_tag(wdh, &gen_time_tag, err);
+  if (!erf_meta_write_tag(wdh, &gen_time_tag, err, err_info))
+    return false;
 
   /* Section(s) */
   for(i = 0; i < sections->len; i++) {
     section_ptr = (struct erf_meta_section*)g_ptr_array_index(sections, i);
-    erf_meta_write_section(wdh, section_ptr, err);
+    if (!erf_meta_write_section(wdh, section_ptr, err, err_info))
+        return false;
   }
 
   while(wdh->bytes_dumped < alignbytes){
-    if(!wtap_dump_file_write(wdh, "", 1, err)) return false;
+    if(!wtap_dump_file_write(wdh, "", 1, err, err_info))
+      return false;
   }
 
   /* We wrote new packets, reloading is required */
@@ -1780,15 +1790,15 @@ static bool erf_dump(
     wtap_dumper                    *wdh,
     const wtap_rec                 *rec,
     int                            *err,
-    char                           **err_info _U_)
+    char                           **err_info)
 {
   const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
   union wtap_pseudo_header other_phdr;
   const uint8_t *pd = ws_buffer_start_ptr(&rec->data);
   int      erf_type;
-  int64_t  alignbytes   = 0;
+  uint64_t alignbytes = 0;
   unsigned padbytes   = 0;
-  int      round_down   = 0;
+  int      round_down = 0;
   bool must_add_crc = false;
   uint32_t crc32        = 0x00000000;
   erf_dump_t *dump_priv = (erf_dump_t*)wdh->priv;
@@ -1957,7 +1967,8 @@ static bool erf_dump(
           erf_comment_to_sections(wdh, ERF_META_SECTION_CAPTURE, 0, dump_priv->user_comment_ptr, dump_priv->periodic_sections);
         }
 
-        if (!erf_write_meta_record(wdh, dump_priv, dump_priv->prev_frame_ts, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err)) return false;
+        if (!erf_write_meta_record(wdh, dump_priv, dump_priv->prev_frame_ts, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err, err_info))
+          return false;
         dump_priv->prev_inserted_time_sec = rec->ts.secs;
         /*TODO: clear accumulated existing extension headers here?*/
       }
@@ -1986,7 +1997,8 @@ static bool erf_dump(
       /* At second boundaries insert either the updated comment (if we've seen some metadata records
        * already) or the full metadata */
       if (dump_priv->periodic_sections) {
-        if (!erf_write_meta_record(wdh, dump_priv, (uint64_t)(rec->ts.secs) << 32, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err)) return false;
+        if (!erf_write_meta_record(wdh, dump_priv, (uint64_t)(rec->ts.secs) << 32, dump_priv->periodic_sections, dump_priv->periodic_extra_ehdrs, err, err_info))
+          return false;
         dump_priv->prev_inserted_time_sec = rec->ts.secs;
       }
     }
@@ -2002,25 +2014,30 @@ static bool erf_dump(
        * modified)? */
       if(rec->block_was_modified) {
         memmove(&other_phdr, pseudo_header, sizeof(union wtap_pseudo_header));
-        if(!erf_write_anchor_meta_update_phdr(wdh, dump_priv, rec, &other_phdr, err)) return false;
+        if(!erf_write_anchor_meta_update_phdr(wdh, dump_priv, rec, &other_phdr, err, err_info))
+          return false;
         pseudo_header = &other_phdr;
       }
     } else {
       /* Always write the comment if non-ERF */
-      if(!erf_write_anchor_meta_update_phdr(wdh, dump_priv, rec, &other_phdr, err)) return false;
+      if(!erf_write_anchor_meta_update_phdr(wdh, dump_priv, rec, &other_phdr, err, err_info))
+        return false;
     }
   }
 
   /* Make sure we always write out rlen, regardless of what happens */
   alignbytes = wdh->bytes_dumped + pseudo_header->erf.phdr.rlen;
 
-  if(!erf_write_phdr(wdh, WTAP_ENCAP_ERF, pseudo_header, err)) return false;
+  if(!erf_write_phdr(wdh, WTAP_ENCAP_ERF, pseudo_header, err, err_info))
+    return false;
 
-  if(!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen - round_down, err)) return false;
+  if(!wtap_dump_file_write(wdh, pd, rec->rec_header.packet_header.caplen - round_down, err, err_info))
+    return false;
 
   /*add the 4 byte CRC if necessary*/
   if(must_add_crc){
-    if(!wtap_dump_file_write(wdh, &crc32, 4, err)) return false;
+    if(!wtap_dump_file_write(wdh, &crc32, 4, err, err_info))
+      return false;
   }
 
   /*XXX: In the case of ENCAP_ERF, this pads the record to its original length, which is fine in most
@@ -2030,7 +2047,8 @@ static bool erf_dump(
    * written out anyway and fixing properly would require major refactor.*/
   /*records should be 8byte aligned, so we add padding to our calculated rlen */
   while(wdh->bytes_dumped < alignbytes){
-    if(!wtap_dump_file_write(wdh, "", 1, err)) return false;
+    if(!wtap_dump_file_write(wdh, "", 1, err, err_info))
+      return false;
   }
 
   dump_priv->prev_erf_type = pseudo_header->erf.phdr.type & 0x7FU;

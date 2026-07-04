@@ -644,7 +644,7 @@ static bool visual_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 /* Write a packet to a Visual dump file.
    Returns true on success, false on failure. */
 static bool visual_dump(wtap_dumper *wdh, const wtap_rec *rec,
-    int *err, char **err_info _U_)
+    int *err, char **err_info)
 {
     const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
     struct visual_write_info * visual = (struct visual_write_info *)wdh->priv;
@@ -758,11 +758,11 @@ static bool visual_dump(wtap_dumper *wdh, const wtap_rec *rec,
     vpkt_hdr.status = GUINT32_TO_LE(packet_status);
 
     /* Write the packet header. */
-    if (!wtap_dump_file_write(wdh, &vpkt_hdr, hdr_size, err))
+    if (!wtap_dump_file_write(wdh, &vpkt_hdr, hdr_size, err, err_info))
         return false;
 
     /* Write the packet data */
-    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err))
+    if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data), rec->rec_header.packet_header.caplen, err, err_info))
         return false;
 
     /* Store the frame offset in the index table. */
@@ -785,8 +785,7 @@ static bool visual_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
 /* Finish writing to a dump file.
    Returns true on success, false on failure. */
-static bool visual_dump_finish(wtap_dumper *wdh, int *err,
-    char **err_info _U_)
+static bool visual_dump_finish(wtap_dumper *wdh, int *err, char **err_info)
 {
     struct visual_write_info * visual = (struct visual_write_info *)wdh->priv;
     size_t n_to_write;
@@ -804,7 +803,7 @@ static bool visual_dump_finish(wtap_dumper *wdh, int *err,
     {
         /* Write the index table to the file. */
         n_to_write = visual->index_table_index * sizeof *visual->index_table;
-        if (!wtap_dump_file_write(wdh, visual->index_table, n_to_write, err))
+        if (!wtap_dump_file_write(wdh, visual->index_table, n_to_write, err, err_info))
         {
             visual_dump_free(wdh);
             return false;
@@ -816,7 +815,7 @@ static bool visual_dump_finish(wtap_dumper *wdh, int *err,
         return false;
     magicp = visual_magic;
     magic_size = sizeof visual_magic;
-    if (!wtap_dump_file_write(wdh, magicp, magic_size, err))
+    if (!wtap_dump_file_write(wdh, magicp, magic_size, err, err_info))
     {
         visual_dump_free(wdh);
         return false;
@@ -856,7 +855,7 @@ static bool visual_dump_finish(wtap_dumper *wdh, int *err,
     }
 
     /* Write the file header following the magic bytes. */
-    if (!wtap_dump_file_write(wdh, &vfile_hdr, sizeof vfile_hdr, err))
+    if (!wtap_dump_file_write(wdh, &vfile_hdr, sizeof vfile_hdr, err, err_info))
     {
         visual_dump_free(wdh);
         return false;

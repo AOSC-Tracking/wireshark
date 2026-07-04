@@ -1123,7 +1123,7 @@ snort_dissector(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
         /* We expect alerts from Snort.  Pass frame into snort on first pass. */
         if (!pinfo->fd->visited && current_session.working) {
             int write_err = 0;
-            char *err_info;
+            char *write_err_info = NULL;
             wtap_rec rec;
 
             /* First time, open current_session.in to write to for dumping into snort with */
@@ -1177,16 +1177,17 @@ snort_dissector(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
             ws_buffer_append(&rec.data, tvb_get_ptr(tvb, 0, rec.rec_header.packet_header.caplen), rec.rec_header.packet_header.caplen);
 
             /* Dump frame into snort's stdin */
-            if (!wtap_dump(current_session.pdh, &rec, &write_err, &err_info)) {
+            if (!wtap_dump(current_session.pdh, &rec, &write_err, &write_err_info)) {
                 ws_buffer_free(&rec.data);
                 /* XXX - report the error somehow? */
-                g_free(err_info);
+                g_free(write_err_info);
                 current_session.working = false;
                 return 0;
             }
             ws_buffer_free(&rec.data);
-            if (!wtap_dump_flush(current_session.pdh, &write_err)) {
+            if (!wtap_dump_flush(current_session.pdh, &write_err, &write_err_info)) {
                 /* XXX - report the error somehow? */
+                g_free(write_err_info);
                 current_session.working = false;
                 return 0;
             }

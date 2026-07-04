@@ -2106,9 +2106,7 @@ wtap_dump_can_compress(int file_type_subtype _U_)
 static bool wtap_dump_open_finish(wtap_dumper *wdh, int *err,
 				      char **err_info);
 
-static WFILE_T wtap_dump_file_open(const wtap_dumper *wdh, const char *filename);
-static WFILE_T wtap_dump_file_fdopen(const wtap_dumper *wdh, int fd);
-static int wtap_dump_file_close(wtap_dumper *wdh);
+static bool wtap_dump_file_close(wtap_dumper *wdh, int *err, char **err_info);
 static bool wtap_dump_fix_idb(wtap_dumper *wdh, wtap_block_t idb, int *err);
 
 static wtap_dumper *
@@ -2178,7 +2176,6 @@ wtap_dump_init_dumper(int file_type_subtype, ws_compression_type compression_typ
 	wdh->file_type_subtype = file_type_subtype;
 	wdh->snaplen = params->snaplen;
 	wdh->file_encap = params->encap;
-	wdh->compression_type = compression_type;
 	wdh->wslua_data = NULL;
 	wdh->shb_iface_to_global = params->shb_iface_to_global;
 	wdh->interface_data = g_array_new(false, false, sizeof(wtap_block_t));
@@ -2243,7 +2240,7 @@ wtap_dump_open(const char *filename, int file_type_subtype,
     int *err, char **err_info)
 {
 	wtap_dumper *wdh;
-	WFILE_T fh;
+	ws_cwstream *fh;
 
 	*err = 0;
 	*err_info = NULL;
@@ -2257,7 +2254,7 @@ wtap_dump_open(const char *filename, int file_type_subtype,
 	/* In case "fopen()" fails but doesn't set "errno", set "errno"
 	   to a generic "the open failed" error. */
 	errno = WTAP_ERR_CANT_OPEN;
-	fh = wtap_dump_file_open(wdh, filename);
+	fh = ws_cwstream_open(filename, compression_type, err);
 	if (fh == NULL) {
 		*err = errno;
 		g_free(wdh);
@@ -2268,7 +2265,7 @@ wtap_dump_open(const char *filename, int file_type_subtype,
 	if (!wtap_dump_open_finish(wdh, err, err_info)) {
 		/* Get rid of the file we created; we couldn't finish
 		   opening it. */
-		wtap_dump_file_close(wdh);
+		wtap_dump_file_close(wdh, NULL, NULL);
 		ws_unlink(filename);
 		g_free(wdh->priv);
 		wtap_block_array_free(wdh->interface_data);
@@ -2288,7 +2285,7 @@ wtap_dump_open_tempfile(const char *tmpdir, char **filenamep, const char *pfx,
 	const char *ext;
 	char sfx[16];
 	wtap_dumper *wdh;
-	WFILE_T fh;
+	ws_cwstream *fh;
 
 	/* No path name for the temporary file yet. */
 	*filenamep = NULL;
@@ -2321,7 +2318,7 @@ wtap_dump_open_tempfile(const char *tmpdir, char **filenamep, const char *pfx,
 	/* In case "fopen()" fails but doesn't set "errno", set "errno"
 	   to a generic "the open failed" error. */
 	errno = WTAP_ERR_CANT_OPEN;
-	fh = wtap_dump_file_fdopen(wdh, fd);
+	fh = ws_cwstream_fdopen(fd, compression_type, err);
 	if (fh == NULL) {
 		*err = errno;
 		ws_close(fd);
@@ -2333,7 +2330,7 @@ wtap_dump_open_tempfile(const char *tmpdir, char **filenamep, const char *pfx,
 	if (!wtap_dump_open_finish(wdh, err, err_info)) {
 		/* Get rid of the file we created; we couldn't finish
 		   opening it. */
-		wtap_dump_file_close(wdh);
+		wtap_dump_file_close(wdh, NULL, NULL);
 		ws_unlink(*filenamep);
 		g_free(wdh->priv);
 		wtap_block_array_free(wdh->interface_data);
@@ -2349,7 +2346,7 @@ wtap_dump_fdopen(int fd, int file_type_subtype, ws_compression_type compression_
     const wtap_dump_params *params, int *err, char **err_info)
 {
 	wtap_dumper *wdh;
-	WFILE_T fh;
+	ws_cwstream *fh;
 
 	*err = 0;
 	*err_info = NULL;
@@ -2363,7 +2360,7 @@ wtap_dump_fdopen(int fd, int file_type_subtype, ws_compression_type compression_
 	/* In case "fopen()" fails but doesn't set "errno", set "errno"
 	   to a generic "the open failed" error. */
 	errno = WTAP_ERR_CANT_OPEN;
-	fh = wtap_dump_file_fdopen(wdh, fd);
+	fh = ws_cwstream_fdopen(fd, compression_type, err);
 	if (fh == NULL) {
 		*err = errno;
 		g_free(wdh);
@@ -2372,7 +2369,7 @@ wtap_dump_fdopen(int fd, int file_type_subtype, ws_compression_type compression_
 	wdh->fh = fh;
 
 	if (!wtap_dump_open_finish(wdh, err, err_info)) {
-		wtap_dump_file_close(wdh);
+		wtap_dump_file_close(wdh, NULL, NULL);
 		g_free(wdh->priv);
 		wtap_block_array_free(wdh->interface_data);
 		wtap_block_array_unref(wdh->dsbs_initial);
@@ -2428,30 +2425,13 @@ wtap_dump_open_stdout(int file_type_subtype, ws_compression_type compression_typ
 static bool
 wtap_dump_open_finish(wtap_dumper *wdh, int *err, char **err_info)
 {
-	int fd;
-	bool cant_seek;
-
-	/* Can we do a seek on the file descriptor?
-	   If not, note that fact. */
-	if (wdh->compression_type != WS_FILE_UNCOMPRESSED) {
+	/* If this file type requires seeking, and we can't seek, fail. */
+	if (file_type_subtype_table[wdh->file_type_subtype].writing_must_seek &&
+	    !ws_cwstream_can_seek(wdh->fh)) {
 		/* We've already checked this case in wtap_dump_init_dumper
 		 * via wtap_dump_can_compress, so we shouldn't need to return
 		 * WTAP_ERR_COMPRESSION_NOT_SUPPORTED instead of
-		 * WTAP_ERR_CANT_WRITE_TO_PIPE below. */
-		cant_seek = true;
-	} else {
-		fd = ws_fileno((FILE *)wdh->fh);
-		if (ws_lseek64(fd, 1, SEEK_CUR) == (off_t) -1)
-			cant_seek = true;
-		else {
-			/* Undo the seek. */
-			ws_lseek64(fd, 0, SEEK_SET);
-			cant_seek = false;
-		}
-	}
-
-	/* If this file type requires seeking, and we can't seek, fail. */
-	if (file_type_subtype_table[wdh->file_type_subtype].writing_must_seek && cant_seek) {
+		 * WTAP_ERR_CANT_WRITE_TO_PIPE here. */
 		*err = WTAP_ERR_CANT_WRITE_TO_PIPE;
 		return false;
 	}
@@ -2560,30 +2540,36 @@ wtap_dump(wtap_dumper *wdh, const wtap_rec *rec, int *err, char **err_info)
 }
 
 bool
-wtap_dump_flush(wtap_dumper *wdh, int *err)
+wtap_dump_flush(wtap_dumper *wdh, int *err, char **err_info)
 {
-	switch (wdh->compression_type) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-	case WS_FILE_GZIP_COMPRESSED:
-		if (gzwfile_flush((GZWFILE_T)wdh->fh) == -1) {
-			*err = gzwfile_geterr((GZWFILE_T)wdh->fh);
-			return false;
+	const char *wfile_err_info;
+
+	if (!ws_cwstream_flush(wdh->fh, err, &wfile_err_info)) {
+		/*
+		 * Map FILE_ERR_ codes to WTAP_ERR_ codes.
+		 *
+		 * XXX - the WTAP_ERR_ codes shouldn't overlap
+		 * the FILE_ERR_ codes, we should use and support
+		 * both as error codes.
+		 */
+		switch (*err) {
+
+		case FILE_ERR_CANT_COMPRESS:
+			*err = WTAP_ERR_INTERNAL;
+			break;
+
+		case FILE_ERR_SHORT_WRITE:
+			*err = WTAP_ERR_SHORT_WRITE;
+			break;
+
+		case FILE_ERR_INTERNAL:
+			*err = WTAP_ERR_INTERNAL;
+			break;
 		}
-		break;
-#endif
-#ifdef HAVE_LZ4FRAME_H
-	case WS_FILE_LZ4_COMPRESSED:
-		if (lz4wfile_flush((LZ4WFILE_T)wdh->fh) == -1) {
-			*err = lz4wfile_geterr((LZ4WFILE_T)wdh->fh);
-			return false;
-		}
-		break;
-#endif /* HAVE_LZ4FRAME_H */
-	default:
-		if (fflush((FILE *)wdh->fh) == EOF) {
-			*err = errno;
-			return false;
-		}
+
+		/* Make a freeable copy */
+		*err_info = g_strdup(wfile_err_info);
+		return false;
 	}
 	return true;
 }
@@ -2593,21 +2579,27 @@ wtap_dump_close(wtap_dumper *wdh, bool *needs_reload,
     int *err, char **err_info)
 {
 	bool ret = true;
+	int close_err = 0;
+	char *close_err_info = NULL;
 
-	*err = 0;
-	*err_info = NULL;
 	if (wdh->subtype_finish != NULL) {
 		/* There's a finish routine for this dump stream. */
 		if (!(wdh->subtype_finish)(wdh, err, err_info))
 			ret = false;
 	}
 	errno = WTAP_ERR_CANT_CLOSE;
-	if (wtap_dump_file_close(wdh) == EOF) {
+	if (!wtap_dump_file_close(wdh, &close_err, &close_err_info)) {
 		if (ret) {
 			/* The per-format finish function succeeded,
 			   but the stream close didn't.  Save the
 			   reason why. */
-			*err = errno;
+			*err = close_err;
+			*err_info = close_err_info;
+		} else {
+			/* The per-format finish routine failed, so
+			   report its error, and discard the close
+			   error. */
+			g_free(close_err_info);
 		}
 		ret = false;
 	}
@@ -2626,14 +2618,14 @@ wtap_dump_file_type_subtype(const wtap_dumper *wdh)
 	return wdh->file_type_subtype;
 }
 
-int64_t
+uint64_t
 wtap_get_bytes_dumped(const wtap_dumper *wdh)
 {
 	return wdh->bytes_dumped;
 }
 
 void
-wtap_set_bytes_dumped(wtap_dumper *wdh, int64_t bytes_dumped)
+wtap_set_bytes_dumped(wtap_dumper *wdh, uint64_t bytes_dumped)
 {
 	wdh->bytes_dumped = bytes_dumped;
 }
@@ -2703,155 +2695,99 @@ wtap_dump_discard_sysdig_meta_events(wtap_dumper *wdh)
 	}
 }
 
-/* internally open a file for writing (compressed or not) */
-static WFILE_T
-wtap_dump_file_open(const wtap_dumper *wdh, const char *filename)
-{
-	switch (wdh->compression_type) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-	case WS_FILE_GZIP_COMPRESSED:
-		return gzwfile_open(filename);
-#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
-#ifdef HAVE_LZ4FRAME_H
-	case WS_FILE_LZ4_COMPRESSED:
-		return lz4wfile_open(filename);
-#endif /* HAVE_LZ4FRAME_H */
-	default:
-		return ws_fopen(filename, "wb");
-	}
-}
-
-/* internally open a file for writing (compressed or not) */
-static WFILE_T
-wtap_dump_file_fdopen(const wtap_dumper *wdh, int fd)
-{
-	switch (wdh->compression_type) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-	case WS_FILE_GZIP_COMPRESSED:
-		return gzwfile_fdopen(fd);
-#endif /* defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) */
-#ifdef HAVE_LZ4FRAME_H
-	case WS_FILE_LZ4_COMPRESSED:
-		return lz4wfile_fdopen(fd);
-#endif /* HAVE_LZ4FRAME_H */
-	default:
-		return ws_fdopen(fd, "wb");
-	}
-}
-
 /* internally writing raw bytes (compressed or not). Updates wdh->bytes_dumped on success */
 bool
-wtap_dump_file_write(wtap_dumper *wdh, const void *buf, size_t bufsize, int *err)
+wtap_dump_file_write(wtap_dumper *wdh, const void *buf, size_t bufsize, int *err, char **err_info)
 {
-	size_t nwritten;
+	const char *wfile_err_info;
 
-	switch (wdh->compression_type) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-	case WS_FILE_GZIP_COMPRESSED:
-		nwritten = gzwfile_write((GZWFILE_T)wdh->fh, buf, (unsigned int) bufsize);
+	if (!ws_cwstream_write(wdh->fh, buf, bufsize, &wdh->bytes_dumped, err,
+	    &wfile_err_info)) {
 		/*
-		 * gzwfile_write() returns 0 on error.
+		 * Map FILE_ERR_ codes to WTAP_ERR_ codes.
+		 *
+		 * XXX - the WTAP_ERR_ codes shouldn't overlap
+		 * the FILE_ERR_ codes, we should use and support
+		 * both as error codes.
 		 */
-		if (nwritten == 0) {
-			*err = gzwfile_geterr((GZWFILE_T)wdh->fh);
-			return false;
+		switch (*err) {
+
+		case FILE_ERR_CANT_COMPRESS:
+			*err = WTAP_ERR_INTERNAL;
+			break;
+
+		case FILE_ERR_SHORT_WRITE:
+			*err = WTAP_ERR_SHORT_WRITE;
+			break;
+
+		case FILE_ERR_INTERNAL:
+			*err = WTAP_ERR_INTERNAL;
+			break;
 		}
-		break;
-#endif
-#ifdef HAVE_LZ4FRAME_H
-	case WS_FILE_LZ4_COMPRESSED:
-		nwritten = lz4wfile_write((LZ4WFILE_T)wdh->fh, buf, bufsize);
-		/*
-		 * lz4wfile_write() returns 0 on error.
-		 */
-		if (nwritten == 0) {
-			*err = lz4wfile_geterr((LZ4WFILE_T)wdh->fh);
-			return false;
-		}
-		break;
-#endif /* HAVE_LZ4FRAME_H */
-	default:
-		errno = WTAP_ERR_CANT_WRITE;
-		nwritten = fwrite(buf, 1, bufsize, (FILE *)wdh->fh);
-		/*
-		 * At least according to the macOS man page,
-		 * this can return a short count on an error.
-		 */
-		if (nwritten != bufsize) {
-			if (ferror((FILE *)wdh->fh))
-				*err = errno;
-			else
-				*err = WTAP_ERR_SHORT_WRITE;
-			return false;
-		}
+
+		/* Make a freeable copy */
+		*err_info = g_strdup(wfile_err_info);
+		return false;
 	}
-	wdh->bytes_dumped += bufsize;
 	return true;
 }
 
 /* internally close a file for writing (compressed or not) */
-static int
-wtap_dump_file_close(wtap_dumper *wdh)
+static bool
+wtap_dump_file_close(wtap_dumper *wdh, int *err, char **err_info)
 {
-	switch (wdh->compression_type) {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG)
-	case WS_FILE_GZIP_COMPRESSED:
-		return gzwfile_close((GZWFILE_T)wdh->fh);
-#endif
-#ifdef HAVE_LZ4FRAME_H
-	case WS_FILE_LZ4_COMPRESSED:
-		return lz4wfile_close((LZ4WFILE_T)wdh->fh);
-#endif /* HAVE_LZ4FRAME_H */
-	default:
-		return fclose((FILE *)wdh->fh);
+	const char *wfile_err_info;
+
+	if (!ws_cwstream_close(wdh->fh, err, &wfile_err_info)) {
+		/*
+		 * Map FILE_ERR_ codes to WTAP_ERR_ codes.
+		 *
+		 * XXX - the WTAP_ERR_ codes shouldn't overlap
+		 * the FILE_ERR_ codes, we should use and support
+		 * both as error codes.
+		 */
+		switch (*err) {
+
+		case FILE_ERR_CANT_COMPRESS:
+			if (err)
+				*err = WTAP_ERR_INTERNAL;
+			break;
+
+		case FILE_ERR_SHORT_WRITE:
+			if (err)
+				*err = WTAP_ERR_SHORT_WRITE;
+			break;
+
+		case FILE_ERR_CANT_CLOSE:
+			if (err)
+				*err = WTAP_ERR_CANT_CLOSE;
+			break;
+
+		case FILE_ERR_INTERNAL:
+			if (err)
+				*err = WTAP_ERR_INTERNAL;
+			break;
+		}
+
+		if (err_info) {
+			/* Make a freeable copy */
+			*err_info = g_strdup(wfile_err_info);
+		}
+		return false;
 	}
+	return true;
 }
 
 int64_t
 wtap_dump_file_seek(wtap_dumper *wdh, int64_t offset, int whence, int *err)
 {
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) || defined (HAVE_LZ4FRAME_H)
-	if (wdh->compression_type != WS_FILE_UNCOMPRESSED) {
-		*err = WTAP_ERR_CANT_SEEK_COMPRESSED;
-		return -1;
-	} else
-#endif
-	{
-		if (-1 == ws_fseek64((FILE *)wdh->fh, offset, whence)) {
-			*err = errno;
-			return -1;
-		} else
-		{
-			return 0;
-		}
-	}
+	return ws_cwstream_seek(wdh->fh, offset, whence, err);
 }
 
 int64_t
 wtap_dump_file_tell(wtap_dumper *wdh, int *err)
 {
-	int64_t rval;
-#if defined (HAVE_ZLIB) || defined (HAVE_ZLIBNG) || defined (HAVE_LZ4FRAME_H)
-	/* XXX - The gzip_writer and lz4_writer structs do contain the
-	 * position in the uncompressed data as an int64_t so we could
-	 * return that, but that should be the same as bytes_dumped as
-	 * we can't seek while compressing. (Alternatively we could return
-	 * the position in the compressed file, but that seems less useful.)
-	 */
-	if (wdh->compression_type != WS_FILE_UNCOMPRESSED) {
-		*err = WTAP_ERR_CANT_SEEK_COMPRESSED;
-		return -1;
-	} else
-#endif
-	{
-		if (-1 == (rval = ws_ftell64((FILE *)wdh->fh))) {
-			*err = errno;
-			return -1;
-		} else
-		{
-			return rval;
-		}
-	}
+	return ws_cwstream_tell(wdh->fh, err);
 }
 
 void

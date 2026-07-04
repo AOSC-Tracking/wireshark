@@ -68,10 +68,11 @@ ws_cwstream* ringbuf_init_libpcap_fdopen(int *err);
  * @param save_file Pointer to a string that will be set to the name of the saved file.
  * @param save_file_fd Pointer to an integer that will be set to the file descriptor of the saved file.
  * @param err Pointer to an integer that will be set to an error code if an error occurs.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true on success, false otherwise.
  */
 bool ringbuf_switch_file(ws_cwstream* *pdh, char **save_file, int *save_file_fd,
-                             int *err);
+                             int *err, const char **err_info);
 
 /**
  * @brief Close the ringbuffer dump file.
@@ -80,9 +81,11 @@ bool ringbuf_switch_file(ws_cwstream* *pdh, char **save_file, int *save_file_fd,
  *
  * @param save_file Pointer to a string that will be set to the name of the saved file.
  * @param err Pointer to an integer that will be set to an error code if an error occurs.
+ * @param err_info Pointer to a string where error information will be stored on failure.
  * @return true on success, false otherwise.
  */
-bool ringbuf_libpcap_dump_close(char **save_file, int *err);
+bool ringbuf_libpcap_dump_close(char **save_file,
+                                int *err, const char **err_info);
 
 /**
  * @brief Frees all memory allocated by the ringbuffer.

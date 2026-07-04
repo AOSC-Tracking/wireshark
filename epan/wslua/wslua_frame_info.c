@@ -379,6 +379,7 @@ WSLUA_METHOD FrameInfoConst_write_data(lua_State* L) {
     File fh = checkFile(L,WSLUA_ARG_FrameInfoConst_write_data_FILE);
     uint32_t len = wslua_optuint32(L, WSLUA_OPTARG_FrameInfoConst_write_data_LENGTH, fi->rec ? fi->rec->rec_header.packet_header.caplen:0);
     int err = 0;
+    char *err_info = NULL;
 
     if (!fi->pd || !fi->rec || !fh->wdh) {
         luaL_error(L, "FrameInfoConst write_data() got null buffer or file pointer internally");
@@ -388,7 +389,8 @@ WSLUA_METHOD FrameInfoConst_write_data(lua_State* L) {
     if (len > fi->rec->rec_header.packet_header.caplen)
         len = fi->rec->rec_header.packet_header.caplen;
 
-    if (!wtap_dump_file_write(fh->wdh, fi->pd, (size_t)(len), &err)) {
+    if (!wtap_dump_file_write(fh->wdh, fi->pd, (size_t)(len), &err, &err_info)) {
+        g_free(err_info);
         lua_pushboolean(L, false);
         lua_pushfstring(L, "FrameInfoConst write_data() error: %s", g_strerror(err));
         lua_pushinteger(L, err);

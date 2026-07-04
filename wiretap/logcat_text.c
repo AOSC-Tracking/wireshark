@@ -483,7 +483,7 @@ static bool logcat_text_dump_text(wtap_dumper *wdh, const wtap_rec *rec,
             }
             pd += skipped_length;
 
-            if (!wtap_dump_file_write(wdh, (const char*) pd, length, err)) {
+            if (!wtap_dump_file_write(wdh, (const char*) pd, length, err, err_info)) {
                 return false;
             }
         }
@@ -570,7 +570,7 @@ static bool logcat_text_dump_text(wtap_dumper *wdh, const wtap_rec *rec,
             }
             length = (uint32_t) strlen(buf);
 
-            if (!wtap_dump_file_write(wdh, buf, length, err)) {
+            if (!wtap_dump_file_write(wdh, buf, length, err, err_info)) {
                 g_free(log);
                 return false;
             }
@@ -587,7 +587,7 @@ static bool logcat_text_dump_text(wtap_dumper *wdh, const wtap_rec *rec,
     case WTAP_ENCAP_LOGCAT_THREADTIME:
     case WTAP_ENCAP_LOGCAT_LONG:
         if (dumper->type == wdh->file_encap) {
-            if (!wtap_dump_file_write(wdh, (const char*) pd, rec->rec_header.packet_header.caplen, err)) {
+            if (!wtap_dump_file_write(wdh, (const char*) pd, rec->rec_header.packet_header.caplen, err, err_info)) {
                 return false;
             }
         } else {

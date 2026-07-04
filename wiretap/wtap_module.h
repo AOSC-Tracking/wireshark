@@ -115,13 +115,6 @@ struct wtap {
 };
 
 /**
- * @brief Abstract file handle for writing.
- *
- * May represent a FILE* or a handle for writing a compressed file.
- */
-typedef void *WFILE_T;
-
-/**
  * @brief Function pointer type for adding an Interface Description Block (IDB).
  *
  * @param dumper Wiretap dumper handle.
@@ -161,7 +154,7 @@ typedef bool (*subtype_finish_func)(struct wtap_dumper* dumper, int* err, char**
  * Used for writing capture data to output files, including metadata and block structures.
  */
 struct wtap_dumper {
-    WFILE_T                 fh;              /**< Output file handle. */
+    ws_cwstream             *fh;              /**< Output file handle. */
     int                     file_type_subtype; /**< File type subtype. */
     int                     snaplen;         /**< Maximum captured packet length. */
     int                     file_encap;      /** per-file, for those
@@ -170,9 +163,8 @@ struct wtap_dumper {
                                               * types rather than per-packet
                                               * encapsulation types
                                               */
-    ws_compression_type     compression_type; /**< Compression type used for output. */
     bool                    needs_reload;    /**< true if the file requires re-loading after saving with wtap */
-    int64_t                 bytes_dumped;    /**< Total bytes written. */
+    uint64_t                bytes_dumped;    /**< Total bytes written. */
 
     void                    *priv;           /**< this one holds per-file state and is free'd automatically by wtap_dump_close() */
     void                    *wslua_data;     /**< this one holds wslua state info and is not free'd */
@@ -208,10 +200,12 @@ struct wtap_dumper {
  * @param buf Pointer to data buffer.
  * @param bufsize Size of buffer in bytes.
  * @param err Optional error code output.
+ * @param err_info Optional error info string.
  * @return true on success, false on failure.
  */
 WS_DLL_PUBLIC bool wtap_dump_file_write(wtap_dumper *wdh, const void *buf,
-                                        size_t bufsize, int *err);
+                                        size_t bufsize,
+                                        int *err, char **err_info);
 
 /**
  * @brief Seek to a position in the dump file.

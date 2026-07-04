@@ -89,6 +89,7 @@ static int sdj_dump_entries(sd_journal *jnl, ws_cwstream* fp)
 		size_t fld_len;
 		uint64_t bytes_written = 0;
 		int err;
+		const char *err_info;
 
 		memcpy(entry_buff, &block_type, 4);
 
@@ -174,13 +175,13 @@ static int sdj_dump_entries(sd_journal *jnl, ws_cwstream* fp)
 		memcpy (entry_buff+data_end, &total_len, 4);
 
 		ws_debug("Attempting to write %u bytes", total_len);
-		if (!pcapng_write_block(fp, entry_buff, total_len, &bytes_written, &err)) {
+		if (!pcapng_write_block(fp, entry_buff, total_len, &bytes_written, &err, &err_info)) {
 			ws_warning("Can't write event: %s", strerror(err));
 			ret = EXIT_FAILURE;
 			break;
 		}
 
-		ws_cwstream_flush(fp, &err);
+		ws_cwstream_flush(fp, &err, &err_info);
 	}
 
 end:
@@ -197,7 +198,7 @@ static int sdj_start_export(const int start_from_entries, const bool start_from_
 	sd_id128_t boot_id;
 	char boot_id_str[FLD_BOOT_ID_LEN] = FLD_BOOT_ID;
 	int ret = EXIT_FAILURE;
-	char* err_info = NULL;
+	const char* err_info = NULL;
 	char *appname;
 	bool success;
 	int jr = 0;
@@ -206,13 +207,13 @@ static int sdj_start_export(const int start_from_entries, const bool start_from_
 		/* Open or create the output file */
 		fp = ws_cwstream_open(fifo, WS_FILE_UNCOMPRESSED, &err);
 		if (fp == NULL) {
-			ws_warning("Error creating output file: %s (%s)", fifo, g_strerror(errno));
+			ws_warning("Error creating output file: %s (%s)", fifo, g_strerror(err));
 			return EXIT_FAILURE;
 		}
 	} else {
 		fp = ws_cwstream_open_stdout(WS_FILE_UNCOMPRESSED, &err);
 		if (fp == NULL) {
-			ws_warning("Error opening standard out: %s", g_strerror(errno));
+			ws_warning("Error opening standard out: %s", g_strerror(err));
 			return EXIT_FAILURE;
 		}
         }
@@ -227,11 +228,18 @@ static int sdj_start_export(const int start_from_entries, const bool start_from_
 							appname,
 							-1,      /* section_length */
 							&bytes_written,
-							&err);
+							&err,
+							&err_info);
 	g_free(appname);
 
 	if (!success) {
-		ws_warning("Can't write pcapng file header");
+		if (err_info) {
+			ws_warning("Can't write pcapng file header: %s (%s)",
+				g_strerror(err), err_info);
+		} else {
+			ws_warning("Can't write pcapng file header: %s",
+				g_strerror(err));
+		}
 		goto cleanup;
 	}
 
@@ -300,14 +308,8 @@ cleanup:
 		sd_journal_close(jnl);
 	}
 
-	if (err_info) {
-		ws_warning("%s", err_info);
-	}
-
-	g_free(err_info);
-
 	/* clean up and exit */
-        ws_cwstream_close(fp, NULL);
+        ws_cwstream_close(fp, NULL, NULL);
 	return ret;
 }
 

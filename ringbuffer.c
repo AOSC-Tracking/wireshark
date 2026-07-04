@@ -301,14 +301,15 @@ ringbuf_init_libpcap_fdopen(int *err)
  * Switches to the next ringbuffer file
  */
 bool
-ringbuf_switch_file(ws_cwstream* *pdh, char **save_file, int *save_file_fd, int *err)
+ringbuf_switch_file(ws_cwstream* *pdh, char **save_file, int *save_file_fd,
+                    int *err, const char **err_info)
 {
     int     next_file_index;
     rb_file *next_rfile = NULL;
 
     /* close current file */
 
-    if (!ws_cwstream_close(rb_data.pdh, err)) {
+    if (!ws_cwstream_close(rb_data.pdh, err, err_info)) {
         ws_close(rb_data.fd);  /* XXX - the above should have closed this already */
         rb_data.pdh = NULL;    /* it's still closed, we just got an error while closing */
         rb_data.fd = -1;
@@ -349,13 +350,13 @@ ringbuf_switch_file(ws_cwstream* *pdh, char **save_file, int *save_file_fd, int 
  * Calls fclose() for the current ringbuffer file
  */
 bool
-ringbuf_libpcap_dump_close(char **save_file, int *err)
+ringbuf_libpcap_dump_close(char **save_file, int *err, const char **err_info)
 {
     bool      ret_val = true;
 
     /* close current file, if it's open */
     if (rb_data.pdh != NULL) {
-        if (!ws_cwstream_close(rb_data.pdh, err)) {
+        if (!ws_cwstream_close(rb_data.pdh, err, err_info)) {
             ws_close(rb_data.fd);
             ret_val = false;
         }
@@ -413,7 +414,7 @@ ringbuf_error_cleanup(void)
 {
     unsigned int i;
 
-    /* try to close via wtap */
+    /* try to close via ws_cwstream */
     if (rb_data.pdh != NULL) {
         /*
          * XXX - if fclose() is guaranteed to close the underlying
@@ -424,7 +425,7 @@ ringbuf_error_cleanup(void)
          * ws_cwstream_close()  succeeds shouldn't be necessary -
          * just set it unconditionally.
          */
-        if (ws_cwstream_close(rb_data.pdh, NULL)) {
+        if (ws_cwstream_close(rb_data.pdh, NULL, NULL)) {
             rb_data.fd = -1;
         }
         rb_data.pdh = NULL;

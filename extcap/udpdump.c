@@ -153,6 +153,7 @@ static int setup_dumpfile(const char* fifo, ws_cwstream** fp)
 {
 	uint64_t bytes_written = 0;
 	int err;
+	const char *err_info;
 
 	if (!g_strcmp0(fifo, "-")) {
 		*fp = ws_cwstream_open_stdout(WS_FILE_UNCOMPRESSED, &err);
@@ -170,12 +171,13 @@ static int setup_dumpfile(const char* fifo, ws_cwstream** fp)
 		return EXIT_FAILURE;
 	}
 
-	if (!libpcap_write_file_header(*fp, 252, PCAP_SNAPLEN, false, &bytes_written, &err)) {
+	if (!libpcap_write_file_header(*fp, 252, PCAP_SNAPLEN, false, &bytes_written, &err, &err_info)) {
+		/* XXX - err may be a FILE_ERR_ code */
 		ws_warning("Can't write pcap file header: %s", g_strerror(err));
 		return EXIT_FAILURE;
 	}
 
-	ws_cwstream_flush(*fp, &err);
+	ws_cwstream_flush(*fp, &err, &err_info);
 
 	return EXIT_SUCCESS;
 }
@@ -253,6 +255,7 @@ static int dump_packet(const char* proto_name, const uint16_t listenport, const 
 	int64_t curtime = g_get_real_time();
 	uint64_t bytes_written = 0;
 	int err;
+	const char *err_info;
 	int ret = EXIT_SUCCESS;
 
 	/* The space we need is the standard header + variable lengths */
@@ -270,12 +273,12 @@ static int dump_packet(const char* proto_name, const uint16_t listenport, const 
 
 	if (!libpcap_write_packet(fp,
 			(uint32_t)(curtime / WS_USECS_PER_SEC), (uint32_t)(curtime % WS_USECS_PER_SEC),
-			offset, offset, mbuf, &bytes_written, &err)) {
+			offset, offset, mbuf, &bytes_written, &err, &err_info)) {
 		ws_warning("Can't write packet: %s", g_strerror(err));
 		ret = EXIT_FAILURE;
 	}
 
-	ws_cwstream_flush(fp, &err);
+	ws_cwstream_flush(fp, &err, &err_info);
 
 	g_free(mbuf);
 	return ret;
@@ -292,7 +295,7 @@ static void run_listener(const char* fifo, const uint16_t port, const char* prot
 
 	if (setup_dumpfile(fifo, &fp) == EXIT_FAILURE) {
 		if (fp)
-			ws_cwstream_close(fp, NULL);
+			ws_cwstream_close(fp, NULL, NULL);
 		return;
 	}
 
@@ -335,7 +338,7 @@ static void run_listener(const char* fifo, const uint16_t port, const char* prot
 		}
 	}
 
-	ws_cwstream_close(fp, NULL);
+	ws_cwstream_close(fp, NULL, NULL);
 	closesocket(sock);
 	g_free(buf);
 }

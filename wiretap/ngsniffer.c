@@ -2070,7 +2070,7 @@ ngsniffer_dump_can_write_encap(int encap)
 /* Returns true on success, false on failure; sets "*err" to an error code on
    failure */
 static bool
-ngsniffer_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
+ngsniffer_dump_open(wtap_dumper *wdh, int *err, char **err_info)
 {
 	ngsniffer_dump_t *ngsniffer;
 	char buf[6] = {REC_VERS, 0x00, 0x12, 0x00, 0x00, 0x00}; /* version record */
@@ -2086,9 +2086,9 @@ ngsniffer_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
 
 	/* Write the file header. */
 	if (!wtap_dump_file_write(wdh, ngsniffer_magic, sizeof ngsniffer_magic,
-				  err))
+				  err, err_info))
 		return false;
-	if (!wtap_dump_file_write(wdh, buf, 6, err))
+	if (!wtap_dump_file_write(wdh, buf, 6, err, err_info))
 		return false;
 
 	return true;
@@ -2098,7 +2098,7 @@ ngsniffer_dump_open(wtap_dumper *wdh, int *err, char **err_info _U_)
    Returns true on success, false on failure. */
 static bool
 ngsniffer_dump(wtap_dumper *wdh, const wtap_rec *rec,
-	       int *err, char **err_info _U_)
+	       int *err, char **err_info)
 {
 	const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
 	ngsniffer_dump_t *ngsniffer = (ngsniffer_dump_t *)wdh->priv;
@@ -2169,7 +2169,7 @@ ngsniffer_dump(wtap_dumper *wdh, const wtap_rec *rec,
 		version.cmprs_level = 0;
 		version.rsvd[0] = 0;
 		version.rsvd[1] = 0;
-		if (!wtap_dump_file_write(wdh, &version, sizeof version, err))
+		if (!wtap_dump_file_write(wdh, &version, sizeof version, err, err_info))
 			return false;
 	}
 
@@ -2179,7 +2179,7 @@ ngsniffer_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	buf[3] = (char)((rec->rec_header.packet_header.caplen + sizeof(struct frame2_rec))/256);
 	buf[4] = 0x00;
 	buf[5] = 0x00;
-	if (!wtap_dump_file_write(wdh, buf, 6, err))
+	if (!wtap_dump_file_write(wdh, buf, 6, err, err_info))
 		return false;
 	/* Seconds since the start of the capture */
 	tsecs = rec->ts.secs - ngsniffer->start;
@@ -2235,10 +2235,10 @@ ngsniffer_dump(wtap_dumper *wdh, const wtap_rec *rec,
 	rec_hdr.flags = 0;
 	rec_hdr.true_size = rec->rec_header.packet_header.len != rec->rec_header.packet_header.caplen ? GUINT16_TO_LE(rec->rec_header.packet_header.len) : 0;
 	rec_hdr.rsvd = 0;
-	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err))
+	if (!wtap_dump_file_write(wdh, &rec_hdr, sizeof rec_hdr, err, err_info))
 		return false;
 	if (!wtap_dump_file_write(wdh, ws_buffer_start_ptr(&rec->data),
-	    rec->rec_header.packet_header.caplen, err))
+	    rec->rec_header.packet_header.caplen, err, err_info))
 		return false;
 	return true;
 }
@@ -2246,12 +2246,12 @@ ngsniffer_dump(wtap_dumper *wdh, const wtap_rec *rec,
 /* Finish writing to a dump file.
    Returns true on success, false on failure. */
 static bool
-ngsniffer_dump_finish(wtap_dumper *wdh, int *err, char **err_info _U_)
+ngsniffer_dump_finish(wtap_dumper *wdh, int *err, char **err_info)
 {
 	/* EOF record */
 	char buf[6] = {REC_EOF, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-	if (!wtap_dump_file_write(wdh, buf, 6, err))
+	if (!wtap_dump_file_write(wdh, buf, 6, err, err_info))
 		return false;
 	return true;
 }

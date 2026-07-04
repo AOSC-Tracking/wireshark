@@ -587,7 +587,7 @@ catapult_dct2000_dump_can_write_encap(int encap)
 
 static bool
 catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
-                      int *err, char **err_info _U_)
+                      int *err, char **err_info)
 {
     const union wtap_pseudo_header *pseudo_header = &rec->rec_header.packet_header.pseudo_header;
     uint32_t n;
@@ -627,10 +627,10 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
         /* Write out saved first line */
         if (!wtap_dump_file_write(wdh, file_externals->firstline,
-                                  file_externals->firstline_length, err)) {
+                                  file_externals->firstline_length, err, err_info)) {
             return false;
         }
-        if (!wtap_dump_file_write(wdh, "\n", 1, err)) {
+        if (!wtap_dump_file_write(wdh, "\n", 1, err, err_info)) {
             return false;
         }
 
@@ -638,10 +638,10 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
            opening time of the log.
         */
         if (!wtap_dump_file_write(wdh, file_externals->secondline,
-                                  file_externals->secondline_length, err)) {
+                                  file_externals->secondline_length, err, err_info)) {
             return false;
         }
-        if (!wtap_dump_file_write(wdh, "\n", 1, err)) {
+        if (!wtap_dump_file_write(wdh, "\n", 1, err, err_info)) {
             return false;
         }
 
@@ -668,7 +668,7 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
     /* Write out text before timestamp */
     if (!wtap_dump_file_write(wdh, prefix->before_time,
-                              strlen(prefix->before_time), err)) {
+                              strlen(prefix->before_time), err, err_info)) {
         return false;
     }
 
@@ -697,13 +697,13 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
     }
 
     /* Write out the calculated timestamp */
-    if (!wtap_dump_file_write(wdh, time_string, strlen(time_string), err)) {
+    if (!wtap_dump_file_write(wdh, time_string, strlen(time_string), err, err_info)) {
         return false;
     }
 
     /* Write out text between timestamp and start of hex data */
     if (prefix->has_l) {
-        if (!wtap_dump_file_write(wdh, " l ", 3, err)) {
+        if (!wtap_dump_file_write(wdh, " l ", 3, err, err_info)) {
             return false;
         }
     }
@@ -745,7 +745,7 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
 
     /**************************************/
     /* Remainder is encapsulated protocol */
-    if (!wtap_dump_file_write(wdh, is_sprint ? " " : "$", 1, err)) {
+    if (!wtap_dump_file_write(wdh, is_sprint ? " " : "$", 1, err, err_info)) {
         return false;
     }
 
@@ -757,20 +757,20 @@ catapult_dct2000_dump(wtap_dumper *wdh, const wtap_rec *rec,
             c[1] = char_from_hex((uint8_t)(pd[n] & 0x0f));
 
             /* Write both hex chars of byte together */
-            if (!wtap_dump_file_write(wdh, c, 2, err)) {
+            if (!wtap_dump_file_write(wdh, c, 2, err, err_info)) {
                 return false;
             }
         }
     }
     else {
         /* Comment */
-        if (!wtap_dump_file_write(wdh, pd+n, rec->rec_header.packet_header.len-n, err)) {
+        if (!wtap_dump_file_write(wdh, pd+n, rec->rec_header.packet_header.len-n, err, err_info)) {
             return false;
         }
     }
 
     /* End the line */
-    if (!wtap_dump_file_write(wdh, "\n", 1, err)) {
+    if (!wtap_dump_file_write(wdh, "\n", 1, err, err_info)) {
         return false;
     }
 
