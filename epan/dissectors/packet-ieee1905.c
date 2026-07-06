@@ -9596,7 +9596,7 @@ dissect_ieee1905_tlvs(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree)
         * type and len
         */
         tlv_len = min(tvb_get_ntohs(tvb, offset + 1),
-                    tvb_reported_length_remaining(tvb, offset) - 3);
+                    tvb_reported_length_remaining(tvb, offset + 3));
 
         tlv_tree = proto_tree_add_subtree(tree, tvb, offset, tlv_len + 3,
                                           ett_tlv, NULL, val_to_str_ext(pinfo->pool, tlv_type,
