@@ -337,7 +337,6 @@ set(DISSECTOR_PUBLIC_HEADERS
 	packet-q931.h
 	packet-q932.h
 	packet-qsig.h
-	packet-qmux.h
 	packet-quic.h
 	packet-raknet.h
 	packet-rlc-3gpp-common.h

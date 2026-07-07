@@ -28,7 +28,6 @@
 #include "packet-tls-utils.h"
 #include "packet-tcp.h"
 #include "packet-quic.h"
-#include "packet-qmux.h"
 
 /* Prototypes */
 void proto_reg_handoff_qmux(void);
@@ -158,6 +157,11 @@ qmux_get_conn_info(packet_info *pinfo)
     return conn;
 }
 
+/* QMux-specific frame types */
+#define QMUX_FT_QX_TRANSPORT_PARAMETERS  UINT64_C(0x3f5153300d0a0d0a)
+#define QMUX_FT_QX_PING_REQUEST          UINT64_C(0x348c67529ef8c7bd)
+#define QMUX_FT_QX_PING_RESPONSE         UINT64_C(0x348c67529ef8c7be)
+
 /* Frame types that are prohibited in QMux (Section 4 of draft-ietf-quic-qmux-01) */
 static bool
 qmux_frame_type_is_prohibited(uint64_t frame_type)
@@ -190,6 +194,9 @@ qmux_frame_type_is_prohibited(uint64_t frame_type)
 
 /* max_datagram_frame_size (RFC 9221, permitted per QMux Section 9.1) */
 #define QMUX_TP_ID_MAX_DATAGRAM_FRAME_SIZE              0x20
+
+/* QMux transport parameter IDs */
+#define QMUX_TP_MAX_RECORD_SIZE           UINT64_C(0x0571c59429cd0845)
 
 static const val64_string qmux_tp_id_vals[] = {
     { QMUX_TP_ID_MAX_IDLE_TIMEOUT,                    "max_idle_timeout" },
