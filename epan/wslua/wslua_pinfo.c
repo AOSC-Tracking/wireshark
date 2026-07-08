@@ -85,7 +85,7 @@ WSLUA_METAMETHOD PrivateTable__tostring(lua_State* L) {
     WSLUA_RETURN(1); /* A string with all keys in the table. */
 }
 
-static int PrivateTable__index(lua_State* L) {
+WSLUA_METAMETHOD PrivateTable__index(lua_State* L) {
     /* Gets the text of a specific entry. */
     PrivateTable priv = checkPrivateTable(L,1);
     const char* name = luaL_checkstring(L,2);
@@ -102,7 +102,7 @@ static int PrivateTable__index(lua_State* L) {
     return 1;
 }
 
-static int PrivateTable__newindex(lua_State* L) {
+WSLUA_METAMETHOD PrivateTable__newindex(lua_State* L) {
     /* Sets the text of a specific entry. */
     PrivateTable priv = checkPrivateTable(L,1);
     const char* name = luaL_checkstring(L,2);
@@ -160,10 +160,10 @@ static int PrivateTable_pairs_iter(lua_State* L) {
     return 2;
 }
 
-static int PrivateTable__pairs(lua_State* L) {
-    /* __pairs returns (iter, state, control). All iteration state
-     * lives in the iterator closure's upvalues, so we can just pass
-     * nil for state/control. */
+WSLUA_METAMETHOD PrivateTable__pairs(lua_State* L) {
+    /* Returns (iter, state, control). All iteration state
+       lives in the iterator closure's upvalues, so we can just pass
+       nil for state/control. */
     PrivateTable priv = checkPrivateTable(L, 1);
 
     /* Build the sorted key snapshot upfront. */
