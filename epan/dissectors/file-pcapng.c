@@ -1708,6 +1708,9 @@ dissect_nrb_data(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb,
     records_item = proto_tree_add_item(tree, hf_pcapng_records, tvb, offset, -1, ENC_NA);
     records_tree = proto_item_add_subtree(records_item, ett_pcapng_records);
 
+    proto_item_append_text(argp->block_item, " %u", argp->info->name_res_number);
+    argp->info->name_res_number += 1;
+
     while (tvb_reported_length_remaining(tvb, offset) > 0) {
         record_item = proto_tree_add_item(records_tree, hf_pcapng_record, tvb, offset, -1, ENC_NA);
         record_tree = proto_item_add_subtree(record_item, ett_pcapng_record);
@@ -1980,9 +1983,13 @@ int dissect_block(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb, struct in
     else {
         block_type_name = val_to_str_const(block_type, block_type_vals, "Unknown");
     }
-    if (pref_additional_block_info)
+    if (pref_additional_block_info) {
         proto_item_append_text(block_item, " %u: Offset: 0x%08" PRIx64 " (%" PRIu64 "), Length: %u, %s",
             info->block_number, info->block_offset, info->block_offset, length, block_type_name);
+    }
+    else {
+        proto_item_append_text(block_item, " %u: %s", info->block_number, block_type_name);
+    }
     proto_item_append_text(block_type_item, ": (%s)", block_type_name);
     proto_item_append_text(block_type_value_item, ": (%s)", block_type_name);
     info->block_number += 1;
@@ -2120,7 +2127,8 @@ dissect_pcapng(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _
     info.prev_block_length = 0;
     info.block_number = 1;
     info.section_number = 0;
-    info.interface_number = 0;
+    info.interface_number = 1;
+    info.name_res_number = 1;
     info.darwin_process_event_number = 0;
     info.frame_number = 1;
     info.interfaces = NULL;
@@ -2136,7 +2144,8 @@ dissect_pcapng(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _
         block_type = tvb_get_uint32(tvb, offset, info.encoding);
         if (block_type == BLOCK_TYPE_SHB) {
             info.section_number += 1;
-            info.interface_number = 0;
+            info.interface_number = 1;
+            info.name_res_number = 1;
             info.darwin_process_event_number = 0;
             info.frame_number = 1;
             if (info.interfaces != NULL) {
