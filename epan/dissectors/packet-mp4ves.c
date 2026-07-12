@@ -258,7 +258,7 @@ dissect_mp4ves_user_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 	bit_offset+=8;
 	start_bit_offset = bit_offset;
 	/* while( next_bits() != '000 0000 0000 0000 0000 0001') { */
-	while ( tvb_get_bits32(tvb,bit_offset, 24, ENC_BIG_ENDIAN) != 1){
+	while ( bit_offset + 24 <= tvb_reported_length(tvb) * 8 && tvb_get_bits32(tvb,bit_offset, 24, ENC_BIG_ENDIAN) != 1){
 		bit_offset+=8;
 		/* user_data 8 bits */
 	}

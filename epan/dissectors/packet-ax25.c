@@ -208,7 +208,7 @@ dissect_ax25( tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void* 
 
 	/* handle the vias, if any */
 	via_index = 0;
-	while ( ( tvb_get_uint8( tvb, offset - 1 ) & 0x01 ) == 0 )
+	while ( tvb_captured_length_remaining( tvb, offset ) > 0 && ( tvb_get_uint8( tvb, offset - 1 ) & 0x01 ) == 0 )
 		{
 		if ( via_index < AX25_MAX_DIGIS )
 			{

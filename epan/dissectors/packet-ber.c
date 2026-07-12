@@ -1310,7 +1310,7 @@ try_get_ber_length(tvbuff_t *tvb, unsigned offset, uint32_t *length, bool *ind, 
             /* ok in here we can traverse the BER to find the length, this will fix most indefinite length issues */
             /* Assumption here is that indefinite length is always used on constructed types*/
             /* check for EOC */
-            while (tvb_get_uint8(tvb, offset) || tvb_get_uint8(tvb, offset+1)) {
+            while (tvb_captured_length_remaining(tvb, offset) >= 2 && (tvb_get_uint8(tvb, offset) || tvb_get_uint8(tvb, offset+1))) {
                 /* not an EOC at offset */
                 s_offset = offset;
                 offset= get_ber_identifier(tvb, offset, &tclass, &tpc, &ttag);

@@ -128,8 +128,12 @@ bencoded_string_length(packet_info *pinfo _U_, tvbuff_t *tvb, unsigned *offset_p
   offset = *offset_ptr;
   start = offset;
 
-  while (tvb_get_uint8(tvb, offset) != ':' && --remaining)
-    ++offset;
+  while (remaining > 1 && tvb_get_uint8(tvb, offset) != ':') {
+    remaining--;
+    offset++;
+  }
+  if (tvb_get_uint8(tvb, offset) != ':')
+    return false;
 
   if (remaining && tvb_get_string_uint(tvb, start, offset-start, ENC_STR_DEC, length, NULL)) {
     ++offset; /* skip the ':' */
@@ -189,10 +193,12 @@ dissect_bencoded_int(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsign
   offset += 1;
   remaining -= 1;
   start_offset = offset;
-  while (tvb_get_uint8(tvb, offset) != 'e' && --remaining)
-    offset += 1;
+  while (remaining > 0 && tvb_get_uint8(tvb, offset) != 'e') {
+    remaining--;
+    offset++;
+  }
 
-  if (remaining == 0)
+  if (tvb_get_uint8(tvb, offset) != 'e')
     return 0;
 
   proto_tree_add_item(tree, hf_bencoded_list_terminator, tvb, offset, 1, ENC_ASCII);
@@ -329,7 +335,7 @@ dissect_bt_dht_values(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsig
   offset += 1;
 
   /* dissect bt-dht values */
-  while (tvb_get_uint8(tvb, offset) != 'e')
+  while (tvb_captured_length_remaining(tvb, offset) > 0 && tvb_get_uint8(tvb, offset) != 'e')
   {
     if (!bencoded_string_length(pinfo, tvb, &offset, &string_len))
     {

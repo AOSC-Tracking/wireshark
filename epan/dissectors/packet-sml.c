@@ -2655,7 +2655,7 @@ static void dissect_sml_file(tvbuff_t *tvb, packet_info *pinfo, unsigned *offset
 			length = 1;
 			*offset+=1;
 
-			while (tvb_get_uint8(tvb, *offset) == 0){
+			while (tvb_captured_length_remaining(tvb, *offset) > 0 && tvb_get_uint8(tvb, *offset) == 0){
 				length++;
 				*offset+=1;
 			}

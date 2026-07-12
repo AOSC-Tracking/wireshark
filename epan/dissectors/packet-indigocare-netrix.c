@@ -148,7 +148,7 @@ dissect_netrix(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *da
 	proto_item *header_item;
 	proto_tree *netrix_tree;
 	proto_tree *netrix_header_tree;
-	uint32_t current_offset = 0, header_offset, identifier_start, identifier_offset, data_start, data_offset, ett;
+	unsigned current_offset = 0, header_offset, identifier_start, identifier_offset, data_start, data_offset, ett;
 	int32_t header;
 	int32_t record_identifier;
 	int32_t group_number;
@@ -248,7 +248,7 @@ dissect_netrix(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree _U_, void *da
 	current_offset = header_offset + 1;
 
 	/* Read records */
-	while (tvb_get_uint8(tvb, current_offset) != INDIGOCARE_NETRIX_ETX) {
+	while (tvb_captured_length_remaining(tvb, current_offset) > 0 && tvb_get_uint8(tvb, current_offset) != INDIGOCARE_NETRIX_ETX) {
 		identifier_start = current_offset;
 		tvb_find_uint8_remaining(tvb, current_offset, INDIGOCARE_NETRIX_US, &identifier_offset);
 		tvb_get_string_int(tvb, current_offset, identifier_offset - current_offset, ENC_STR_DEC, &record_identifier, NULL);

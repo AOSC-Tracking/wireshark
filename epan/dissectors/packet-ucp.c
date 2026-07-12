@@ -957,12 +957,12 @@ ucp_handle_data(proto_tree *tree, tvbuff_t *tvb, int field, unsigned *offset)
 {
     int          tmpoff = *offset;
 
-    while (tvb_get_uint8(tvb, tmpoff++) != '/')
-        ;
+    while (tvb_captured_length_remaining(tvb, tmpoff) > 0 && tvb_get_uint8(tvb, tmpoff) != '/')
+        tmpoff++;
     if ((tmpoff - *offset) > 1)
         proto_tree_add_item(tree, field, tvb, *offset,
                             tmpoff - *offset - 1, ENC_NA);
-    *offset = tmpoff;
+    *offset = tmpoff + 1; /* Skip the '/' */
 }
 
 static void
@@ -970,12 +970,12 @@ ucp_handle_data_string(proto_tree *tree, tvbuff_t *tvb, int field, unsigned *off
 {
     int          tmpoff = *offset;
 
-    while (tvb_get_uint8(tvb, tmpoff++) != '/')
-        ;
+    while (tvb_captured_length_remaining(tvb, tmpoff) > 0 && tvb_get_uint8(tvb, tmpoff) != '/')
+        tmpoff++;
     if ((tmpoff - *offset) > 1)
         proto_tree_add_item(tree, field, tvb, *offset,
                             tmpoff - *offset - 1, ENC_ASCII|ENC_NA);
-    *offset = tmpoff;
+    *offset = tmpoff + 1; /* Skip the '/' */
 }
 
 /*!
@@ -1041,8 +1041,11 @@ ucp_handle_XSer(proto_tree *tree, tvbuff_t *tvb)
     unsigned     intval;
     int          service;
     int          len;
+    unsigned     max_len = tvb_captured_length_remaining(tvb, offset);
 
-    while ((intval = tvb_get_uint8(tvb, offset)) != '/') {
+    while (offset < max_len && (intval = tvb_get_uint8(tvb, offset)) != '/') {
+        if (offset + 4 > max_len)
+            break;
         service = AHex2Bin(intval);
         intval = tvb_get_uint8(tvb, offset+1);
         service = service * 16 + AHex2Bin(intval);
@@ -1050,6 +1053,8 @@ ucp_handle_XSer(proto_tree *tree, tvbuff_t *tvb)
         len = AHex2Bin(intval);
         intval = tvb_get_uint8(tvb, offset+3);
         len = len * 16 + AHex2Bin(intval);
+        if (offset + 4 + (2 * len) > max_len)
+            break;
         proto_tree_add_uint(tree, hf_xser_service, tvb, offset,   2, service);
         proto_tree_add_uint(tree, hf_xser_length,  tvb, offset+2, 2, len);
         proto_tree_add_item(tree, hf_xser_data,    tvb, offset+4, len*2, ENC_ASCII);
@@ -1744,8 +1749,8 @@ add_5xO(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb)
     }
     UcpHandleString(hf_ucp_parm_HPLMN);
     tmpoff = offset;                            /* Extra services       */
-    while (tvb_get_uint8(tvb, tmpoff++) != '/')
-        ;
+    while (tvb_captured_length_remaining(tvb, tmpoff) > 0 && tvb_get_uint8(tvb, tmpoff) != '/')
+        tmpoff++;
     if ((tmpoff - offset) > 1) {
         int      len = tmpoff - offset - 1;
         proto_tree *subtree;
@@ -1755,7 +1760,7 @@ add_5xO(proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb)
         subtree = proto_item_add_subtree(ti, ett_XSer);
         ucp_handle_XSer(subtree, tmptvb);
     }
-    offset = tmpoff;
+    offset = tmpoff + 1; /* Skip the '/' */
     UcpHandleDataString(hf_ucp_parm_RES4);
     UcpHandleDataString(hf_ucp_parm_RES5);
 }

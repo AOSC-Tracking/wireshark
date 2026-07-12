@@ -2013,7 +2013,7 @@ dissect_nmea0183_tag_blocks(tvbuff_t* tvb, packet_info* pinfo _U_, proto_tree* t
     unsigned start_offset;
     unsigned end_offset;
 
-    while (tvb_get_uint8(tvb, offset) == '\\') {
+    while (tvb_captured_length_remaining(tvb, offset) > 0 && tvb_get_uint8(tvb, offset) == '\\') {
         start_offset = offset;
         offset++;
         if (!tvb_find_uint8_remaining(tvb, offset, '\\', &end_offset)) {

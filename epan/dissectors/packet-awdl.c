@@ -1437,7 +1437,7 @@ dissect_awdl_action(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *d
 static int
 dissect_awdl_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* data _U_)
 {
-  int       offset = 0;
+  unsigned  offset = 0;
   unsigned  etype;
   tvbuff_t *next_tvb;
   proto_item *ti;
@@ -1475,7 +1475,7 @@ dissect_awdl_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void* dat
 
       start_offset = offset;
 
-      while (tvb_get_uint8(tvb, offset) != 3) {
+      while (tvb_captured_length_remaining(tvb, offset) > 0 && tvb_get_uint8(tvb, offset) != 3) {
           offset += awdl_add_tagged_field(pinfo, tagged_tree, tvb, offset, TAG_LENGTH_SHORT);
       }
 
