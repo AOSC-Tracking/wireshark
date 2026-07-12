@@ -116,6 +116,21 @@ class TestWslua:
         '''wslua utility functions'''
         check_lua_script('util.lua', empty_pcap, True)
 
+    def test_wslua_capture_file_info_pcap(self, check_lua_script):
+        '''wslua capture file info - pcap'''
+        check_lua_script('capture_file_info.lua', dhcp_pcap, True)
+
+    def test_wslua_capture_file_info_pcapng(self, check_lua_script):
+        '''wslua capture file info - pcapng'''
+        check_lua_script('capture_file_info.lua', 'dhcp.pcapng', True,
+            '-X', 'lua_script1:expect_type=pcapng')
+
+    def test_wslua_capture_file_info_gzip(self, check_lua_script):
+        '''wslua capture file info - gzip compressed'''
+        check_lua_script('capture_file_info.lua', wpa_induction_pcap_gz, True,
+            '-X', 'lua_script1:expect_compression=gzip',
+            '-X', 'lua_script1:expect_encap=ieee-802-11-radiotap')
+
     # Mode_1, mode_2, and mode_3, and fpm were all under wslua_step_dissector_test
     # in the Bash version.
     def test_wslua_heur_dissector_mode_1(self, check_lua_script_verify):

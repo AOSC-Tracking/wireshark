@@ -147,6 +147,14 @@
 
 capture_file cfile;
 
+#ifdef HAVE_LUA
+static capture_file *
+tshark_get_capture_file(void)
+{
+    return &cfile;
+}
+#endif
+
 static uint32_t cum_bytes;
 static frame_data ref_frame;
 static frame_data prev_dis_frame;
@@ -1372,6 +1380,9 @@ main(int argc, char *argv[])
     app_data.register_func = register_all_protocols;
     app_data.handoff_func = register_all_protocol_handoffs;
     app_data.tap_reg_listeners = tap_reg_listener;
+#ifdef HAVE_LUA
+    wslua_set_capture_file_callback(tshark_get_capture_file);
+#endif
     if (!epan_init(NULL, NULL, true, &app_data)) {
         exit_status = WS_EXIT_INIT_FAILED;
         goto clean_exit;

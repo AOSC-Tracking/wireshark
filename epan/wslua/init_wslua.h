@@ -14,11 +14,29 @@
 #include <epan/register.h> /* for register_cb */
 #include <stdbool.h>
 
-#include "epan/register.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
+
+struct _capture_file;
+
+typedef struct _capture_file *(*wslua_capture_file_callback)(void);
+
+/**
+ * @brief Sets a callback used by Lua to get the current capture file.
+ *
+ * Applications embedding WSLua call this once at startup to provide a way
+ * to retrieve the currently active capture file. The callback returns NULL
+ * when no file is open.
+ *
+ * @param cb A callback returning a pointer to the current capture_file.
+ */
+WS_DLL_PUBLIC void wslua_set_capture_file_callback(wslua_capture_file_callback cb);
+
+/**
+ * @brief Returns the current capture file, or NULL if none is open.
+ */
+WS_DLL_PUBLIC struct _capture_file *wslua_get_capture_file(void);
 
 /**
  * @brief Counts the number of Lua plugins.

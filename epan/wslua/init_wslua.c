@@ -55,6 +55,19 @@ int lua_dissectors_table_ref = LUA_NOREF;
 int lua_heur_dissectors_table_ref = LUA_NOREF;
 const char* lua_app_env_var_prefix;
 
+static wslua_capture_file_callback cap_file_cb;
+
+void wslua_set_capture_file_callback(wslua_capture_file_callback cb)
+{
+    cap_file_cb = cb;
+}
+
+struct _capture_file *
+wslua_get_capture_file(void)
+{
+    return cap_file_cb ? cap_file_cb() : NULL;
+}
+
 static int proto_lua;
 
 static int hf_wslua_fake;
