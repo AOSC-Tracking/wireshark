@@ -42,18 +42,6 @@
 int _debug_conversation_indent;
 #endif
 
-/*
- * We could use an element list here, but this is effectively a parameter list
- * for find_conversation and is more compact.
- */
-struct conversation_addr_port_endpoints {
-    address addr1;
-    address addr2;
-    uint32_t port1;
-    uint32_t port2;
-    conversation_type ctype;
-};
-
 /* Element offsets for address+port conversations */
 enum {
     ADDR1_IDX,
