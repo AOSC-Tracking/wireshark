@@ -22,6 +22,7 @@
 #include <epan/proto_data.h>
 #include <epan/tfs.h>
 #include <epan/iana-info.h>
+#include <epan/exceptions.h>
 #include <wsutil/array.h>
 
 #include <wsutil/str_util.h>
@@ -331,7 +332,7 @@ static heur_dissector_list_t cotp_cc_heur_subdissector_list;
 /* List of dissectors to call for COTP packets put atop the Inactive
    Subset of CLNP. */
 static heur_dissector_list_t cotp_is_heur_subdissector_list;
-/* List of dissectors to call for COTP packets put atop CLNP */
+/* List of dissectors to call for COTP packets put atop CLNP or TPKT */
 static heur_dissector_list_t cotp_heur_subdissector_list;
 /* List of dissectors to call for CLTP packets put atop CLNP */
 static heur_dissector_list_t cltp_heur_subdissector_list;
@@ -360,6 +361,12 @@ static const enum_val_t tsap_display_options[] = {
 /* function definitions */
 
 #define MAX_TSAP_LEN    32
+
+typedef struct _cotp_use_endpoints_t {
+  packet_info *pinfo;
+  bool saved_use_endpoints;
+  struct conversation_addr_port_endpoints *saved_endpoints;
+} cotp_use_endpoints_t;
 
 typedef struct _cotp_flow_info_t {
   uint16_t ref; // The dst-ref of this flow
@@ -471,6 +478,14 @@ static uint16_t get_cotp_frag_id(packet_info *pinfo, cotp_flow_info_t *flow_info
     flow_info->frag_id++;
   }
   return frag_id;
+}
+
+static void cotp_reset_conv_endpoints(void *data)
+{
+  cotp_use_endpoints_t *saved_data = (cotp_use_endpoints_t*)data;
+  packet_info *pinfo = saved_data->pinfo;
+  pinfo->use_conv_addr_port_endpoints = saved_data->saved_use_endpoints;
+  pinfo->conv_addr_port_endpoints = saved_data->saved_endpoints;
 }
 
 static char *print_tsap(wmem_allocator_t *scope, tvbuff_t *tvb, int offset, int length)
@@ -1187,6 +1202,17 @@ static int ositp_decode_DT(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
     col_append_str(pinfo->cinfo, COL_INFO, " EOT");
   }
 
+  /* We want to set a conversation so that heuristic subdissectors that
+   * call conversation_set_dissector, e.g. TLS, set themselves as the
+   * dissector for the COTP conversation instead of for the underyling
+   * TCP conversation when TPKT (RFC 2126) is used. (That would result
+   * in TPKT and thus this no longer being called.) That means changing
+   * what what conversation "find_or_create_conversation" finds. */
+  cotp_use_endpoints_t saved_endpoints = { pinfo, pinfo->use_conv_addr_port_endpoints, pinfo->conv_addr_port_endpoints };
+  CLEANUP_PUSH(cotp_reset_conv_endpoints, &saved_endpoints);
+
+  conversation_set_conv_addr_port_endpoints(pinfo, &pinfo->src, &pinfo->dst, CONVERSATION_COTP, pinfo->srcport, pinfo->destport);
+
   if (cotp_reassemble) {
     /*
      * XXX - these sequence numbers are connection sequence number,
@@ -1252,7 +1278,10 @@ static int ositp_decode_DT(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
      * - Reassembly option is checked and this packet is the last fragment
      */
     if (!cotp_reassemble || !fragment) {
-      if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
+      if (try_conversation_dissector(&pinfo->src, &pinfo->dst, CONVERSATION_COTP,
+                                     pinfo->srcport, pinfo->destport, next_tvb, pinfo, tree, NULL, 0)) {
+        *subdissector_found = true;
+      } else if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
                                   tree, &hdtbl_entry, NULL)) {
         *subdissector_found = true;
       } else {
@@ -1263,6 +1292,8 @@ static int ositp_decode_DT(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
 
   offset += tvb_captured_length_remaining(tvb, offset);
   /* we dissected all of the containing PDU */
+
+  CLEANUP_CALL_AND_POP;
 
   return offset;
 
@@ -1459,6 +1490,17 @@ static int ositp_decode_ED(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
     ositp_decode_var_part(tvb, offset, li, 4, tpdu_len, pinfo, cotp_tree);
   offset += li;
 
+  /* We want to set a conversation so that heuristic subdissectors that
+   * call conversation_set_dissector, e.g. TLS, set themselves as the
+   * dissector for the COTP conversation instead of for the underyling
+   * TCP conversation when TPKT (RFC 2126) is used. (That would result
+   * in TPKT and thus this no longer being called.) That means changing
+   * what what conversation "find_or_create_conversation" finds. */
+  cotp_use_endpoints_t saved_endpoints = { pinfo, pinfo->use_conv_addr_port_endpoints, pinfo->conv_addr_port_endpoints };
+  CLEANUP_PUSH(cotp_reset_conv_endpoints, &saved_endpoints);
+
+  conversation_set_conv_addr_port_endpoints(pinfo, &pinfo->src, &pinfo->dst, CONVERSATION_COTP, pinfo->srcport, pinfo->destport);
+
   /*
    * Tell subdissectors that this is in an ED packet?
    */
@@ -1475,7 +1517,10 @@ static int ositp_decode_ED(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
     /*
      * ED TPDUs are never fragmented
      */
-    if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
+    if (try_conversation_dissector(&pinfo->src, &pinfo->dst, CONVERSATION_COTP,
+                                   pinfo->srcport, pinfo->destport, next_tvb, pinfo, tree, NULL, 0)) {
+      *subdissector_found = true;
+    } else if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
                                 tree, &hdtbl_entry, NULL)) {
       *subdissector_found = true;
     } else {
@@ -1485,6 +1530,8 @@ static int ositp_decode_ED(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpdu,
 
   offset += tvb_captured_length_remaining(tvb, offset);
      /* we dissected all of the containing PDU */
+
+  CLEANUP_CALL_AND_POP;
 
   return offset;
 
@@ -1650,6 +1697,33 @@ static int ositp_decode_CR_CC(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpd
   offset += 1;
   li -= 1;
 
+  /* We want to set a conversation so that heuristic subdissectors that
+   * call conversation_set_dissector, e.g. TLS, set themselves as the
+   * dissector for the COTP conversation instead of for the underyling
+   * TCP conversation when TPKT (RFC 2126) is used. (That would result
+   * in TPKT and thus this no longer being called.) That means changing
+   * what what conversation "find_or_create_conversation" finds.
+   *
+   * Ideally there should be a PT_COTP or similar, but the existing standard
+   * conversation code, especially find_or_create_conversation and
+   * find_conversation_pinfo, doesn't deal well with a protocol where only
+   * one of the src or dest ports may be present in a given frame (but both
+   * src and dest do exist for the conversation). We could add bits (e.g.,
+   * to pinfo->presence_flags) indicating which ports are present or not
+   * resent, but that might require changes to all dissectors that set ports.
+   */
+  cotp_use_endpoints_t saved_endpoints = { pinfo, pinfo->use_conv_addr_port_endpoints, pinfo->conv_addr_port_endpoints };
+  CLEANUP_PUSH(cotp_reset_conv_endpoints, &saved_endpoints);
+
+  conversation_set_conv_addr_port_endpoints(pinfo, &pinfo->src, &pinfo->dst, CONVERSATION_COTP, pinfo->srcport, pinfo->destport);
+  /* Note we *cannot* set pinfo->can_desegment here, because we don't
+   * handle the next layer dissector PDUs fragmented across reassembled
+   * TSDUs. The file in #21350 has some examples of TLS records in such
+   * a way (it has TPKT segmented over TCP, COTP TSDUs segmented into
+   * multiple TPDUs (one per TPKT), TLS records fragmented across multiple
+   * TSDUs, and possibly application data fragmented over TLS records.
+   * A fragmentation three-way or four-way.) */
+
   if (li > 0) {
     /* There's more data left, so we have the variable part.
 
@@ -1681,7 +1755,10 @@ static int ositp_decode_CR_CC(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpd
   if (tvb_captured_length_remaining(tvb, offset)) {
     next_tvb = tvb_new_subset_remaining(tvb, offset);
     if (!uses_inactive_subset){
-      if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
+      if (try_conversation_dissector(&pinfo->src, &pinfo->dst, CONVERSATION_COTP,
+                                     pinfo->srcport, pinfo->destport, next_tvb, pinfo, tree, NULL, 0)) {
+        *subdissector_found = true;
+      } else if (dissector_try_heuristic(cotp_heur_subdissector_list, next_tvb, pinfo,
                                   tree, &hdtbl_entry, NULL)) {
         *subdissector_found = true;
       } else {
@@ -1693,6 +1770,8 @@ static int ositp_decode_CR_CC(tvbuff_t *tvb, int offset, uint8_t li, uint8_t tpd
     offset += tvb_captured_length_remaining(tvb, offset);
     /* we dissected all of the containing PDU */
   }
+
+  CLEANUP_CALL_AND_POP;
 
   return offset;
 
