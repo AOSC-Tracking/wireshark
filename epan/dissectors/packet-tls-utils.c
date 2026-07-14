@@ -1877,6 +1877,8 @@ static const ssl_alpn_prefix_match_protocol_t ssl_alpn_prefix_match_protocols[] 
     { "spdy/",              "spdy" },
     /* draft-ietf-httpbis-http2-16 */
     { "h2-",                "http2" }, /* draft versions */
+    /* draft-ietf-quic-qmux: HTTP/3 over QMux draft versions */
+    { "h3qx-",             "qmux" },
 };
 
 const value_string compress_certificate_algorithm_vals[] = {

@@ -1225,3 +1225,91 @@ class TestDissectUsbHid:
                 '-Tfields', '-eusbhid.data.padding',
             ), encoding='utf-8', env=test_env)
         assert stdout.strip() == '03,ff07\n01,b907\n00,0000'
+
+class TestDissectQmux:
+    def test_qmux_transport_parameters(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify QMux transport parameter dissection.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-Y', 'qmux.tp.parameter.type',
+                '-Tfields',
+                '-e', 'qmux.tp.max_idle_timeout',
+                '-e', 'qmux.tp.initial_max_data',
+                '-e', 'qmux.tp.max_record_size',
+            ), encoding='utf-8', env=test_env)
+        # Both sides send transport params; check values are present
+        assert '30000' in stdout
+        assert '10000000' in stdout
+        assert '16382' in stdout
+
+    def test_qmux_http3_decode(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify HTTP/3 decodes over QMux.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-Y', 'http3',
+                '-Tfields', '-e', 'http3.headers.method', '-e', 'http3.headers.path',
+                '-e', 'http3.headers.status',
+            ), encoding='utf-8', env=test_env)
+        assert 'GET' in stdout
+        assert '/index.html' in stdout
+        assert '404' in stdout
+
+    def test_qmux_connection_close(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify CONNECTION_CLOSE frame dissection.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-Y', 'quic.cc.reason_phrase',
+                '-Tfields', '-e', 'quic.cc.reason_phrase',
+            ), encoding='utf-8', env=test_env)
+        assert 'done' in stdout
+
+    def test_qmux_datagram(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify DATAGRAM frame dissection over QMux.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux-dgram.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux-dgram.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-Y', 'quic.dg',
+                '-Tfields', '-e', 'frame.number',
+            ), encoding='utf-8', env=test_env)
+        # Client sends 3 datagrams, server echoes 3 back
+        assert count_output(stdout, r'\d+') >= 2
+
+    def test_qmux_desegmentation(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify QMux records spanning TLS records are reassembled.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux-deseg.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux-deseg.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-Y', 'http3',
+            ), encoding='utf-8', env=test_env)
+        # HTTP/3 should decode despite TLS record fragmentation
+        assert grep_output(stdout, 'HEADERS')
+
+    def test_qmux_follow_stream(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify Follow QMux Stream works.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-qz', 'follow,qmux,ascii,0,0',
+            ), encoding='utf-8', env=test_env)
+        assert 'Follow: qmux,ascii' in stdout
+        assert 'GREASE is the word' in stdout
+
+    def test_qmux_prohibited_frame(self, cmd_tshark, dirs, capture_file, test_env):
+        '''Verify no warnings or errors in normal QMux traffic.'''
+        key_file = os.path.join(dirs.key_dir, 'qmux.keys')
+        stdout = subprocess.check_output((cmd_tshark,
+                '-r', capture_file('qmux.pcap'),
+                '-o', 'tls.keylog_file: {}'.format(key_file),
+                '-zexpert,warn',
+            ), encoding='utf-8', env=test_env)
+        assert not grep_output(stdout, 'Warns')
+        assert not grep_output(stdout, 'Errors')
