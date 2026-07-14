@@ -225,10 +225,6 @@ static void deregister_Listener (lua_State* L _U_, Listener tap) {
     }
 
     remove_tap_listener(tap);
-
-    g_free(tap->filter);
-    g_free(tap->name);
-    g_free(tap);
 }
 
 WSLUA_CONSTRUCTOR Listener_new(lua_State* L) {
@@ -406,8 +402,13 @@ WSLUA_ATTRIBUTE_FUNC_SETTER(Listener,draw);
 WSLUA_ATTRIBUTE_FUNC_SETTER(Listener,reset);
 
 
-static int Listener__gc(lua_State* L _U_) {
-    /* do NOT free Listener here, only in deregister_Listener */
+static int Listener__gc(lua_State* L) {
+    Listener tap = toListener(L, 1);
+
+    g_free(tap->filter);
+    g_free(tap->name);
+    g_free(tap);
+
     return 0;
 }
 
