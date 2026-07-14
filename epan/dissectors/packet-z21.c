@@ -1177,22 +1177,22 @@ dissect_z21_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
             }
             break;
         case Z21_LAN_SYSTEMSTATE_DATACHANGED:
-            main_current = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            main_current = tvb_get_letohis(tvb, offset);
             proto_tree_add_int_format_value(z21_tree, hf_z21_main_current,
                 tvb, offset, 2, main_current, "%d mA", main_current);
             offset += 2;
 
-            temp_int32 = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            temp_int32 = tvb_get_letohis(tvb, offset);
             proto_tree_add_int_format_value(z21_tree, hf_z21_prog_current,
                 tvb, offset, 2, temp_int32, "%d mA", temp_int32);
             offset += 2;
 
-            temp_int32 = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            temp_int32 = tvb_get_letohis(tvb, offset);
             proto_tree_add_int_format_value(z21_tree, hf_z21_filtered_main_current,
                 tvb, offset, 2, temp_int32, "%d mA", temp_int32);
             offset += 2;
 
-            temp_int32 = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            temp_int32 = tvb_get_letohis(tvb, offset);
             proto_tree_add_int_format_value(z21_tree, hf_z21_temperature,
                 tvb, offset, 2, temp_int32, "%d°C", temp_int32);
             offset += 2;
@@ -1380,11 +1380,11 @@ dissect_z21_pdu(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data 
             proto_tree_add_bitmask(z21_tree, tvb, offset,
                 hf_z21_can_booster_state, ett_z21, booster_state_bits, ENC_LITTLE_ENDIAN);
             offset += 2;
-            temp_uint = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            temp_uint = tvb_get_letohis(tvb, offset);
             proto_tree_add_uint_format_value(z21_tree, hf_z21_can_booster_vcc,
                 tvb, offset, 2, temp_uint, "%d mV", temp_uint);
             offset += 2;
-            temp_uint = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            temp_uint = tvb_get_letohis(tvb, offset);
             proto_tree_add_uint_format_value(z21_tree, hf_z21_can_booster_current,
                 tvb, offset, 2, temp_uint, "%d mA", temp_uint);
             offset += 2;

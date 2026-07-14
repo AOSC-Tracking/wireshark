@@ -1485,7 +1485,7 @@ static int dissect_ubx_nav_pvt(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
             tvb, 0, 4, ENC_LITTLE_ENDIAN);
 
     // dissect date & time
-    uint16_t year = tvb_get_int16(tvb, 4, ENC_LITTLE_ENDIAN);
+    uint16_t year = tvb_get_letohis(tvb, 4);
     uint8_t month = tvb_get_int8(tvb, 6);
     uint8_t day = tvb_get_int8(tvb, 7);
     uint8_t hour = tvb_get_int8(tvb, 8);
@@ -1618,10 +1618,10 @@ static int dissect_ubx_nav_relposned(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     proto_tree_add_bitmask(ubx_nav_relposned_tree, tvb, 60, hf_ubx_nav_relposned_flags,
             ett_ubx_nav_relposned_flags, ubx_nav_relposned_flags_fields, ENC_NA);
 
-    gint64 relposn_full = (gint64)tvb_get_int32(tvb, 8, ENC_LITTLE_ENDIAN) * 100 + tvb_get_int8(tvb, 32);
-    gint64 relpose_full = (gint64)tvb_get_int32(tvb, 12, ENC_LITTLE_ENDIAN) * 100 + tvb_get_int8(tvb, 33);
-    gint64 relposd_full = (gint64)tvb_get_int32(tvb, 16, ENC_LITTLE_ENDIAN) * 100 + tvb_get_int8(tvb, 34);
-    gint64 relposlength_full = (gint64)tvb_get_int32(tvb, 20, ENC_LITTLE_ENDIAN) * 100 + tvb_get_int8(tvb, 35);
+    gint64 relposn_full = (gint64)tvb_get_letohil(tvb, 8) * 100 + tvb_get_int8(tvb, 32);
+    gint64 relpose_full = (gint64)tvb_get_letohil(tvb, 12) * 100 + tvb_get_int8(tvb, 33);
+    gint64 relposd_full = (gint64)tvb_get_letohil(tvb, 16) * 100 + tvb_get_int8(tvb, 34);
+    gint64 relposlength_full = (gint64)tvb_get_letohil(tvb, 20) * 100 + tvb_get_int8(tvb, 35);
 
     proto_item *ti_n;
     proto_item *ti_e;
@@ -1766,7 +1766,7 @@ static int dissect_ubx_nav_timegps(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 
     // dissect the registered fields
     itow = tvb_get_uint32(tvb, 0, ENC_LITTLE_ENDIAN);
-    ftow = tvb_get_int32(tvb, 4, ENC_LITTLE_ENDIAN);
+    ftow = tvb_get_letohil(tvb, 4);
     ftow = (itow % 1000) * 1000000 + ftow;
     itow = itow / 1000;
     if (ftow < 0) {

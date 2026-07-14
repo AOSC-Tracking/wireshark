@@ -2340,7 +2340,7 @@ dissecting_body:
 				tvbuff_t *block_tvb;
 				while (tvb_captured_length_remaining(next_tvb, comp_offset) >= 8) {
 					comp_offset += 4; // original length
-					compressed_len = tvb_get_int32(next_tvb, comp_offset, ENC_LITTLE_ENDIAN);
+					compressed_len = tvb_get_letohil(next_tvb, comp_offset);
 					/*
 					 * "The compressed size of each block MUST NOT be greater
 					 * than 65535 bytes."

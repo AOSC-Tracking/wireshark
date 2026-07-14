@@ -1507,7 +1507,7 @@ dissect_kafka_uint16(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *
 static int
 dissect_kafka_int16(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, int16_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_int16(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohis(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 2, ENC_BIG_ENDIAN);
     return offset+2;
 }
@@ -1515,7 +1515,7 @@ dissect_kafka_int16(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *p
 static int
 dissect_kafka_uint32(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, uint32_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohil(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 4, ENC_BIG_ENDIAN);
     return offset+4;
 }
@@ -1523,7 +1523,7 @@ dissect_kafka_uint32(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *
 static int
 dissect_kafka_int32(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, int32_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohil(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 4, ENC_BIG_ENDIAN);
     return offset+4;
 }
@@ -1539,7 +1539,7 @@ dissect_kafka_uint64(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *
 static int
 dissect_kafka_int64(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, int64_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_int64(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohi64(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 8, ENC_BIG_ENDIAN);
     return offset+8;
 }
@@ -1555,7 +1555,7 @@ dissect_kafka_float64(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info 
 static int
 dissect_kafka_timestamp(proto_tree *tree, int hf_item, tvbuff_t *tvb, packet_info *pinfo _U_, int offset, int64_t *p_value)
 {
-    if (p_value != NULL) *p_value = tvb_get_int64(tvb, offset, ENC_BIG_ENDIAN);
+    if (p_value != NULL) *p_value = tvb_get_ntohi64(tvb, offset);
     proto_tree_add_item(tree, hf_item, tvb, offset, 8, ENC_TIME_MSECS | ENC_BIG_ENDIAN);
     return offset+8;
 }

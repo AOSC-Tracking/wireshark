@@ -1526,7 +1526,7 @@ dissect_qcdiag_log_wcdma_search_cell_resel_rank(tvbuff_t *tvb, uint32_t offset, 
         proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_rscp_3g, tvb, offset, 1, rscp);
         offset += 1;
 
-        rscp_rank = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+        rscp_rank = tvb_get_letohis(tvb, offset);
 
         /* Cell Ranking RSCP */
         proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_rscp_rank_3g, tvb, offset, 2, rscp_rank);
@@ -1538,7 +1538,7 @@ dissect_qcdiag_log_wcdma_search_cell_resel_rank(tvbuff_t *tvb, uint32_t offset, 
         proto_tree_add_float(subtree, hf_qcdiag_wcdma_crr_ecio_3g, tvb, offset, 1, ecio);
         offset += 1;
 
-        ecio_rank = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+        ecio_rank = tvb_get_letohis(tvb, offset);
 
         /* Cell Ranking Ec/Io */
         proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_ecio_rank_3g, tvb, offset, 2, ecio_rank);
@@ -1556,7 +1556,7 @@ dissect_qcdiag_log_wcdma_search_cell_resel_rank(tvbuff_t *tvb, uint32_t offset, 
             proto_tree_add_item(subtree, hf_qcdiag_wcdma_crr_hcs_priority, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
-            h_val = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            h_val = tvb_get_letohis(tvb, offset);
 
             /* H Value */
             proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_h_value, tvb, offset, 2, h_val);
@@ -1591,7 +1591,7 @@ dissect_qcdiag_log_wcdma_search_cell_resel_rank(tvbuff_t *tvb, uint32_t offset, 
         proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_rssi_2g, tvb, offset, 1, rssi);
         offset += 1;
 
-        rssi_rank = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+        rssi_rank = tvb_get_letohis(tvb, offset);
 
         /* Cell Ranking RSSI */
         proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_rssi_rank_2g, tvb, offset, 2, rssi_rank);
@@ -1611,7 +1611,7 @@ dissect_qcdiag_log_wcdma_search_cell_resel_rank(tvbuff_t *tvb, uint32_t offset, 
             proto_tree_add_item(subtree, hf_qcdiag_wcdma_crr_hcs_priority, tvb, offset, 2, ENC_LITTLE_ENDIAN);
             offset += 2;
 
-            h_val = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+            h_val = tvb_get_letohis(tvb, offset);
 
             /* H Value */
             proto_tree_add_int(subtree, hf_qcdiag_wcdma_crr_h_value, tvb, offset, 2, h_val);
@@ -2191,7 +2191,7 @@ dissect_qcdiag_log_wcdma_freq_scan(tvbuff_t *tvb, uint32_t offset, packet_info *
     proto_tree_add_item_ret_uint8(log_tree, hf_qcdiag_wcdma_freq_scan_type, tvb, offset, 1, ENC_NA, &type);
     offset += 1;
 
-    val = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+    val = tvb_get_letohis(tvb, offset);
 
     /* Frequency Scan Threshold */
     proto_tree_add_int(log_tree, hf_qcdiag_wcdma_freq_scan_thres, tvb, offset, 2, val);
@@ -2209,7 +2209,7 @@ dissect_qcdiag_log_wcdma_freq_scan(tvbuff_t *tvb, uint32_t offset, packet_info *
         /* ARFCN */
         proto_tree_add_item(subtree, hf_qcdiag_wcdma_freq_scan_arfcn, tvb, offset+2, 2, ENC_LITTLE_ENDIAN);
 
-        val = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+        val = tvb_get_letohis(tvb, offset);
 
         if (type == 2) {
             /* RSSI (raw) */

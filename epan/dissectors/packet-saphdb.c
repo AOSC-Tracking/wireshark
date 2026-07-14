@@ -659,7 +659,7 @@ dissect_saphdb_part_options_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 			case 29:     // STRING
 			case 30:     // NSTRING
 			case 33:     // BSTRING
-				option_length = tvb_get_int16(tvb, offset + parsed_length, ENC_LITTLE_ENDIAN);
+				option_length = tvb_get_letohis(tvb, offset + parsed_length);
 				proto_tree_add_item(tree, hf_saphdb_part_option_length, tvb, offset + parsed_length, 2, ENC_LITTLE_ENDIAN);
 				parsed_length += 2;
 
@@ -700,7 +700,7 @@ dissect_saphdb_part_multi_line_options_data(tvbuff_t *tvb, packet_info *pinfo, p
 		int16_t argcount = 0;
 
 		/* First we read the amount of arguments in this row */
-		argcount = tvb_get_int16(tvb, offset + parsed_length, ENC_LITTLE_ENDIAN);
+		argcount = tvb_get_letohis(tvb, offset + parsed_length);
 		proto_tree_add_item(tree, hf_saphdb_part_option_argcount, tvb, offset + parsed_length, 2, ENC_LITTLE_ENDIAN);
 		parsed_length += 2;
 
@@ -951,7 +951,7 @@ dissect_saphdb_part(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *d
 	proto_tree_add_item(part_tree, hf_saphdb_part_partattributes, tvb, offset, 1, ENC_LITTLE_ENDIAN);
 	offset += 1;
 	length += 1;
-	argcount = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+	argcount = tvb_get_letohis(tvb, offset);
 	proto_tree_add_item(part_tree, hf_saphdb_part_argumentcount, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 	length += 2;
@@ -1010,18 +1010,18 @@ dissect_saphdb_segment(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void
 	proto_item_append_text(segment_item, " (%d/%d)", nosegment, number_of_segments);
 
 	/* Add the Segment fields */
-	segmentlength = tvb_get_int32(tvb, offset, ENC_LITTLE_ENDIAN);
+	segmentlength = tvb_get_letohil(tvb, offset);
 	segmentlength_item = proto_tree_add_item(segment_tree, hf_saphdb_segment_segmentlength, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 	offset += 4;
 	length += 4;
 	proto_tree_add_item(segment_tree, hf_saphdb_segment_segmentofs, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 	offset += 4;
 	length += 4;
-	number_of_parts = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+	number_of_parts = tvb_get_letohis(tvb, offset);
 	number_of_parts_item = proto_tree_add_item(segment_tree, hf_saphdb_segment_noofparts, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 	length += 2;
-	segment_number = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+	segment_number = tvb_get_letohis(tvb, offset);
 	segment_number_item = proto_tree_add_item(segment_tree, hf_saphdb_segment_segmentno, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 	offset += 2;
 	length += 2;
@@ -1070,7 +1070,7 @@ dissect_saphdb_segment(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void
 			offset += 1;
 			length += 1;
 
-			function_code = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+			function_code = tvb_get_letohis(tvb, offset);
 			col_append_fstr(pinfo->cinfo, COL_INFO, "%s)", val_to_str_const(function_code, saphdb_segment_functioncode_vals, "Unknown"));
 			proto_item_append_text(segment_item, ", %s", val_to_str_const(function_code, saphdb_segment_functioncode_vals, "Unknown"));
 			proto_tree_add_item(segment_tree, hf_saphdb_segment_functioncode, tvb, offset, 2, ENC_LITTLE_ENDIAN);
@@ -1185,7 +1185,7 @@ dissect_saphdb_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void
 			offset += 4;
 			proto_tree_add_item(message_header_tree, hf_saphdb_message_header_varpartsize, tvb, offset, 4, ENC_LITTLE_ENDIAN);
 			offset += 4;
-			number_of_segments = tvb_get_int16(tvb, offset, ENC_LITTLE_ENDIAN);
+			number_of_segments = tvb_get_letohis(tvb, offset);
 			number_of_segments_item = proto_tree_add_item(message_header_tree, hf_saphdb_message_header_noofsegm, tvb, offset, 2, ENC_LITTLE_ENDIAN);
 			offset += 2;
 			compressed = tvb_get_int8(tvb, offset) == 2;

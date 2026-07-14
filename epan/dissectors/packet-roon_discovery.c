@@ -250,7 +250,7 @@ dissect_roon_discover(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
         return 0;
 
     // query or reply are the next two bytes.
-    switch (tvb_get_int16(tvb, 4, ENC_BIG_ENDIAN)) {
+    switch (tvb_get_ntohis(tvb, 4)) {
         case ROON_REPLY:
             is_reply = true;
             break;

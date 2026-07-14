@@ -30737,7 +30737,7 @@ add_min_max_time_between_measurements(proto_item *item, tvbuff_t *tvb, packet_in
       return;
   }
 
-  ntb_specific = tvb_get_int48(tvb, offset, ENC_LITTLE_ENDIAN);
+  ntb_specific = tvb_get_letohi48(tvb, offset);
 
   min = (ntb_specific >> 1) & GENMASK(22, 0);
   max = (ntb_specific >> 24) & GENMASK(19, 0);

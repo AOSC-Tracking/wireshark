@@ -461,7 +461,7 @@ do_irp_handle_equal(const void *v, const void *w)
 static int
 decode_string(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset, int hf, const char **value_of_string)
 {
-    uint32_t len = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t len = tvb_get_ntohil(tvb, offset);
     proto_item *ti;
 
     const char *text = (char*)tvb_get_string_enc(pinfo->pool, tvb, offset+4, len, ENC_UTF_8);
@@ -492,7 +492,7 @@ decode_string(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, int offset, i
 static int
 decode_generic_data(tvbuff_t *tvb, proto_tree *tree, int offset, int hf)
 {
-    uint32_t len = tvb_get_int32(tvb, offset, ENC_BIG_ENDIAN);
+    uint32_t len = tvb_get_ntohil(tvb, offset);
 
     proto_item *ti = proto_tree_add_item(tree, hf, tvb, offset, len + 4, ENC_NA);
     proto_tree *string_tree = proto_item_add_subtree(ti, ett_do_irp_string);

@@ -2581,7 +2581,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
                     double scaled_value;
 
                     if (analog_samples_are_signed_int) {
-                        scaled_value = analog_value_scale_factor * tvb_get_int16(sub_tvb, offset2, ENC_BIG_ENDIAN);
+                        scaled_value = analog_value_scale_factor * tvb_get_ntohis(sub_tvb, offset2);
                     } else {
                         scaled_value = analog_value_scale_factor * tvb_get_uint16(sub_tvb, offset2, ENC_BIG_ENDIAN);
                     }
@@ -2659,7 +2659,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
                     switch (flags & 0x03) {
                     case 0: /* INT16 */
                         while (data_left >= 2) {
-                            double sample_value = ((double)tvb_get_int16(sub_tvb, offset2, ENC_BIG_ENDIAN) * sample_scalar + sample_offset);
+                            double sample_value = ((double)tvb_get_ntohis(sub_tvb, offset2) * sample_scalar + sample_offset);
                             ti = proto_tree_add_double(tecmp_tree, hf_tecmp_payload_analog_alt_sample, sub_tvb, offset2, 2, sample_value);
                             if (unit_symbol == NULL) {
                                 proto_item_append_text(ti, " (%.9f)", sample_value);
@@ -2678,7 +2678,7 @@ dissect_tecmp_log_or_replay_stream(tvbuff_t *tvb, packet_info *pinfo, proto_tree
                         break;
                     case 1: /* INT32 */
                         while (data_left >= 4) {
-                            double sample_value = ((double)tvb_get_int32(sub_tvb, offset2, ENC_BIG_ENDIAN) * sample_scalar + sample_offset);
+                            double sample_value = ((double)tvb_get_ntohil(sub_tvb, offset2) * sample_scalar + sample_offset);
                             ti = proto_tree_add_double(tecmp_tree, hf_tecmp_payload_analog_alt_sample, sub_tvb, offset2, 4, sample_value);
                             if (unit_symbol == NULL) {
                                 proto_item_append_text(ti, " (%.9f)", sample_value);
