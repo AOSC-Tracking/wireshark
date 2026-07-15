@@ -464,10 +464,11 @@ set(WSLUA_MODULES
 ADD_CUSTOM_COMMAND(
 	OUTPUT
 		wsluarm
-	COMMAND ${CMAKE_COMMAND} -E make_directory wsluarm_src
+	COMMAND ${CMAKE_COMMAND} -E make_directory wsluarm_src lua_ls
 	COMMAND ${Python3_EXECUTABLE}
 		${CMAKE_SOURCE_DIR}/tools/make-wsluarm.py
 		--output-directory wsluarm_src
+		--lua-ls-directory lua_ls
 		${WSLUA_MODULES}
 	COMMAND ${CMAKE_COMMAND} -E touch
 		wsluarm

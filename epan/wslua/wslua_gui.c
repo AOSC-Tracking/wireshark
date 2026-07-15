@@ -637,7 +637,7 @@ WSLUA_METHOD ProgDlg_close(lua_State* L) { /* Hides the progress bar. */
 }
 
 
-static int ProgDlg__tostring(lua_State* L) {
+WSLUA_METAMETHOD ProgDlg__tostring(lua_State* L) {
     /* Returns a short label of the form
        `ProgDlg: title="<title>" task="<task>" state=<state>` where
        <state> is `running` or `stopped`. The previous form
@@ -1039,7 +1039,7 @@ WSLUA_METHODS TextWindow_methods[] = {
     { NULL, NULL }
 };
 
-static int TextWindow__tostring(lua_State* L) {
+WSLUA_METAMETHOD TextWindow__tostring(lua_State* L) {
     /* Returns a short label of the form
        `TextWindow: title="<title>" state=<state>` where <state> is
        `open` or `closed`. The previous __tostring was wired to

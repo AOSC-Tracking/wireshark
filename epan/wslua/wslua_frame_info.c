@@ -269,7 +269,7 @@ static int FrameInfo_get_data (lua_State* L) {
 
     lua_pushlstring(L, (const char*)ws_buffer_start_ptr(&fi->rec->data), ws_buffer_length(&fi->rec->data));
 
-    WSLUA_RETURN(1); /* A Lua string of the frame record's data. */
+    return 1; /* A Lua string of the frame buffer's data. */
 }
 
 /* WSLUA_ATTRIBUTE FrameInfo_rec_type RW The record type of the packet frame

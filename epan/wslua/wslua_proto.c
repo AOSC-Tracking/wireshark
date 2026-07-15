@@ -159,7 +159,7 @@ WSLUA_METAMETHOD Proto__call(lua_State* L) { /* Creates a <<lua_class_Proto,`Pro
     WSLUA_RETURN(Proto_new(L)); /* The new <<lua_class_Proto,`Proto`>> object. */
 }
 
-static int Proto__tostring(lua_State* L) {
+WSLUA_METAMETHOD Proto__tostring(lua_State* L) {
     /* Returns a short label of the form
        `Proto: <loname> description="<desc>"` (e.g.
        `Proto: myproto description="My Protocol"`). `loname` is the
