@@ -545,6 +545,8 @@ static const fragment_items lowpan_frag_items = {
     &hf_6lowpan_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     /* Tag */
     "6LoWPAN fragments"
 };

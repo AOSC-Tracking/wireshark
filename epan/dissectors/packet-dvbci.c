@@ -1217,6 +1217,8 @@ static const fragment_items tpdu_frag_items = {
     &hf_dvbci_l_reass_len,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "Tpdu fragments"
 };
 static const fragment_items spdu_frag_items = {
@@ -1235,6 +1237,8 @@ static const fragment_items spdu_frag_items = {
     &hf_dvbci_t_reass_in,
     &hf_dvbci_t_reass_len,
     /* Reassembled data field */
+    NULL,
+    /* OOO Expert Info */
     NULL,
     "Spdu fragments"
 };

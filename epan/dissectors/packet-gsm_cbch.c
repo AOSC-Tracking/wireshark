@@ -107,6 +107,8 @@ static const fragment_items cbch_frag_items = {
     &hf_cbch_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "blocks"
 };
 

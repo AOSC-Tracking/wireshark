@@ -2514,6 +2514,8 @@ static const fragment_items opa_rmpp_frag_items = {
     &hf_opa_rmpp_reassembled_in,
     &hf_opa_rmpp_reassembled_length,
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "RMPP Fragments"
 };
 

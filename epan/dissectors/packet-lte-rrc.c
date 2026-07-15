@@ -14087,6 +14087,8 @@ static const fragment_items lte_rrc_sib11_frag_items = {
     &hf_lte_rrc_sib11_reassembled_in,
     &hf_lte_rrc_sib11_reassembled_length,
     &hf_lte_rrc_sib11_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "SIB11 warning message segments"
 };
 
@@ -14104,6 +14106,8 @@ static const fragment_items lte_rrc_sib12_frag_items = {
     &hf_lte_rrc_sib12_reassembled_in,
     &hf_lte_rrc_sib12_reassembled_length,
     &hf_lte_rrc_sib12_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "SIB12 warning message segments"
 };
 
@@ -14121,6 +14125,8 @@ static const fragment_items lte_rrc_dcch_segment_frag_items = {
     &hf_lte_rrc_dcch_segment_reassembled_in,
     &hf_lte_rrc_dcch_segment_reassembled_length,
     &hf_lte_rrc_dcch_segment_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "DCCH message segments"
 };
 

@@ -277,6 +277,8 @@ static const fragment_items ndmp_frag_items = {
 	&hf_ndmp_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	/* Tag */
 	"NDMP fragments"
 };

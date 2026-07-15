@@ -89,6 +89,8 @@ static const fragment_items gelf_fragment_items = {
     &hf_gelf_reassembled_in,
     &hf_gelf_reassembled_length,
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "GELF fragments"
 };
 

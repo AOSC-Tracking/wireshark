@@ -236,6 +236,8 @@ static const fragment_items iax2_fragment_items = {
   &hf_iax2_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   "iax2 fragments"
 };
 

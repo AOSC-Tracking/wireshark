@@ -4031,6 +4031,8 @@ static const fragment_items wassp_frag_items =
 	&hf_wassp_reassembled_in,
 	&hf_wassp_reassembled_length,
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"fragments"
 };
 

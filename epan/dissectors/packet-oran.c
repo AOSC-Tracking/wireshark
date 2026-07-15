@@ -644,6 +644,8 @@ static const fragment_items oran_frag_items = {
   &hf_oran_reassembled_in,
   &hf_oran_reassembled_length,
   &hf_oran_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
   "O-RAN FH CUS fragments"
 };
 

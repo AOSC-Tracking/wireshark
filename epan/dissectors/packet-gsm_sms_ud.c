@@ -100,6 +100,8 @@ static const fragment_items sm_frag_items = {
     &hf_gsm_sms_ud_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Short Message fragments"
 };

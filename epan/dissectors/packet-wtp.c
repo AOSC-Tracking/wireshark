@@ -199,6 +199,8 @@ static const fragment_items wtp_frag_items = {
     &hf_wtp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 

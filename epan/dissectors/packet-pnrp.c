@@ -384,6 +384,8 @@ static const fragment_items pnrp_frag_items = {
     &hf_pnrp_reassembled_in,
     &hf_pnrp_reassembled_length,
     &hf_pnrp_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "PNRP fragments"
 };
 

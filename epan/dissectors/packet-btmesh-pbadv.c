@@ -91,6 +91,8 @@ static const fragment_items btmesh_gpp_frag_items = {
     &hf_btmesh_gpp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     "fragments"
 };
 

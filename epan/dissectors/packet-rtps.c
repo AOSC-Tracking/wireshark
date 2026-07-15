@@ -3434,6 +3434,8 @@ static const fragment_items rtps_frag_items = {
     &hf_rtps_reassembled_in,
     &hf_rtps_reassembled_length,
     &hf_rtps_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "RTPS fragments"
 };
 

@@ -1094,6 +1094,8 @@ static const fragment_items gbcs_message_gbt_frag_items = {
     &hf_gbcs_message_gbt_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "GBT fragments"
 };

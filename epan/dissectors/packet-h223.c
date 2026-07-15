@@ -129,6 +129,8 @@ static const fragment_items h223_mux_frag_items _U_ = {
     &hf_h223_mux_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 
@@ -146,6 +148,8 @@ static const fragment_items h223_al_frag_items = {
     &hf_h223_al_reassembled_in,
     &hf_h223_al_reassembled_length,
     /* Reassembled data field */
+    NULL,
+    /* OOO Expert Info */
     NULL,
     "fragments"
 };

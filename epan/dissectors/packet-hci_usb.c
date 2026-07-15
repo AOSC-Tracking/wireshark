@@ -78,6 +78,8 @@ static const fragment_items hci_usb_msg_frag_items = {
     &hf_msg_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

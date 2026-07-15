@@ -65,6 +65,8 @@ static bool g_ip_dscp_actif = true;
 
 /* Defragment fragmented IP datagrams */
 static bool ip_defragment = true;
+/* Check Out-of-order fragments */
+static bool ip_outoforder = false;
 
 /* Place IP summary in proto tree */
 static bool ip_summary_in_tree = true;
@@ -285,6 +287,8 @@ static expert_field ei_ip_cipso_tag;
 static expert_field ei_ip_bogus_ip_version;
 static expert_field ei_ip_bogus_header_length;
 static expert_field ei_ip_reserved_bit_set;
+static expert_field ei_ip_ooo2;
+static expert_field ei_ip_ooo;
 
 static dissector_handle_t ip_handle;
 static dissector_handle_t ipv4_handle;
@@ -294,7 +298,7 @@ static int ett_geoip_info;
 
 static uint32_t ip_stream_count;
 
-static const fragment_items ip_frag_items = {
+static fragment_items ip_frag_items = {
   &ett_ip_fragment,
   &ett_ip_fragments,
   &hf_ip_fragments,
@@ -308,6 +312,8 @@ static const fragment_items ip_frag_items = {
   &hf_ip_reassembled_in,
   &hf_ip_reassembled_length,
   &hf_ip_reassembled_data,
+  /* OOO Expert Info */
+  &ei_ip_ooo,
   "IPv4 fragments"
 };
 
@@ -2404,6 +2410,8 @@ dissect_ip_v4(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void* 
                                    iph->ip_len - hlen,
                                    iph->ip_off & IP_MF);
 
+    ip_frag_items.ei_ooo = (ip_outoforder)?&ei_ip_ooo:NULL;
+
     next_tvb = process_reassembled_data(tvb, offset, pinfo, "Reassembled IPv4",
                                         ipfd_head, &ip_frag_items,
                                         &update_col_info, ip_tree);
@@ -2431,6 +2439,36 @@ dissect_ip_v4(tvbuff_t *tvb, packet_info *pinfo, proto_tree *parent_tree, void* 
       else
         pinfo->fragmented = false;
     }
+  }
+
+  if ( ipfd_head ) {
+    fragment_item *fd, *pd = NULL;
+    pd = ipfd_head->next;
+    if ( pd )// defensive - not sure this will ever be null.
+      {
+        int sum = 0, len=0;
+        for(fd=pd->next; fd!=NULL; fd = fd->next, pd = pd->next) {
+          int test = (pd->frame < fd->frame) - ( fd->frame < pd->frame );
+          sum += test;//Negative if reversed order, positive in "normal" order.
+          len++;
+        }
+        pd =  ipfd_head->next;
+        if ( ip_outoforder && (len!=sum) && (len!=-sum) ) {// If sum doesn't equal len (or -len), then there are items out of order.
+          for(fd=pd->next; fd!=NULL; fd = fd->next, pd = pd->next)
+            {
+              if ( (fd->frame == pinfo->num) &&
+                   ( ((fd->frame < pd->frame) && (sum>=0)) // normal order
+                     || ((fd->frame > pd->frame) && (sum<0)) // reversed order
+                     )
+                   )
+                {
+                  expert_add_info_format(pinfo,ip_tree,&ei_ip_ooo2,
+                                         "Out of order frame %d offset %d larger than offset %d for frame %d",
+                                         fd->frame, fd->offset, pd->offset, pd->frame);
+                }
+            }
+        }
+      }
   }
 
 #if 0
@@ -3116,6 +3154,8 @@ proto_register_ip(void)
      { &ei_ip_bogus_ip_version, { "ip.bogus_ip_version", PI_PROTOCOL, PI_ERROR, "Bogus IP version", EXPFILL }},
      { &ei_ip_bogus_header_length, { "ip.bogus_header_length", PI_PROTOCOL, PI_ERROR, "Bogus IP header length", EXPFILL }},
      { &ei_ip_reserved_bit_set, { "ip.flags.rb.set", PI_PROTOCOL, PI_WARN, "Reserved bit is set (must be zero)", EXPFILL }},
+     { &ei_ip_ooo2,              { "ip.ooo", PI_PROTOCOL, PI_NOTE, "Local Out-of-order packets", EXPFILL }},
+     { &ei_ip_ooo,              { "ip.ooo", PI_PROTOCOL, PI_NOTE, "Out-of-order packets", EXPFILL }},
   };
 
   /* Decode As handling */
@@ -3150,6 +3190,9 @@ proto_register_ip(void)
   prefs_register_bool_preference(ip_module, "defragment",
     "Reassemble fragmented IPv4 datagrams",
     "Whether fragmented IPv4 datagrams should be reassembled", &ip_defragment);
+  prefs_register_bool_preference(ip_module, "outoforder",
+    "Identify out of order packets",
+    "Whether order of fragmented IPv4 datagrams should assessed", &ip_outoforder);
   prefs_register_bool_preference(ip_module, "summary_in_tree",
     "Show IPv4 summary in protocol tree",
     "Whether the IPv4 summary line should be shown in the protocol tree",

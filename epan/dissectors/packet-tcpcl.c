@@ -631,6 +631,8 @@ static const fragment_items xfer_frag_items = {
     &hf_xfer_reassembled_length,
     /* Reassembled data field */
     &hf_xfer_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /*Tag*/
     "Transfer segments"
 };

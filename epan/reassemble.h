@@ -856,6 +856,7 @@ typedef struct _fragment_items {
     int* hf_reassembled_in;             /**< HF index for the frame number in which the PDU was fully reassembled (FT_FRAMENUM). */
     int* hf_reassembled_length;         /**< HF index for the total byte length of the reassembled PDU (FT_UINT32). */
     int* hf_reassembled_data;           /**< HF index for the raw bytes of the reassembled PDU payload (FT_BYTES). */
+    struct expert_field *ei_ooo;        /**< Expert field used for displaying out-of-order packets if present. */
 
     const char* tag;                    /**< Short label string used to identify this protocol's fragments in the tree (e.g. "Message"). */
 } fragment_items;
@@ -982,6 +983,7 @@ reassembly_table_cleanup(void);
         &hf_##var_prefix##_reassembled_in, \
         &hf_##var_prefix##_reassembled_length, \
         &hf_##var_prefix##_reassembled_data, \
+	NULL, \
         name_prefix " fragments" \
     }
 

@@ -172,6 +172,8 @@ static const fragment_items iso10681_frag_items = {
     &hf_iso10681_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "ISO10681 fragments"
 };
 

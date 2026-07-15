@@ -398,6 +398,8 @@ static const fragment_items coap_block_frag_items = {
 	&hf_block_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+	/* OOO Expert Info */
+	NULL,
 	/* Tag */
 	"Block fragments"
 };

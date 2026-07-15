@@ -1322,6 +1322,8 @@ static const fragment_items tds_frag_items = {
     &hf_tds_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 

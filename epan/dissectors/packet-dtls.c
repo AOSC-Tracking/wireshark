@@ -259,6 +259,8 @@ static const fragment_items dtls_frag_items = {
   &hf_dtls_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "Message fragments"
 };

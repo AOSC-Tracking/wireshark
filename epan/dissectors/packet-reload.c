@@ -650,6 +650,8 @@ static const fragment_items reload_frag_items = {
   &hf_reload_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   "RELOAD fragments"
 };
 

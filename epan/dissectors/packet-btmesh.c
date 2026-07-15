@@ -2458,6 +2458,8 @@ static const fragment_items btmesh_segmented_access_frag_items = {
     &hf_btmesh_segmented_access_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     "fragments"
 };
 
@@ -2476,6 +2478,8 @@ static const fragment_items btmesh_segmented_control_frag_items = {
     NULL,
     &hf_btmesh_segmented_control_reassembled_length,
     /* Reassembled data field */
+    NULL,
+    /* OOO Expert Info */
     NULL,
     "fragments"
 };

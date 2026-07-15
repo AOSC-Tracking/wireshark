@@ -239,6 +239,8 @@ static const fragment_items q931_frag_items = {
     &hf_q931_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

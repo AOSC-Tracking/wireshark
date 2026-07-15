@@ -288,6 +288,8 @@ static const fragment_items etf_frag_items = {
     /* Reassembled length field */
     &hf_etf_reassembled_length,
     &hf_etf_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

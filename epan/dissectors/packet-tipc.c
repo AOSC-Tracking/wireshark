@@ -235,6 +235,8 @@ static const fragment_items tipc_msg_frag_items = {
 	&hf_tipc_msg_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	/* Tag */
 	"TIPC Message fragments"
 };

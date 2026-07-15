@@ -571,6 +571,8 @@ static const fragment_items http2_body_fragment_items = {
     &hf_http2_body_reassembled_in,
     &hf_http2_body_reassembled_length,
     &hf_http2_body_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Body fragments"
 };
 

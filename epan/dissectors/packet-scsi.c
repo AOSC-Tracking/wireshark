@@ -797,6 +797,8 @@ static const fragment_items scsi_frag_items = {
     &hf_scsi_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "fragments"
 };
 

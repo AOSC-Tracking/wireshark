@@ -169,6 +169,8 @@ static const fragment_items rtp_fragment_items = {
     &hf_rtp_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "RTP fragments"
 };
 

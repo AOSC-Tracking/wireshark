@@ -307,6 +307,8 @@ static const fragment_items pn_rsi_frag_items = {
     &hf_pn_rsi_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

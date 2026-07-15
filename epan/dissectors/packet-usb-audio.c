@@ -917,6 +917,8 @@ static const fragment_items sysex_msg_frag_items = {
     /* Reassembled length field */
     &hf_sysex_msg_reassembled_length,
     &hf_sysex_msg_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

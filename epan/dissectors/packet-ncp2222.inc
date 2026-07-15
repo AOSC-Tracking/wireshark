@@ -64,6 +64,8 @@ static const fragment_items nds_frag_items = {
     &hf_nds_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     "segments"
 };
 

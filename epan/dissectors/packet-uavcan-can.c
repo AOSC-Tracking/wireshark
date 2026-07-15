@@ -134,6 +134,8 @@ static const fragment_items uavcan_frag_items = {
     /* Reassembled data field */
     NULL,
 
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

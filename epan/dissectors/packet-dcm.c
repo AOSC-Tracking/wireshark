@@ -500,6 +500,8 @@ static const fragment_items dcm_pdv_fragment_items = {
     &hf_dcm_pdv_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* OOO Expert Info */
+    NULL,
     /* Tag */
     "Message fragments"
 };

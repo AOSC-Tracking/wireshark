@@ -768,6 +768,8 @@ static const fragment_items tcp_segment_items = {
     &hf_tcp_reassembled_in,
     &hf_tcp_reassembled_length,
     &hf_tcp_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Segments"
 };
 

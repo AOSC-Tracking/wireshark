@@ -147,6 +147,8 @@ static const fragment_items btmesh_proxy_frag_items = {
     &hf_btmesh_proxy_reassembled_length,
     /* Reassembled data field */
     NULL,
+    /* Expert Info */
+    NULL,
     "fragments"
 };
 

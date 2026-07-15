@@ -1472,6 +1472,8 @@ static const fragment_items mysql_frag_items = {
 	&hf_mysql_reassembled_in,
 	&hf_mysql_reassembled_length,
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"MySQL fragments"
 };
 

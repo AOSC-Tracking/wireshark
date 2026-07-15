@@ -16,6 +16,7 @@
 #include <epan/exceptions.h>
 #include <epan/reassemble.h>
 #include <epan/tvbuff-int.h>
+#include <epan/expert.h>
 
 #include <wsutil/str_util.h>
 #include <wsutil/ws_assert.h>
@@ -3088,10 +3089,11 @@ bool
 show_fragment_tree(fragment_head *fd_head, const fragment_items *fit,
 	proto_tree *tree, packet_info *pinfo, tvbuff_t *tvb, proto_item **fi)
 {
-	fragment_item *fd;
+	fragment_item *fd, *pd;
 	proto_tree *ft;
 	bool first_frag;
 	uint32_t count = 0;
+	int sum = 0, len=0;
 	/* It's not fragmented. */
 	pinfo->fragmented = false;
 
@@ -3100,11 +3102,29 @@ show_fragment_tree(fragment_head *fd_head, const fragment_items *fit,
 
 	ft = proto_item_add_subtree(*fi, *(fit->ett_fragments));
 	first_frag = true;
+	pd = (fragment_item*) NULL;
 	for (fd = fd_head->next; fd != NULL; fd = fd->next) {
 		count++;
+		if ( pd ) {
+			int test = (pd->frame < fd->frame) - (fd->frame < pd->frame);
+			sum += test;
+			len ++;
+		}
+		pd=fd;
 	}
+	pd = (fragment_item*) NULL;
 	for (fd = fd_head->next; fd != NULL; fd = fd->next) {
 		show_fragment(fd, fd->offset, fit, ft, *fi, first_frag, count, tvb, pinfo);
+
+		if ( fit->ei_ooo && pd && (len!=sum) && (len!=-sum) &&
+		     ( ((fd->frame < pd->frame) && (sum>=0)) // normal order
+		       || ((fd->frame > pd->frame) && (sum<0)) // reversed order
+		       )
+		     ) {
+			expert_add_info(pinfo, ft, fit->ei_ooo);
+		}
+		pd=fd;
+
 		first_frag = false;
 	}
 

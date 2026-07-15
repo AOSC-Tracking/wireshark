@@ -87,6 +87,8 @@ static const fragment_items gssapi_frag_items = {
 	&hf_gssapi_reassembled_length,
 	/* Reassembled data field */
 	NULL,
+    /* OOO Expert Info */
+    NULL,
 	"fragments"
 };
 

@@ -107,6 +107,8 @@ static const fragment_items smtp_data_frag_items = {
   &hf_smtp_data_reassembled_length,
   /* Reassembled data field */
   NULL,
+    /* OOO Expert Info */
+    NULL,
   /* Tag */
   "DATA fragments"
 };

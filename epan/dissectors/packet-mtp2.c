@@ -157,6 +157,8 @@ static const fragment_items mtp2_frag_items = {
   &hf_mtp2_reassembled_in,
   &hf_mtp2_reassembled_length,
   NULL,
+    /* OOO Expert Info */
+    NULL,
   "MTP2 Message fragments"
 };
 

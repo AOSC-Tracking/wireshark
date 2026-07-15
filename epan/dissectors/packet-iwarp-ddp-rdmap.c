@@ -223,6 +223,8 @@ static const fragment_items iwarp_rdma_send_frag_items = {
 	&hf_iwarp_rdma_send_reassembled_in,
 	&hf_iwarp_rdma_send_reassembled_length,
 	&hf_iwarp_rdma_send_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
 	"iWarp RDMA Send fragments"
 };
 

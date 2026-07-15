@@ -249,6 +249,8 @@ static const fragment_items quic_stream_fragment_items = {
     &hf_quic_reassembled_in,
     &hf_quic_reassembled_length,
     &hf_quic_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "Fragments"
 };
 
@@ -267,6 +269,8 @@ static const fragment_items quic_crypto_fragment_items = {
     &hf_quic_crypto_reassembled_in,
     NULL, /* length, redundant */
     NULL, /* data, redundant */
+    /* OOO Expert Info */
+    NULL,
     "Fragments"
 };
 

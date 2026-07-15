@@ -862,6 +862,8 @@ static const fragment_items smb2_pipe_frag_items = {
 	&hf_smb2_pipe_reassembled_in,
 	&hf_smb2_pipe_reassembled_length,
 	&hf_smb2_pipe_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
 	"Fragments"
 };
 

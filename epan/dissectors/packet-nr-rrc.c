@@ -20809,6 +20809,8 @@ static const fragment_items nr_rrc_sib7_frag_items = {
   &hf_nr_rrc_sib7_reassembled_in,
   &hf_nr_rrc_sib7_reassembled_length,
   &hf_nr_rrc_sib7_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "SIB7 warning message segments"
 };
 
@@ -20826,6 +20828,8 @@ static const fragment_items nr_rrc_sib8_frag_items = {
   &hf_nr_rrc_sib8_reassembled_in,
   &hf_nr_rrc_sib8_reassembled_length,
   &hf_nr_rrc_sib8_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "SIB8 warning message segments"
 };
 
@@ -20843,6 +20847,8 @@ static const fragment_items nr_rrc_dcch_segment_frag_items = {
   &hf_nr_rrc_dcch_segment_reassembled_in,
   &hf_nr_rrc_dcch_segment_reassembled_length,
   &hf_nr_rrc_dcch_segment_reassembled_data,
+  /* OOO Expert Info */
+  NULL,
   "DCCH message segments"
 };
 

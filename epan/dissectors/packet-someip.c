@@ -239,6 +239,8 @@ static const fragment_items someip_tp_frag_items = {
     &hf_someip_tp_reassembled_in,
     &hf_someip_tp_reassembled_length,
     &hf_someip_tp_reassembled_data,
+    /* OOO Expert Info */
+    NULL,
     "SOME/IP-TP Segments"
 };
 
