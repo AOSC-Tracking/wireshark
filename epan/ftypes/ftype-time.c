@@ -299,7 +299,7 @@ absolute_val_from_string(fvalue_t *fv, const char *s, size_t len _U_, char **err
 		curptr = ws_strptime(bufptr," %H:%M", &tm, &zoneinfo);
 	}
 	if (curptr == NULL)
-		curptr = bufptr;
+		goto fail;
 
 	if (*curptr == '.') {
 		/* Nanoseconds */
