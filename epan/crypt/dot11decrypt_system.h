@@ -486,6 +486,12 @@ extern int Dot11DecryptSetKeys(
 	const size_t keys_nr)
 	;
 
+extern int Dot11DecryptAddKeys(
+	PDOT11DECRYPT_CONTEXT ctx,
+	DOT11DECRYPT_KEY_ITEM keys[],
+	const size_t keys_nr)
+	;
+
 /**
  * Sets the "last seen" SSID.  This allows us to pick up previous
  * SSIDs and use them when "wildcard" passphrases are specified

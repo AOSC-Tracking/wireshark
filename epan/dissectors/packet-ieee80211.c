@@ -82,6 +82,9 @@
 
 #include <epan/crypt/dot11decrypt_ws.h>
 
+#include <epan/secrets.h>
+#include <wiretap/secrets-types.h>
+
 void proto_register_ieee80211(void);
 void proto_reg_handoff_ieee80211(void);
 void proto_register_wlan_rsna_eapol(void);
@@ -43295,6 +43298,63 @@ try_decrypt(tvbuff_t *tvb, packet_info *pinfo, unsigned offset, unsigned len,
   return decr_tvb;
 }
 
+/*
+ * Convert a decryption_key_t (from parse_key_string()) into a
+ * DOT11DECRYPT_KEY_ITEM.  Returns true on success, false if the key
+ * type is unrecognised.  Used by both the preference/UAT path and
+ * the pcapng DSB path so the conversion logic lives in one place.
+ */
+static bool
+dk_to_key_item(const decryption_key_t *dk, DOT11DECRYPT_KEY_ITEM *key_item)
+{
+  memset(key_item, 0, sizeof(*key_item));
+
+  switch (dk->type) {
+  case DOT11DECRYPT_KEY_TYPE_WEP:
+    key_item->KeyType = DOT11DECRYPT_KEY_TYPE_WEP;
+    memcpy(key_item->KeyData.Wep.WepKey, dk->key->data, dk->key->len);
+    key_item->KeyData.Wep.WepKeyLen = dk->key->len;
+    return true;
+
+  case DOT11DECRYPT_KEY_TYPE_WPA_PWD:
+    key_item->KeyType = DOT11DECRYPT_KEY_TYPE_WPA_PWD;
+    memcpy(key_item->UserPwd.Passphrase, dk->key->data, dk->key->len);
+    key_item->UserPwd.PassphraseLen = dk->key->len;
+    key_item->UserPwd.SsidLen = 0;
+    if ((dk->ssid != NULL) && (dk->ssid->len <= DOT11DECRYPT_WPA_SSID_MAX_LEN)) {
+      memcpy(key_item->UserPwd.Ssid, dk->ssid->data, dk->ssid->len);
+      key_item->UserPwd.SsidLen = dk->ssid->len;
+    }
+    return true;
+
+  case DOT11DECRYPT_KEY_TYPE_WPA_PSK:
+    key_item->KeyType = DOT11DECRYPT_KEY_TYPE_WPA_PSK;
+    memcpy(key_item->KeyData.Wpa.Psk, dk->key->data, dk->key->len);
+    key_item->KeyData.Wpa.PskLen = dk->key->len;
+    return true;
+
+  case DOT11DECRYPT_KEY_TYPE_TK:
+    key_item->KeyType = DOT11DECRYPT_KEY_TYPE_TK;
+    memcpy(key_item->Tk.Tk, dk->key->data, dk->key->len);
+    key_item->Tk.Len = dk->key->len;
+    key_item->Tk.mld = dk->tk_mld;
+    if (dk->tk_mld) {
+      memcpy(key_item->Tk.ap_mld_mac, dk->ap_mld_mac, 6);
+      memcpy(key_item->Tk.sta_mld_mac, dk->sta_mld_mac, 6);
+    }
+    return true;
+
+  case DOT11DECRYPT_KEY_TYPE_MSK:
+    key_item->KeyType = DOT11DECRYPT_KEY_TYPE_MSK;
+    memcpy(key_item->Msk.Msk, dk->key->data, dk->key->len);
+    key_item->Msk.Len = dk->key->len;
+    return true;
+
+  default:
+    return false;
+  }
+}
+
 /* Collect our WEP and WPA keys */
 static void
 set_dot11decrypt_keys(void)
@@ -43311,73 +43371,8 @@ set_dot11decrypt_keys(void)
 
     if (dk != NULL)
     {
-      /* parse_key_string() does validation, so if it doesn't
-       * return NULL, we can just copy the results.
-       */
-      DOT11DECRYPT_KEY_ITEM key = { 0 };
-      if (dk->type == DOT11DECRYPT_KEY_TYPE_WEP)
-      {
-        key.KeyType = DOT11DECRYPT_KEY_TYPE_WEP;
-
-        /*
-         * WEP key is correct (well, at least no longer than
-         * DOT11DECRYPT_WEP_KEY_MAXLEN)
-         */
-        memcpy(key.KeyData.Wep.WepKey, dk->key->data, dk->key->len);
-        key.KeyData.Wep.WepKeyLen = dk->key->len;
-        keys->Keys[keys->nKeys] = key;
-        keys->nKeys += 1;
-      }
-      else if (dk->type == DOT11DECRYPT_KEY_TYPE_WPA_PWD)
-      {
-        key.KeyType = DOT11DECRYPT_KEY_TYPE_WPA_PWD;
-
-        /*
-         * dk->key has a valid length, because otherwise
-         * parse_key_string() would have returned NULL.
-         */
-        memcpy(key.UserPwd.Passphrase, dk->key->data, dk->key->len);
-        key.UserPwd.PassphraseLen = dk->key->len;
-
-        key.UserPwd.SsidLen = 0;
-        if ((dk->ssid != NULL) && (dk->ssid->len <= DOT11DECRYPT_WPA_SSID_MAX_LEN))
-        {
-          memcpy(key.UserPwd.Ssid, dk->ssid->data, dk->ssid->len);
-          key.UserPwd.SsidLen = dk->ssid->len;
-        }
-
-        keys->Keys[keys->nKeys] = key;
-        keys->nKeys += 1;
-      }
-      else if (dk->type == DOT11DECRYPT_KEY_TYPE_WPA_PSK)
-      {
-        key.KeyType = DOT11DECRYPT_KEY_TYPE_WPA_PSK;
-
-        memcpy(key.KeyData.Wpa.Psk, dk->key->data, dk->key->len);
-        key.KeyData.Wpa.PskLen = dk->key->len;
-        keys->Keys[keys->nKeys] = key;
-        keys->nKeys += 1;
-      }
-      else if (dk->type == DOT11DECRYPT_KEY_TYPE_TK)
-      {
-        key.KeyType = DOT11DECRYPT_KEY_TYPE_TK;
-
-        memcpy(key.Tk.Tk, dk->key->data, dk->key->len);
-        key.Tk.Len = dk->key->len;
-        key.Tk.mld = dk->tk_mld;
-        if (dk->tk_mld) {
-          memcpy(key.Tk.ap_mld_mac, dk->ap_mld_mac, 6);
-          memcpy(key.Tk.sta_mld_mac, dk->sta_mld_mac, 6);
-        }
-        keys->Keys[keys->nKeys] = key;
-        keys->nKeys += 1;
-      }
-      else if (dk->type == DOT11DECRYPT_KEY_TYPE_MSK)
-      {
-        key.KeyType = DOT11DECRYPT_KEY_TYPE_MSK;
-
-        memcpy(key.Msk.Msk, dk->key->data, dk->key->len);
-        key.Msk.Len = dk->key->len;
+      DOT11DECRYPT_KEY_ITEM key;
+      if (dk_to_key_item(dk, &key)) {
         keys->Keys[keys->nKeys] = key;
         keys->nKeys += 1;
       }
@@ -43401,6 +43396,108 @@ init_wepkeys(void)
    * already decrypted... One of these days we will fix this too
    */
   set_dot11decrypt_keys();
+}
+
+static void
+ieee80211_secrets_block_callback(const void *secrets, unsigned size)
+{
+    const char *data = (const char *)secrets;
+    const char *data_end = data + size;
+    DOT11DECRYPT_KEYS_COLLECTION *keys = g_new(DOT11DECRYPT_KEYS_COLLECTION, 1);
+    keys->nKeys = 0;
+
+    /* Parse line by line - format: "key_type","key_value" */
+    while (data < data_end && keys->nKeys < DOT11DECRYPT_MAX_KEYS_NR) {
+        /* Skip whitespace and newlines */
+        while (data < data_end && (*data == '\n' || *data == '\r' || *data == ' ' || *data == '\t'))
+            data++;
+        if (data >= data_end)
+            break;
+
+        /* Find end of line */
+        const char *line_end = data;
+        while (line_end < data_end && *line_end != '\n' && *line_end != '\r')
+            line_end++;
+
+        /* Parse: "key_type","key_value"
+         * Find first quoted field */
+        const char *p = data;
+        if (*p != '"') {
+            data = line_end;
+            continue;
+        }
+        p++; /* skip opening quote */
+        const char *key_type_start = p;
+        while (p < line_end && *p != '"')
+            p++;
+        if (p >= line_end) {
+            data = line_end;
+            continue;
+        }
+        size_t key_type_len = p - key_type_start;
+        p++; /* skip closing quote */
+
+        /* Skip comma */
+        if (p < line_end && *p == ',')
+            p++;
+
+        /* Find second quoted field */
+        if (p >= line_end || *p != '"') {
+            data = line_end;
+            continue;
+        }
+        p++; /* skip opening quote */
+        const char *key_value_start = p;
+        while (p < line_end && *p != '"')
+            p++;
+        if (p >= line_end) {
+            data = line_end;
+            continue;
+        }
+        size_t key_value_len = p - key_value_start;
+
+        /* Look up key type using wep_type_vals (value_string: value->string) */
+        char *key_type_str = g_strndup(key_type_start, key_type_len);
+        char *key_value_str = g_strndup(key_value_start, key_value_len);
+
+        /* Reverse lookup: find the enum value for this key type string */
+        uint8_t key_type = 0;
+        bool found = false;
+        for (const value_string *vs = wep_type_vals; vs->strptr != NULL; vs++) {
+            if (g_ascii_strcasecmp(vs->strptr, key_type_str) == 0) {
+                key_type = (uint8_t)vs->value;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            ws_warning("Unknown 802.11 key type in DSB: \"%s\"", key_type_str);
+            g_free(key_type_str);
+            g_free(key_value_str);
+            data = line_end;
+            continue;
+        }
+
+        decryption_key_t *dk = parse_key_string(key_value_str, key_type, NULL);
+        if (dk != NULL) {
+            DOT11DECRYPT_KEY_ITEM key;
+            if (dk_to_key_item(dk, &key)) {
+                keys->Keys[keys->nKeys] = key;
+                keys->nKeys += 1;
+            }
+            free_key_string(dk);
+        }
+
+        g_free(key_type_str);
+        g_free(key_value_str);
+        data = line_end;
+    }
+
+    if (keys->nKeys > 0) {
+        Dot11DecryptAddKeys(&dot11decrypt_ctx, keys->Keys, keys->nKeys);
+    }
+    g_free(keys);
 }
 
 /*
@@ -63324,6 +63421,8 @@ proto_register_ieee80211(void)
                                 "0102030405...6061626364 (WPA + 256-bit key)."
                                 "Invalid keys will be ignored.",
                                 wep_uat);
+
+    secrets_register_type(SECRETS_TYPE_IEEE_80211, ieee80211_secrets_block_callback);
 }
 
 void
