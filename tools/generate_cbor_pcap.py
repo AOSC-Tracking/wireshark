@@ -10,6 +10,7 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 '''
 
 from argparse import ArgumentParser
+import cbor_diag
 import random
 from scapy.layers.l2 import Ether
 from scapy.layers.inet import IP, TCP, UDP
@@ -17,7 +18,6 @@ from scapy.layers.http import HTTP, HTTPRequest, HTTPResponse
 from scapy.contrib.coap import CoAP
 from scapy.packet import Raw
 from scapy.utils import wrpcap
-from subprocess import check_output
 import sys
 
 
@@ -33,7 +33,7 @@ def main():
                         help='The PCAP output file, or "-" for stdout')
     parser.add_argument('--intype', default='cbordiag',
                         choices=['cbordiag', 'raw'],
-                        help='The input data type.')
+                        help='The input data type (default cbordiag)')
     subp = parser.add_subparsers(title='transport',
                                  dest='transport', required=True,
                                  help='Message transport')
@@ -60,15 +60,19 @@ def main():
     cbordata = []
     for infile_name in args.infile:
         infile_name = infile_name.strip()
-        if infile_name != '-':
-            infile = open(infile_name, 'rb')
-        else:
-            infile = sys.stdin.buffer
 
         if args.intype == 'raw':
+            if infile_name != '-':
+                infile = open(infile_name, 'rb')
+            else:
+                infile = sys.stdin.buffer
             cbordata.append(infile.read())
         elif args.intype == 'cbordiag':
-            cbordata.append(check_output('diag2cbor.rb', stdin=infile))
+            if infile_name != '-':
+                infile = open(infile_name, 'r')
+            else:
+                infile = sys.stdin
+            cbordata.append(cbor_diag.diag2cbor(infile.read(), seq=True))
 
     # Write the request directly into pcap
     outfile_name = args.outfile.strip()
