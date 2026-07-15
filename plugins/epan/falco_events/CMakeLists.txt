@@ -51,6 +51,7 @@ endif()
 
 target_link_libraries(falco-events
 	epan
+	wiretap
 	${SINSP_LINK_LIBRARIES}
 )
 
