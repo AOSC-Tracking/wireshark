@@ -29,7 +29,6 @@ set(NONGENERATED_UI_SRC
 	packet_range.c
 	persfilepath_opt.c
 	preference_utils.c
-	profile.c
 	proto_hier_stats.c
 	recent.c
 	rtp_media.c

@@ -12,8 +12,6 @@
 
 #include "config.h"
 
-#include <ui/profile.h>
-
 #include <QAbstractTableModel>
 #include <QSortFilterProxyModel>
 #include <QLoggingCategory>
@@ -38,11 +36,7 @@ public:
         Copy          /**< Profile created as a duplicate of another profile. */
     };
 
-    /**
-     * @brief Constructs a ProfileItem from a raw libwireshark profile definition.
-     * @param profile Pointer to the profile_def to wrap.
-     */
-    ProfileItem(profile_def *profile);
+    ProfileItem(const QString& name, bool isGlobal, const QString& settingsPath);
 
     /**
      * @brief Constructs a ProfileItem from individual field values.
@@ -53,7 +47,7 @@ public:
      * @param fromGlobal @c true if this profile was copied from a global profile.
      * @param isImport   @c true if this profile was imported from an external archive or directory.
      */
-    ProfileItem(QString name, QString reference, StatusType status, bool isGlobal, bool fromGlobal, bool isImport);
+    ProfileItem(const QString& name, const QString& reference, StatusType status, bool isGlobal, bool fromGlobal, bool isImport);
 
     /**
      * @brief Returns the current display name of the profile.
@@ -154,7 +148,27 @@ public:
     /** @brief Marks this profile for deletion on the next call to ProfileModel::applyChanges(). */
     void setForDeletion() { setForDeletion_ = true; }
 
+    /** Save the profile settings to disk
+     *
+     * @param profileSettingsPath File path for the profile settings file
+     * @param appName Application name to include in the file header
+     * @param errorHandler Callback to report errors. The callback will be passed an error message if saving fails.
+     *
+     * @return true if the profiles were successfully saved or false otherwise.
+     */
+    bool profileSavePreferences(const QString& profileSettingsPath, QString appName, std::function<void(const QString& error)> errorHandler);
+
 private:
+    /**
+     * @brief Parse a profile settings file and extract key-value pairs.
+     *
+     * @param filePath Path to the recent file.
+     * @param handler Callback for each key-value pair found.
+     * @return true on success, false on failure.
+     */
+    bool parseProfileSettingsFile(const QString& filePath,
+        std::function<void(const QString& key, const QString& value)> handler);
+
     QString    name_;             /**< Current display name of the profile. */
     StatusType status_;           /**< Current lifecycle status. */
 
@@ -167,6 +181,8 @@ private:
     QString reference_;           /**< Original profile name at creation time; used to resolve the on-disk directory. */
 
     bool isChanged_ = false;      /**< @c true if the profile has unsaved changes. */
+
+    static constexpr const char* AUTO_SWITCH_FILTER_KEY = "auto_switch_filter";
 };
 
 
@@ -249,8 +265,7 @@ public:
      * @brief Constructs a ProfileModel and populates it from the current profile directories.
      * @param parent Optional parent QObject.
      */
-    explicit ProfileModel(QObject *parent = Q_NULLPTR);
-
+    explicit ProfileModel(bool loadSettings = false, QObject * parent = Q_NULLPTR);
     /**
      * @brief Destroys the model and frees all ProfileItem instances.
      */
@@ -273,14 +288,6 @@ public:
         DATA_IS_DEFAULT = Qt::UserRole, /**< bool — @c true if the item represents the default profile. */
         DATA_IS_GLOBAL,                 /**< bool — @c true if the item represents a global profile. */
     } data_values_;
-
-    /**
-     * @brief (Re-)populates the model from the on-disk profile directories.
-     *
-     * Clears all existing items, then walks both the personal and global profile
-     * directories and adds a ProfileItem for each discovered profile.
-     */
-    void fillTable();
 
     // ── QAbstractItemModel interface ──────────────────────────────────────
 
@@ -451,7 +458,7 @@ public:
      * @brief Applies all pending changes (additions, renames, copies, deletions)
      *        to the on-disk profile directories and updates libwireshark's profile list.
      */
-    void applyChanges();
+    void applyChanges(std::function<void(const QString& error)> errorHandler);
 
     /**
      * @brief Returns the ProfileItem representing the profile that was active when
@@ -472,7 +479,7 @@ public:
      * @param name Display name to search for.
      * @return Pointer to the matching ProfileItem, or @c nullptr if not found.
      */
-    const ProfileItem *getPersonalProfile(const QString &name);
+    const ProfileItem* getPersonalProfile(const QString& name);
 
     /**
      * @brief Returns display data for a cell together with the profile's filesystem path.
@@ -480,7 +487,14 @@ public:
      * @param profilePath Set to the filesystem path of the profile at @p idx.
      * @return QVariant with the display value for the cell.
      */
-    QVariant dataPath(const QModelIndex &idx, QString &profilePath) const;
+    QVariant dataPath(const QModelIndex& idx, QString& profilePath) const;
+
+    /**
+     * @brief Deletes the on-disk profile directory for the currently active profile.
+     * @param err Populated with an error message if deletion fails.
+     * @return true if the profile was successfully deleted.
+     */
+    static bool deleteCurrentProfile(QString& err);
 
 protected:
     /**
@@ -488,6 +502,22 @@ protected:
      * @return String of illegal characters.
      */
     static QString illegalCharacters();
+
+    /**
+     * @brief (Re-)populates the model from the on-disk profile directories.
+     *
+     * Clears all existing items, then walks both the personal and global profile
+     * directories and adds a ProfileItem for each discovered profile.
+     */
+    void fillTable(bool loadSettings);
+
+    /**
+     * @brief Helper that scans a profile directory and adds ProfileItems for each valid entry.
+     * @param directory    Path to the profile directory to scan.
+     * @param isGlobal     @c true if the directory is for a global profile.
+     * @param loadSettings @c true to attempt loading settings from disk.
+     */
+    void getProfiles(const char* directory, bool isGlobal, bool loadSettings);
 
     /**
      * @brief Internal helper that inserts a new ProfileItem with explicit field values.
@@ -599,6 +629,9 @@ private:
      * @return De-duplicated list of QFileInfo entries.
      */
     QFileInfoList uniquePaths(QFileInfoList lst);
+    static constexpr const char* PROFILE_SETTINGS_FILENAME = "profile_settings";
+
+    QString profilePreferencesFilePath(QString name, bool isGlobal) const;
 };
 
 #endif

@@ -14,9 +14,37 @@
 #include <wsutil/filesystem.h>
 #include <wsutil/wmem/wmem_strutl.h>
 #include <wsutil/cmdarg_err.h>
-#include <ui/profile.h>
 
 #include "cli_common.h"
+
+static bool
+profile_name_is_valid(const char* name)
+{
+    bool valid = true;
+
+#ifdef _WIN32
+    char* invalid_dir_char = "\\/:*?\"<>|";
+    int i;
+
+    for (i = 0; i < 9; i++) {
+        if (strchr(name, invalid_dir_char[i])) {
+            /* Invalid character in directory */
+            valid = false;
+        }
+    }
+    if (name[0] == '.' || name[strlen(name) - 1] == '.') {
+        /* Profile name cannot start or end with period */
+        valid = false;
+    }
+#else
+    if (strchr(name, '/')) {
+        /* Invalid character in directory */
+        valid = false;
+    }
+#endif
+
+    return valid;
+}
 
 static void
 profiles_dump_dir(FILE* output, const char* profile_dir, const char* str_type)
@@ -29,7 +57,7 @@ profiles_dump_dir(FILE* output, const char* profile_dir, const char* str_type)
     if ((dir = ws_dir_open(profile_dir, 0, NULL)) != NULL) {
         while ((file = ws_dir_read_name(dir)) != NULL) {
             name = ws_dir_get_name(file);
-            if (!profile_name_is_valid(name))   //Skip directories that are not valid profile names
+            if (!profile_name_is_valid(name) || (strcmp(name, DEFAULT_PROFILE) == 0))   //Skip directories that are not valid profile names
                 continue;
 
             filename = ws_strdup_printf("%s%s%s", profile_dir, G_DIR_SEPARATOR_S, name);

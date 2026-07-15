@@ -186,9 +186,7 @@ simple_error_message_box(const char *msg_format, ...)
     va_end(ap);
 }
 
-SimpleDialog::SimpleDialog(QWidget *parent, ESD_TYPE_E type, int btn_mask, const char *msg_format, va_list ap, QString secondary) :
-    check_box_(0),
-    message_box_(0)
+SimpleDialog::SimpleDialog(QWidget *parent, ESD_TYPE_E type, int btn_mask, const char *msg_format, va_list ap, QString secondary)
 {
     char *vmessage;
     QString message;
@@ -211,8 +209,22 @@ SimpleDialog::SimpleDialog(QWidget *parent, ESD_TYPE_E type, int btn_mask, const
 #endif
     g_free(vmessage);
 
+    init(parent, type, btn_mask, message, secondary);
+}
+
+SimpleDialog::SimpleDialog(QWidget* parent, ESD_TYPE_E type, int btn_mask, QString msg)
+{
+    init(parent, type, btn_mask, msg);
+}
+
+SimpleDialog::~SimpleDialog()
+{
+}
+
+void SimpleDialog::init(QWidget* parent, ESD_TYPE_E type, int btn_mask, QString primary, QString secondary)
+{
     // Remove leading and trailing whitespace along with excessive newline runs.
-    QString primary = message.trimmed();
+    primary = primary.trimmed();
     secondary = secondary.trimmed();
     secondary.replace(QRegularExpression("\n\n+"), "\n\n");
 
@@ -232,7 +244,7 @@ SimpleDialog::SimpleDialog(QWidget *parent, ESD_TYPE_E type, int btn_mask, const
     message_box_->setTextFormat(Qt::PlainText);
     message_box_->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
-    switch(type) {
+    switch (type) {
     case ESD_TYPE_ERROR:
         message_box_->setIcon(QMessageBox::Critical);
         break;
@@ -283,9 +295,6 @@ SimpleDialog::SimpleDialog(QWidget *parent, ESD_TYPE_E type, int btn_mask, const
     setInformativeText(secondary);
 }
 
-SimpleDialog::~SimpleDialog()
-{
-}
 
 void SimpleDialog::displayQueuedMessages(QWidget *parent)
 {

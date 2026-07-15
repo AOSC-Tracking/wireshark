@@ -13,7 +13,6 @@
 
 #include <ui/qt/utils/qt_ui_utils.h>
 
-#include "ui/profile.h"
 #include "ui/recent.h"
 
 #include <ui/qt/utils/variant_pointer.h>
@@ -25,6 +24,7 @@
 #include <ui/qt/utils/color_utils.h>
 #include <ui/qt/simple_dialog.h>
 #include <ui/qt/widgets/wireshark_file_dialog.h>
+#include <ui/qt/main_window.h>
 #include <app/application_flavor.h>
 
 #include <QBrush>
@@ -40,6 +40,7 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPointer>
 
 #define PROFILE_EXPORT_PROPERTY "export"
 #define PROFILE_EXPORT_ALL "all"
@@ -194,12 +195,13 @@ int ProfileDialog::execAction(ProfileDialog::ProfileAction profile_action)
         break;
     case DeleteCurrentProfile:
     {
-        char* err = NULL;
-        if (profile_delete_current(application_configuration_environment_prefix(), &err)) {
-            mainApp->setConfigurationProfile (Q_NULLPTR);
-        } else if (err != NULL) {
-            simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "%s", err);
-            g_free(err);
+        QString err;
+        if (ProfileModel::deleteCurrentProfile(err)) {
+            mainApp->setConfigurationProfile(Q_NULLPTR);
+        }
+        else if (!err.isEmpty()) {
+            SimpleDialog sd(mainApp->mainWindow(), ESD_TYPE_ERROR, ESD_BTN_OK, err);
+            sd.exec();
         }
         break;
     }
@@ -364,7 +366,12 @@ void ProfileDialog::buttonBoxAccepted()
 
     write_profile_recent();
 
-    model_->applyChanges();
+    QPointer<QDialog> thisDialog = this;
+    model_->applyChanges([thisDialog](const QString& error)
+    {
+        SimpleDialog sd(thisDialog, ESD_TYPE_ERROR, ESD_BTN_OK, error);
+        sd.exec();
+    });
 
     QModelIndex index = sort_model_->mapToSource(pd_ui_->profileTreeView->currentIndex());
 

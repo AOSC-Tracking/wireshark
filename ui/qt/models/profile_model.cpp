@@ -11,13 +11,12 @@
 
 #include <errno.h>
 
-#include "ui/profile.h"
 #include "ui/recent.h"
 
 #include "wsutil/filesystem.h"
+#include "wsutil/file_util.h"
 #include "app/application_flavor.h"
 
-#include <ui/simple_dialog.h>
 #include <ui/qt/models/profile_model.h>
 
 #include <ui/qt/utils/color_utils.h>
@@ -34,17 +33,27 @@
 Q_LOGGING_CATEGORY(profileLogger, "wireshark.profiles")
 
 
-ProfileItem::ProfileItem(profile_def* profile)
- : name_(profile->name),
+ProfileItem::ProfileItem(const QString& name, bool isGlobal, const QString& settingsPath)
+ : name_(name),
    status_(StatusType::Existing),
-   autoSwitchFilter_(profile->auto_switch_filter ? profile->auto_switch_filter : ""),
-   isGlobal_(profile->is_global),
-   reference_(profile->name)
+   isGlobal_(isGlobal),
+   reference_(name)
 {
-
+    if (!settingsPath.isEmpty())
+    {
+        parseProfileSettingsFile(settingsPath, [this](const QString& key, const QString& value)
+        {
+            if (key == AUTO_SWITCH_FILTER_KEY)
+            {
+                this->autoSwitchFilter_ = value;
+            }
+            // Future: handle other keys here
+            // else if (key == KEY_DISPLAY_FILTER) { ... }
+        });
+    }
 }
 
-ProfileItem::ProfileItem(QString name, QString reference, StatusType status, bool isGlobal, bool fromGlobal, bool isImport)
+ProfileItem::ProfileItem(const QString& name, const QString& reference, StatusType status, bool isGlobal, bool fromGlobal, bool isImport)
  : name_(name),
     status_(status),
     isGlobal_(isGlobal),
@@ -86,6 +95,64 @@ QString ProfileItem::getProfilePath(QString profileName) const
     profile_path.append("/").append(profileName);
     return QDir::toNativeSeparators(profile_path);
 }
+
+bool ProfileItem::parseProfileSettingsFile(const QString& filePath,
+    std::function<void(const QString& key, const QString& value)> handler)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return false;
+    }
+
+    QTextStream in(&file);
+    // Match: key: value (with optional whitespace)
+    static const QRegularExpression keyValueRe(QStringLiteral("^([^:]+):\\s*(.*)$"));
+
+    while (!in.atEnd()) {
+        QString line = in.readLine();
+
+        // Skip empty lines and comments
+        if (line.isEmpty() || line.startsWith('#')) {
+            continue;
+        }
+
+        QRegularExpressionMatch match = keyValueRe.match(line);
+        if (match.hasMatch()) {
+            QString key = match.captured(1).trimmed();
+            QString value = match.captured(2);
+            handler(key, value);
+        }
+    }
+
+    file.close();
+    return true;
+}
+
+
+bool ProfileItem::profileSavePreferences(const QString& profileSettingsPath, QString appName, std::function<void(const QString& error)> errorHandler)
+{
+    QFile file(profileSettingsPath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        QString err = QObject::tr("Can't open profile settings file\n\"%1\": %2.").arg(profileSettingsPath, file.errorString());
+        errorHandler(err);
+        return false;
+    }
+
+    QString formattedString = QObject::tr("# \"%1\" profile settings file for %2 " VERSION ". Edit with care.\n").arg(getName(), appName);
+    file.write(formattedString.toUtf8());
+
+    formattedString = QObject::tr("\n# Automatically switch to this profile if this display filter matches.\n");
+    file.write(formattedString.toUtf8());
+
+    formattedString = QString("%1: %2\n").arg(AUTO_SWITCH_FILTER_KEY).arg(autoSwitchFilter_);
+    file.write(formattedString.toUtf8());
+
+    file.close();
+
+    return true;
+}
+
 
 void ProfileItem::setName(QString value)
 {
@@ -205,7 +272,7 @@ bool ProfileSortModel::filterAcceptsRow(int source_row, const QModelIndex &) con
     return accept;
 }
 
-ProfileModel::ProfileModel(QObject * parent) :
+ProfileModel::ProfileModel(bool loadSettings, QObject * parent) :
     QAbstractTableModel(parent)
 {
     /* Set filenames for profiles */
@@ -218,7 +285,7 @@ ProfileModel::ProfileModel(QObject * parent) :
     }
     g_list_free(files);
 
-    fillTable();
+    fillTable(loadSettings);
 }
 
 ProfileModel::~ProfileModel()
@@ -228,24 +295,63 @@ ProfileModel::~ProfileModel()
     profile_items_.clear();
 }
 
-void ProfileModel::fillTable()
+void ProfileModel::getProfiles(const char* directory, bool isGlobal, bool loadSettings)
 {
-    beginResetModel();
+    WS_DIR* dir;             /* scanned directory */
+    WS_DIRENT* file;         /* current file */
+    const char* name;
+    char* filename;
+    QString ignoreError;     /* Don't care about error from "invalid" profile name here */
 
-    profile_sync(application_configuration_environment_prefix());
+    if ((dir = ws_dir_open(directory, 0, NULL)) != NULL) {
+        while ((file = ws_dir_read_name(dir)) != NULL) {
+            name = ws_dir_get_name(file);
+            if (!checkNameValidity(name, ignoreError))   //Skip directories that are not valid profile names
+                continue;
 
+            filename = ws_strdup_printf("%s%s%s", directory, G_DIR_SEPARATOR_S, name);
+
+            if (test_for_directory(filename) == EISDIR) {
+                QString qName(name);
+                ProfileItem* item = new ProfileItem(qName, isGlobal, loadSettings ? profilePreferencesFilePath(qName, isGlobal) : QString());
+                profile_items_ << item;
+            }
+
+            g_free(filename);
+        }
+        ws_dir_close(dir);
+    }
+}
+
+void ProfileModel::fillTable(bool loadSettings)
+{
+    const char* app_env_var_prefix = application_configuration_environment_prefix();
     const char* currentProfile = get_profile_name();
 
-    for (GList* cur = profile_get_list(); cur; cur = cur->next) {
-        profile_def* profile = static_cast<profile_def*>(cur->data);
+    beginResetModel();
 
-        ProfileItem* item = new ProfileItem(profile);
-        profile_items_ << item;
+    ProfileItem* item = new ProfileItem(DEFAULT_PROFILE, false, loadSettings ? profilePreferencesFilePath(DEFAULT_PROFILE, false) : QString());
+    profile_items_ << item;
 
-        // Store current profile
-        if ((item->getName().compare(currentProfile) == 0) && !item->isGlobal())
-            current_profile_ = item;
+    // Local (user) profiles
+    char* profiles_dir = get_profiles_dir(app_env_var_prefix);
+    getProfiles(profiles_dir, false, loadSettings);
+    g_free(profiles_dir);
+
+    //Look for the current profile (which cannot be global) before loading global profiles
+    foreach(ProfileItem * profile, profile_items_)
+    {
+        if ((profile->getName().compare(currentProfile) == 0))
+        {
+            current_profile_ = profile;
+            break;
+        }
     }
+
+    // Global profiles
+    profiles_dir = get_global_profiles_dir(app_env_var_prefix);
+    getProfiles(profiles_dir, true, loadSettings);
+    g_free(profiles_dir);
 
     endResetModel();
 }
@@ -312,6 +418,10 @@ bool ProfileModel::isDataValid(QString& err)
     err.clear();
     foreach(ProfileItem* item, profile_items_)
     {
+        //Default should always be valid and can't be renamed or deleted
+        if (item->isDefault())
+            continue;
+
         // If the profile is slated for deletion, don't care about valid data
         if (item->isDeleted())
             continue;
@@ -390,7 +500,7 @@ QVariant ProfileModel::dataBackgroundRole(const QModelIndex &index) const
     if (item->isDeleted())
         return ThemeManager::instance()->color(ThemeManager::PacketsInactive);
 
-    if (!item->isDefault() && !item->isGlobal())
+    if ((index.row() != 0) && !item->isGlobal())
     {
         /* Highlights erroneous line */
         QString ignore;
@@ -449,7 +559,7 @@ QVariant ProfileModel::dataPath(const QModelIndex &index, QString& profilePath) 
                 continue;
 
             ProfileItem* dup_item = profile_items_[dup];
-            if (dup_item && dup_item->getReference().compare(item->getName()) == 0)
+            if (dup_item && (dup_item->getReference().compare(item->getName()) == 0) && (!dup_item->isDefault()))
                 return tr("A profile change for this name is pending (See: %1)").arg(dup_item->getName());
         }
 
@@ -628,7 +738,8 @@ Qt::ItemFlags ProfileModel::flags(const QModelIndex &index) const
             fl |= Qt::ItemIsEditable;
         break;
     case COL_AUTO_SWITCH_FILTER:
-        fl |= Qt::ItemIsEditable;
+        if (!item->isGlobal())
+            fl |= Qt::ItemIsEditable;
         break;
     }
 
@@ -1029,6 +1140,14 @@ QFileInfoList ProfileModel::filterProfilePath(QString path, QFileInfoList ent, b
     return result;
 }
 
+QString ProfileModel::profilePreferencesFilePath(QString name, bool isGlobal) const
+{
+    char* profile_dir = get_profile_dir(application_configuration_environment_prefix(), name.toUtf8().constData(), isGlobal);
+    char* profile_settings_path = g_build_filename(profile_dir, PROFILE_SETTINGS_FILENAME, NULL);
+    g_free(profile_dir);
+    return gchar_free_to_qstring(profile_settings_path);
+}
+
 #if defined(HAVE_MINIZIP) || defined(HAVE_MINIZIPNG)
 QStringList ProfileModel::exportFileList(QModelIndexList items)
 {
@@ -1157,7 +1276,7 @@ void ProfileModel::importProfilesFromDir(QString dirname, int& skippedCnt, QStri
 
 QString ProfileModel::illegalCharacters()
 {
-#ifdef _WIN32
+#ifdef Q_OS_WIN
     /* According to https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#naming-conventions */
     return QStringLiteral("<>:\"/\\|?*");
 #else
@@ -1180,7 +1299,7 @@ bool ProfileModel::checkNameValidity(QString name, QString& msg)
         if (name.contains(invalid_dir_chars[cnt]))
             invalid = true;
     }
-#ifdef _WIN32
+#ifdef Q_OS_WIN
     if (invalid)
     {
         msg = tr("A profile name cannot contain the following characters: %1").arg(msgChars);
@@ -1193,18 +1312,36 @@ bool ProfileModel::checkNameValidity(QString name, QString& msg)
         msg = tr("A profile name cannot contain the '/' character");
 #endif
 
+    if (name == DEFAULT_PROFILE)
+        msg = tr("The default profile name cannot be used.");
+
     return msg.isEmpty();
 }
 
-void ProfileModel::applyChanges()
+bool ProfileModel::deleteCurrentProfile(QString& err)
 {
-    // Clear any existing profile information
-    profile_empty_list();
-
-    char *pf_dir_path, *pf_dir_path2, *pf_filename;
     const char* app_env_var_prefix = application_configuration_environment_prefix();
-    const char* app_name = application_flavor_name_proper();
-    char* err;
+    const char* name = get_profile_name();
+    char* pf_dir_path;
+    bool deleted = false;
+
+    if (profile_exists(app_env_var_prefix, name, false) && strcmp(name, DEFAULT_PROFILE) != 0) {
+        if (delete_persconffile_profile(app_env_var_prefix, name, &pf_dir_path) == -1) {
+            err = QString("Can't delete profile directory\n\"%1\":\n%2.").arg(pf_dir_path).arg(g_strerror(errno));
+            g_free(pf_dir_path);
+        }
+        else {
+            deleted = true;
+        }
+    }
+    return deleted;
+}
+
+void ProfileModel::applyChanges(std::function<void(const QString& error)> errorHandler)
+{
+    char *pf_dir_path, *pf_dir_path2, *pf_filename;
+    QString appName(application_flavor_name_proper());
+    const char* app_env_var_prefix = application_configuration_environment_prefix();
     QList<ProfileItem*> deletedProfiles;
 
     foreach(ProfileItem* profile, profile_items_)
@@ -1220,58 +1357,38 @@ void ProfileModel::applyChanges()
         // profiles potentially relying on this can do their actions
         if (profile->isDeleted())
         {
-            // Only keep the profile if it's the default; we need to
-            // do this now to keep it at the front of the list.
-            if (profile->isDefault())
-                profile_add_profile(profileName, profileReference, false, "");
-
             deletedProfiles.push_back(profile);
             continue;
         }
 
-        QByteArray qA = profile->getAutoSwitchFilter().toUtf8();
-        const char* profileAutoSwitchFilter = qA.constData();
         switch (profile->getStatus())
         {
         case ProfileItem::StatusType::New:
-            // Add the profile
-            profile_add_profile(profileName, profileReference, false, profileAutoSwitchFilter);
-
             // We do not create a directory for the default or imported profile
             if (!profile->isDefault() && !profile->isImport())
             {
                 if (create_persconffile_profile(app_env_var_prefix, profileName, &pf_dir_path) == -1) {
-                    simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "Can't create directory\n\"%s\":\n%s.",
-                        pf_dir_path, g_strerror(errno));
-
+                    errorHandler(tr("Can't create directory\n\"%1\":\n%2.").arg(pf_dir_path, g_strerror(errno)));
                     g_free(pf_dir_path);
                 }
             }
 
             // Save auto switch filter if any
             if (profile->getAutoSwitchFilter().length() > 0)
-                if (!profile_save_settings(profileName, app_env_var_prefix, app_name, &err))
-                {
-                    simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "%s", err);
-                    g_free(err);
-                }
-
+                profile->profileSavePreferences(profilePreferencesFilePath(profile->getName(), profile->isGlobal()), appName, errorHandler);
             break;
         case ProfileItem::StatusType::Copy:
-            // Add the profile
-            profile_add_profile(profileName, profileReference, profile->isFromGlobal(), profileAutoSwitchFilter);
 
+            //Create the directory for the profile
             if (create_persconffile_profile(app_env_var_prefix, profileName, &pf_dir_path) == -1) {
-                simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "Can't create directory\n\"%s\":\n%s.", pf_dir_path, g_strerror(errno));
-
+                errorHandler(tr("Can't create directory\n\"%1\":\n%2.").arg(pf_dir_path, g_strerror(errno)));
                 g_free(pf_dir_path);
                 break;
             }
 
             if (copy_persconffile_profile(app_env_var_prefix, profileName, profileReference, profile->isFromGlobal(),
                 &pf_filename, &pf_dir_path, &pf_dir_path2) == -1) {
-                simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "Can't copy file \"%s\" in directory\n\"%s\" to\n\"%s\":\n%s.",
-                    pf_filename, pf_dir_path2, pf_dir_path, g_strerror(errno));
+                errorHandler(tr("Can't copy file \"%s\" in directory\n\"%s\" to\n\"%s\":\n%s.").arg(pf_filename).arg(pf_dir_path2).arg(pf_dir_path).arg(g_strerror(errno)));
 
                 g_free(pf_filename);
                 g_free(pf_dir_path);
@@ -1280,40 +1397,22 @@ void ProfileModel::applyChanges()
 
             // Save auto switch filter if any
             if (profile->getAutoSwitchFilter().length() > 0)
-                if (!profile_save_settings(profileName, app_env_var_prefix, app_name, &err))
-                {
-                    simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "%s", err);
-                    g_free(err);
-                }
-
+                profile->profileSavePreferences(profilePreferencesFilePath(profile->getName(), profile->isGlobal()), appName, errorHandler);
 
             break;
         case ProfileItem::StatusType::Existing:
 
-            // Keep the profile
-            profile_add_profile(profileName, profileReference, profile->isGlobal(), profileAutoSwitchFilter);
-
             // Save auto switch filter
             if (profile->isChanged())
-                if (!profile_save_settings(profileName, app_env_var_prefix, app_name, &err))
-                {
-                    simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "%s", err);
-                    g_free(err);
-                }
-
-
+                profile->profileSavePreferences(profilePreferencesFilePath(profile->getName(), profile->isGlobal()), appName, errorHandler);
 
             break;
         case ProfileItem::StatusType::Changed:
 
-            // Add the profile with the new name
-            profile_add_profile(profileReference, profileReference, profile->isGlobal(), profileAutoSwitchFilter);
-
             // Rename old profile directory to new
             if (rename_persconffile_profile(app_env_var_prefix, profileReference, profileName,
                 &pf_dir_path, &pf_dir_path2) == -1) {
-                simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "Can't rename directory\n\"%s\" to\n\"%s\":\n%s.",
-                    pf_dir_path, pf_dir_path2, g_strerror(errno));
+                errorHandler(tr("Can't rename directory\n\"%s\" to\n\"%s\":\n%s.").arg(pf_dir_path).arg(pf_dir_path2).arg(g_strerror(errno)));
 
                 g_free(pf_dir_path);
                 g_free(pf_dir_path2);
@@ -1321,12 +1420,7 @@ void ProfileModel::applyChanges()
 
             // Save auto switch filter
             if (profile->isChanged())
-                if (!profile_save_settings(profileName, app_env_var_prefix, app_name, &err))
-                {
-                    simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "%s", err);
-                    g_free(err);
-                }
-
+                profile->profileSavePreferences(profilePreferencesFilePath(profile->getName(), profile->isGlobal()), appName, errorHandler);
 
             break;
         }
@@ -1345,9 +1439,7 @@ void ProfileModel::applyChanges()
             profileName = profileReference;
 
         if (delete_persconffile_profile(app_env_var_prefix, profileName, &pf_dir_path) == -1) {
-            simple_dialog(ESD_TYPE_ERROR, ESD_BTN_OK, "Can't delete profile directory\n\"%s\":\n%s.",
-                pf_dir_path, g_strerror(errno));
-
+            errorHandler(tr("Can't delete profile directory\n\"%s\":\n%s.").arg(pf_dir_path).arg(g_strerror(errno)));
             g_free(pf_dir_path);
         }
     }

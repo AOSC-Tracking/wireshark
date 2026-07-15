@@ -10,11 +10,11 @@
 // #include <capture_file.h>
 #include <main_application.h>
 
-#include <ui/profile.h>
 #include <ui/recent.h>
 
 #include <ui/qt/capture_file.h>
 #include <ui/qt/models/packet_list_model.h>
+#include <ui/qt/models/profile_model.h>
 #include <ui/qt/utils/qt_ui_utils.h>
 
 #include "profile_switcher.h"
@@ -74,16 +74,27 @@ void ProfileSwitcher::checkPacket(capture_file *cap_file, frame_data *fdata, qsi
 
     if (row == 0) {
         clearProfileFilters();
-        for (GList *cur = profile_get_list() ; cur; cur = cur->next) {
-            profile_def *profile = static_cast<profile_def *>(cur->data);
-            if ((profile->auto_switch_filter == NULL) ||
-                (*profile->auto_switch_filter == '\0'))
+
+        ProfileModel model(true);
+        ProfileSortModel sortModel;
+        sortModel.setSourceModel(&model);
+        sortModel.sort(0, Qt::DescendingOrder);
+
+        //Use the raw profile information from the model
+        for (int i = 0; i < sortModel.rowCount(); ++i)
+        {
+            //Go through the proxy model to get the profile information in the right order
+            QModelIndex proxyIndex = sortModel.index(i, 0);
+            QModelIndex sourceIndex = sortModel.mapToSource(proxyIndex);
+            const ProfileItem* profile = model.getProfile(sourceIndex.row());
+            if ((profile == NULL) || profile->getAutoSwitchFilter().isEmpty())
                 continue;
 
             dfilter_t *dfcode;
-            if (dfilter_compile(profile->auto_switch_filter, &dfcode, NULL) && dfcode) {
-                profile_filters_.append({profile->name, dfcode});
+            if (dfilter_compile(profile->getAutoSwitchFilter().toUtf8().constData(), &dfcode, NULL) && dfcode) {
+                profile_filters_.append({ profile->getName(), dfcode });
             }
+
         }
     }
 
