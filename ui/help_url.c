@@ -74,9 +74,6 @@ topic_action_url(topic_action_e action)
     case(ONLINEPAGE_WIRESHARK_WIKI):
         url = g_strdup(WS_WIKI_HOME_URL);
         break;
-    case(ONLINEPAGE_WIRESHARK_DOWNLOAD):
-        url = g_strdup(WS_DOWNLOAD_URL);
-        break;
     case(ONLINEPAGE_DOCS):
         url = g_strdup(WS_DOCS_URL);
         break;
@@ -114,9 +111,6 @@ topic_action_url(topic_action_e action)
         break;
     case(ONLINEPAGE_STRATOSHARK_WIKI):
         url = g_strdup(SS_WIKI_HOME_URL);
-        break;
-    case(ONLINEPAGE_STRATOSHARK_DOWNLOAD):
-        url = g_strdup(SS_DOWNLOAD_URL);
         break;
 
     /* local manual pages */
